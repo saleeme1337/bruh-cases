@@ -737,8 +737,12 @@ const catalog=[
 {"name":"★ Butterfly Knife | Sapphire Crown","image":"","value":850000,"rarity":"mythic","emoji":"💙"},
 {"name":"★ M9 Bayonet | Black Pearl","image":"","value":1200000,"rarity":"mythic","emoji":"🫧"},
 {"name":"★ BRUH Relic | One of One","image":"","value":1800000,"rarity":"mythic","emoji":"🏆"}
-]
-const cases=[
+
+];
+// Премиальные предметы используют реальные изображения ножей и перчаток из каталога.
+const premiumImageSources=[11,12,3,15,11,12,3,15,11,12,11,12,3,12];
+for(let i=42;i<56;i++){catalog[i].image=catalog[premiumImageSources[i-42]].image}
+const cases==[
 {name:"Первый шаг",price:100,emoji:"📦",drops:[{id:5,weight:75},{id:6,weight:15},{id:14,weight:7},{id:0,weight:2},{id:16,weight:0.8},{id:15,weight:0.2}]},
 {name:"Арсенал",price:350,emoji:"🧰",drops:[{id:5,weight:35},{id:6,weight:25},{id:14,weight:18},{id:27,weight:10},{id:16,weight:6},{id:0,weight:3},{id:4,weight:2},{id:7,weight:1}]},
 {name:"Охотник",price:700,emoji:"🎯",drops:[{id:5,weight:20},{id:6,weight:18},{id:14,weight:17},{id:27,weight:12},{id:16,weight:10},{id:4,weight:8},{id:7,weight:6},{id:15,weight:4},{id:17,weight:3},{id:1,weight:1.5},{id:8,weight:0.5}]},
@@ -760,6 +764,7 @@ const cases=[
 {name:"Драконий престол",price:150000,emoji:"🐉",drops:[{id:46,weight:20},{id:47,weight:19},{id:48,weight:18},{id:49,weight:16},{id:50,weight:12},{id:51,weight:8},{id:52,weight:5},{id:53,weight:2}]},
 {name:"Хранилище легенд",price:250000,emoji:"🏦",drops:[{id:47,weight:20},{id:48,weight:19},{id:49,weight:18},{id:50,weight:16},{id:51,weight:12},{id:52,weight:8},{id:53,weight:5},{id:54,weight:2}]},
 {name:"BRUH: Чёрный бриллиант",price:500000,emoji:"💠",drops:[{id:48,weight:20},{id:49,weight:19},{id:50,weight:18},{id:51,weight:16},{id:52,weight:12},{id:53,weight:8},{id:54,weight:5},{id:55,weight:2}]}];
+cases.sort((a,b)=>a.price-b.price);
 const defaultState=()=>({balance:2500,inventory:[],lastDaily:"",stats:{cases:0,upgrades:0,wins:0,losses:0,sales:0},history:[],battlePass:{xp:0,claimedFree:[],claimedPremium:[],premium:false},jackpot:{entries:[],lastResult:""},market:{listings:[],nextId:1},dailyTasks:{date:"",opens:0,upgrades:0,sells:0,claimed:{}}});
 let state;
 try{const stored=JSON.parse(localStorage.getItem("bruhDemo")||"null");state=stored&&typeof stored==="object"&&!Array.isArray(stored)?{...defaultState(),...stored}:defaultState()}catch(e){state=defaultState()}
