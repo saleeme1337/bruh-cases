@@ -141,6 +141,17 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
 .case-tone-3 .crate-front{background:linear-gradient(145deg,#594078,#1c1729 68%);border-color:#b78be988}.case-tone-3 .crate-top{background:linear-gradient(100deg,#9471b8,#443157)}
 .hero-skin #heroSkinArt{width:100%;height:100%}
 .hero-skin #heroSkinArt .item-art{width:100%;height:100%}
+
+/* Illustrated case covers — original BRUH CASES artwork */
+.case-card .caseart{height:158px;margin:7px -2px 5px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#ffffff0c,transparent 70%)}
+.case-visual{position:relative;width:100%;height:100%;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--case-a) 28%,transparent),transparent 65%)}
+.case-visual:before,.case-visual:after{content:"";position:absolute;z-index:-1;border:1px solid color-mix(in srgb,var(--case-a) 34%,transparent);transform:rotate(35deg);width:190px;height:110px;border-radius:22px}
+.case-visual:after{width:135px;height:165px;transform:rotate(-28deg);border-color:#ffffff12}
+.case-visual-glow{position:absolute;width:110px;height:80px;bottom:15px;background:var(--case-a);opacity:.2;filter:blur(32px);border-radius:50%}
+.case-visual svg{position:relative;width:100%;height:100%;max-width:225px;overflow:visible;filter:drop-shadow(0 10px 12px #000b);transition:transform .28s}
+.case-card:hover .case-visual svg{transform:translateY(-5px) scale(1.055)}
+.case-visual-tag{position:absolute;bottom:5px;right:5px;font-size:8px;letter-spacing:1.6px;font-weight:900;color:#aab5c7;background:#0a101bd9;border:1px solid #ffffff1b;border-radius:5px;padding:5px 7px}
+.case-visual-tag b{color:var(--case-a);margin-left:4px}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -232,6 +243,25 @@ state.inventory=(Array.isArray(state.inventory)?state.inventory:[]).map(item=>{
 }).filter(x=>x!==null);
 const save=()=>{localStorage.setItem("bruhDemo",JSON.stringify(state));render()};
 function itemArt(item){return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+item.name+'" loading="lazy" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
+
+const caseThemes=[
+ {a:"#e84b5b",b:"#631e32",symbol:"M2 5 L12 1 L22 5 L22 19 L12 23 L2 19 Z M12 1 V23 M2 5 L22 19 M22 5 L2 19"},
+ {a:"#4e9bd7",b:"#183c68",symbol:"M3 4 H21 V20 H3 Z M3 9 H21 M8 4 V20 M16 4 V20"},
+ {a:"#54c7a0",b:"#164c49",symbol:"M12 2 L22 21 H2 Z M12 8 V14 M12 18 V18.5"},
+ {a:"#9b7be8",b:"#39285f",symbol:"M12 1 V23 M1 12 H23 M4 4 L20 20 M20 4 L4 20"},
+ {a:"#e18c45",b:"#60331f",symbol:"M2 5 L12 1 L22 5 L22 19 L12 23 L2 19 Z M7 7 L17 17 M17 7 L7 17"},
+ {a:"#e4bf63",b:"#5a4520",symbol:"M12 1 L15 8 L23 12 L15 16 L12 23 L9 16 L1 12 L9 8 Z"},
+ {a:"#d95b77",b:"#59213c",symbol:"M4 20 L18 3 L21 6 L8 22 Z M15 6 L20 11"},
+ {a:"#b28af0",b:"#39255d",symbol:"M12 1 L22 12 L12 23 L2 12 Z M7 12 H17 M12 7 V17"},
+ {a:"#6cb9d9",b:"#21435b",symbol:"M4 4 H20 V20 H4 Z M8 8 L16 16 M16 8 L8 16"},
+ {a:"#d4a15b",b:"#574022",symbol:"M12 2 L15 9 L22 12 L15 15 L12 22 L9 15 L2 12 L9 9 Z"},
+ {a:"#7f8da5",b:"#283448",symbol:"M3 6 H21 L18 19 H6 Z M7 10 H17 M9 14 H15"},
+ {a:"#e6c36a",b:"#594321",symbol:"M4 19 L18 3 L21 6 L7 22 Z M3 17 L8 22"}
+];
+function caseArtwork(index){
+ const t=caseThemes[index%caseThemes.length],n=String(index+1).padStart(2,"0");
+ return '<div class="case-visual" style="--case-a:'+t.a+';--case-b:'+t.b+'"><div class="case-visual-glow"></div><svg viewBox="0 0 220 160" role="img" aria-label="Кейс '+n+'"><defs><linearGradient id="box'+n+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+t.a+'"/><stop offset="1" stop-color="'+t.b+'"/></linearGradient><linearGradient id="lid'+n+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".48"/><stop offset="1" stop-color="'+t.a+'"/></linearGradient></defs><path d="M37 48 L109 20 L185 48 L111 78 Z" fill="url(#lid'+n+')" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/><path d="M37 48 L111 78 L111 139 L37 108 Z" fill="url(#box'+n+')" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><path d="M111 78 L185 48 L185 108 L111 139 Z" fill="'+t.b+'" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><path d="M47 54 L101 78 L101 125 L47 102 Z" fill="#080d16" fill-opacity=".42" stroke="#ffffff" stroke-opacity=".22"/><path d="M121 83 L175 61 L175 102 L121 125 Z" fill="#080d16" fill-opacity=".28"/><path d="'+t.symbol+'" transform="translate(67 65) scale(2.15)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".96"/><path d="M37 48 L111 78 L185 48" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/><path d="M52 111 L98 131 M124 135 L176 113" stroke="'+t.a+'" stroke-width="3" opacity=".9"/><rect x="83" y="12" width="54" height="13" rx="4" fill="#101722" stroke="#ffffff" stroke-opacity=".4"/><text x="110" y="21" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="900" letter-spacing="2">BRUH CASE</text><text x="160" y="91" fill="#ffffff" font-size="10" font-weight="900" opacity=".8">'+n+'</text></svg><span class="case-visual-tag">CASE DROP <b>'+n+'</b></span></div>';
+}
 let inventoryRarity="all";
 function renderInventory(){const query=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const sort=document.getElementById("inventorySort")?.value||"new";let rows=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(query));if(sort==="price-desc")rows.sort((a,b)=>b.item.value-a.item.value);else if(sort==="price-asc")rows.sort((a,b)=>a.item.value-b.item.value);else if(sort==="name")rows.sort((a,b)=>a.item.name.localeCompare(b.item.name,"ru"));document.getElementById("inventoryList").innerHTML=rows.length?rows.map(({id,index,item})=>'<div class="item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="skin-art" style="width:82px;height:62px;flex:0 0 82px;margin:0">'+itemArt(item)+'</div><span>'+item.name+'<br><small class="'+item.rarity+'">'+item.rarity.toUpperCase()+'</small></span></div><span style="text-align:right;white-space:nowrap"><b>'+item.value.toLocaleString("ru-RU")+' BC</b><br><button class="sell-btn" onclick="sellItem('+index+')">Продать за '+Math.floor(item.value*.7)+' BC</button></span></div>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+"</div>";}
 function render(){
@@ -281,7 +311,7 @@ function updateChance(){
   ?"Нельзя улучшать в предмет дешевле исходного ("+source.value+" BC). Выбери цель от "+source.value+" BC."
   :"Шанс апгрейда: "+chance+"% • цель не дешевле исходного предмета";
 }
-document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>{const showcase=c.drops.slice().sort((a,b)=>b.weight-a.weight)[0];return `<div class="card case-card case-tone-${i%4}"><div class="case-card-top"><span class="case-index">CASE / ${String(i+1).padStart(2,"0")}</span><span class="case-mark">✦ DROP</span></div><div class="caseart"><div class="case-crate"><div class="crate-top"></div><div class="crate-front"><span class="crate-icon">${c.emoji}</span><span class="crate-stripe"></span><span class="crate-label">BRUH CASE</span></div><div class="crate-glow"></div></div></div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>BC</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${catalog[d.id].emoji} ${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="openCase(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`}).join("");
+document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>{const showcase=c.drops.slice().sort((a,b)=>b.weight-a.weight)[0];return `<div class="card case-card case-tone-${i%4}"><div class="case-card-top"><span class="case-index">CASE / ${String(i+1).padStart(2,"0")}</span><span class="case-mark">✦ DROP</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>BC</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${catalog[d.id].emoji} ${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="openCase(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`}).join("");
 window.sellItem=i=>{if(upgradeRunning||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.7);state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
 function rollDrop(drops){const total=drops.reduce((sum,d)=>sum+d.weight,0);let roll=Math.random()*total;for(const drop of drops){roll-=drop.weight;if(roll<0)return drop.id}return drops[drops.length-1].id}
 let caseOpening=false;
