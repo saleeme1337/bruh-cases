@@ -1301,6 +1301,7 @@ document.getElementById("soundToggle").onclick=()=>{
 function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}">${itemArt(x)}<small>${x.name}</small></div>`;}
 let pendingDrop=null;
 function finishCaseModal(id,caseIndex){
+ caseOpening=false;
  const item=catalog[id];pendingDrop={id,caseIndex};
  const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done");
  const prize=document.getElementById("casePrizeReveal");
