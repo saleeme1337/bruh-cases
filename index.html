@@ -1030,6 +1030,27 @@ button:not(:disabled):active,.tabs button:active{transform:scale(.97);filter:bri
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .balance:after{display:none}
 }
+
+/* Cinematic case opening — slow landing, rarity atmosphere and winner focus */
+#caseModal .reel-window{isolation:isolate;overflow:hidden}
+#caseModal .reel-window:before{z-index:5;width:3px;background:linear-gradient(180deg,transparent 0%,var(--gold) 18%,#fff3b0 50%,var(--gold) 82%,transparent 100%);box-shadow:0 0 12px #f2c45c,0 0 28px #f2c45c88;transition:filter .35s ease,box-shadow .35s ease}
+#caseModal .reel-window.is-spinning:before{filter:brightness(1.7);box-shadow:0 0 18px #f2c45c,0 0 42px #f2c45caa;animation:reelMarkerPulse .8s ease-in-out infinite alternate}
+#caseModal .reel-window.is-landed:before{box-shadow:0 0 22px #fff0a8,0 0 48px #f2c45caa}
+@keyframes reelMarkerPulse{from{opacity:.72}to{opacity:1}}
+#caseModal .reel-track{backface-visibility:hidden;transform:translateZ(0)}
+#caseModal .reel-item{position:relative;overflow:hidden;transition:transform .35s ease,filter .35s ease,box-shadow .35s ease,border-color .35s ease}
+#caseModal .reel-item.is-winner{z-index:3;transform:scale(1.055);filter:brightness(1.18);border-color:#f6d77e;box-shadow:0 0 0 1px #f6d77e88,0 0 28px #f2c45c88,inset 0 0 24px #f2c45c33}
+#caseModal .reel-item.is-winner:after{content:"";position:absolute;inset:-80% -40%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#fff5c855 50%,transparent 58%);animation:winnerSweep .9s ease-out both}
+@keyframes winnerSweep{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
+#caseModal.cinematic-win .case-result-line{animation:resultImpact .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes resultImpact{0%{opacity:.35;transform:translateY(7px) scale(.97)}70%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{transform:translateY(0) scale(1)}}
+#caseModal.cinematic-rare .case-prize-reveal{box-shadow:0 0 28px #b77be855}
+#caseModal.cinematic-epic .case-prize-reveal{box-shadow:0 0 34px #4b9ee877}
+#caseModal.cinematic-legend .case-prize-reveal{box-shadow:0 0 42px #e7a94b99}
+#caseModal.cinematic-mythic .case-prize-reveal{box-shadow:0 0 55px #f06d9bbb,0 0 110px #f06d9b44}
+#caseModal.cinematic-legend .reel-window.is-landed,#caseModal.cinematic-mythic .reel-window.is-landed{animation:rareLandingFlash .7s ease-out both}
+@keyframes rareLandingFlash{0%{box-shadow:inset 0 0 0 0 #f2c45c00}35%{box-shadow:inset 0 0 0 2px #f2c45c88,0 0 35px #f2c45c55}100%{box-shadow:inset 0 0 0 0 #f2c45c00}}
+@media(prefers-reduced-motion:reduce){#caseModal .reel-window.is-spinning:before,#caseModal .reel-item.is-winner:after{animation:none!important}#caseModal .reel-item.is-winner{transform:none}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1490,18 +1511,18 @@ document.getElementById("soundToggle").onclick=()=>{
  document.getElementById("soundToggle").title=soundEnabled?"Звук включён":"Звук выключен";
  if(soundEnabled)playCaseSound("tick");
 };
-function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} BC</b></div>`;}
+function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} BC</b></div>`;}async function playReelTicks(duration){let elapsed=0,delay=72;while(elapsed<duration){playCaseSound("tick");await sleep(delay);elapsed+=delay;delay=Math.min(340,delay*1.13)}}
 let pendingDrop=null;
 function finishCaseModal(id,caseIndex){
  caseOpening=false;
  const item=catalog[id];pendingDrop={id,caseIndex};
- const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done");
+ const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
  const prize=document.getElementById("casePrizeReveal");
  const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One";
  prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"");
  const seasonFX=isSeason?'<div class="season-reveal-aura"></div><div class="season-reveal-ring ring-one"></div><div class="season-reveal-ring ring-two"></div><div class="season-reveal-sparks">'+Array.from({length:isRelic?34:18},(_,n)=>'<i style="--sx:'+Math.random()*100+'%;--sy:'+Math.random()*100+'%;--sd:'+Math.random()*.8+'s;--sr:'+Math.floor(Math.random()*360)+'deg"></i>').join("")+'</div><div class="season-reveal-stamp">'+(isRelic?"✦ ONE OF ONE ✦":"✦ SEASON 01 EXCLUSIVE ✦")+'</div>':'';
  prize.innerHTML=seasonFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":item.rarity.toUpperCase()+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:isRelic?46:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
- prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");
+ prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed");}
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
@@ -1584,7 +1605,7 @@ window.openCase=async (i,quick=false)=>{
  let awarded=false,charged=false;
  try{
   const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal");
-  modal.classList.remove("revealed","done");
+  modal.classList.remove("revealed","done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");const oldWindow=modal.querySelector(".reel-window");if(oldWindow)oldWindow.classList.remove("is-spinning","is-landed");
   document.getElementById("caseModalTitle").textContent=selected.name+" — открытие";
   document.getElementById("caseResultText").textContent="Крутим рулетку...";
   document.getElementById("caseResultText").className="case-result-line";
@@ -1604,8 +1625,8 @@ window.openCase=async (i,quick=false)=>{
    const reelRect=reelWindow.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
    const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
    track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
-   track.style.transition="transform 7.4s cubic-bezier(.08,.72,.08,1)";void track.offsetWidth;track.style.transform="translateX("+Math.round(delta)+"px)";
-   playCaseSound("tick");await new Promise(resolve=>setTimeout(resolve,7550));
+   track.style.transition="transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
+   const tickSequence=playReelTicks(8200);await Promise.all([sleep(8300),tickSequence]);card.classList.add("is-winner");reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");playCaseSound("win");
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
