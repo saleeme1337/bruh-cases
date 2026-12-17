@@ -669,6 +669,52 @@ footer{padding-bottom:8px}
  #caseModal .case-open-actions #caseQuickOpenBtn{flex-basis:104px!important;min-width:104px!important;padding:0 8px;font-size:12px}
 }
 
+
+/* Force both case actions onto one horizontal line and equal height */
+#caseModal .case-open-actions{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ gap:10px!important;
+ width:100%!important;
+}
+#caseModal .case-open-actions > button{
+ box-sizing:border-box!important;
+ height:60px!important;
+ min-height:60px!important;
+ max-height:60px!important;
+ margin:0!important;
+ align-self:stretch!important;
+ transform:none!important;
+ line-height:1.15!important;
+}
+#caseModal .case-open-actions > #caseDetailsOpenBtn{
+ display:flex!important;
+ flex:1 1 0!important;
+ width:0!important;
+ min-width:0!important;
+ max-width:none!important;
+ align-items:center!important;
+ justify-content:center!important;
+ padding:0 12px!important;
+}
+#caseModal .case-open-actions > #caseQuickOpenBtn{
+ display:flex!important;
+ flex:0 0 124px!important;
+ width:124px!important;
+ min-width:124px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ padding:0 10px!important;
+ white-space:nowrap!important;
+}
+@media(max-width:520px){
+ #caseModal .case-open-actions{gap:7px!important}
+ #caseModal .case-open-actions > button{height:56px!important;min-height:56px!important;max-height:56px!important}
+ #caseModal .case-open-actions > #caseQuickOpenBtn{flex-basis:108px!important;width:108px!important;min-width:108px!important;font-size:12px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
