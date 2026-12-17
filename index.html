@@ -240,6 +240,13 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
  border-right:13px solid transparent!important;border-top:25px solid #ffe08a!important;
  border-bottom:0!important;width:0;height:0;pointer-events:none;
 }
+
+.drop-decision{margin:18px auto 8px;max-width:520px;padding:14px;border:1px solid #48566d;border-radius:14px;background:#101824}
+.drop-decision p{margin:0 0 12px;font-weight:800}
+.drop-decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop-decision-actions button{min-height:48px;font-size:12px;padding:11px}
+.sell-drop-action{background:linear-gradient(135deg,#b88935,#77551e);color:#fff;border:1px solid #e5bd68;border-radius:9px;font-weight:900}
+@media(max-width:520px){.drop-decision-actions{grid-template-columns:1fr}.case-modal-box{max-height:92dvh;overflow-y:auto}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -265,7 +272,7 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
 </section>
 <div class="case-details-modal" id="caseDetailsModal" aria-hidden="true"><div class="case-details-box"><div class="case-details-top"><div><div class="case-modal-kicker">BRUH CASES • DROP LIST</div><h2 id="caseDetailsTitle">Содержимое кейса</h2><p id="caseDetailsSubtitle" class="case-modal-sub">Все возможные предметы и шансы выпадения</p></div><button class="case-details-close" onclick="closeCaseDetails()">✕</button></div><div id="caseDetailsHero" class="case-details-hero"></div><div class="case-details-summary" id="caseDetailsSummary"></div><div class="case-details-grid" id="caseDetailsGrid"></div><div class="case-details-actions"><button class="primary" id="caseDetailsOpenBtn">ОТКРЫТЬ КЕЙС</button><button onclick="closeCaseDetails()">НАЗАД К КЕЙСАМ</button></div></div></div>
 <div class="case-modal" id="caseModal" aria-hidden="true"><div class="case-modal-box"><div class="case-modal-kicker">BRUH CASES • OPENING</div><h2 id="caseModalTitle">Открываем кейс</h2><p class="case-modal-sub">Удача уже решена — осталось увидеть, что выпало 👀</p><div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div><div class="case-result-line" id="caseResultText">Крутим рулетку...</div>
-<div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div><div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>ЗАКРЫТЬ</button></div></div></div>
+<div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div><div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — BC</button></div></div><div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>ЗАКРЫТЬ</button></div></div></div>
 <section id="upgrade" class="hidden"><div class="upgrade-header"><div><h2>⚡ UPGRADE MACHINE</h2><p class="muted">Выбери предмет, цель и испытай удачу.</p></div><div class="upgrade-live-tag">● SYSTEM ONLINE</div></div><div class="upgrade-layout"><div class="upgrade-panel"><div class="upgrade-panel-head"><b>01 / ТВОЙ ИНВЕНТАРЬ</b><span id="upgradeSourceCount">0 предметов</span></div><div id="upgradeSourceGrid" class="upgrade-choice-grid"></div></div><div class="upgrade-center"><div class="upgrade-center-title">Шанс апгрейда</div><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH<span>•</span></b><small>ШАНС ПОБЕДЫ</small><strong id="wheelChanceLabel">—%</strong></div></div></div><div id="upgradeStatus" class="upgrade-status">Выбери предметы для запуска</div></div><div class="upgrade-chance-big" id="upgradeChanceBig">—%</div><p class="muted" id="chance">Сначала выбери исходный предмет и цель.</p><button class="primary upgrade-launch" id="upgradeBtn" disabled>ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeResult" class="result"></div></div><div class="upgrade-panel"><div class="upgrade-panel-head"><b>02 / ВЫБЕРИ ЦЕЛЬ</b><span id="upgradeTargetCount">0 доступно</span></div><input id="upgradeTargetSearch" class="upgrade-search" placeholder="🔎 Найти предмет..."><div id="upgradeTargetGrid" class="upgrade-choice-grid target-grid"></div></div></div><select id="upgradeItem" class="upgrade-hidden-select"></select><select id="targetItem" class="upgrade-hidden-select"></select></section>
 <section id="inventory" class="hidden"><div class="inventory-head"><h2>Твой инвентарь</h2><p class="muted" id="inventorySummary"></p></div><div class="row inventory-tools"><input id="inventorySearch" placeholder="🔎 Найти предмет..." aria-label="Поиск предметов"><select id="inventorySort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option><option value="name">По названию</option></select></div><div class="tabs inventory-filters"><button class="active" data-rarity="all">Все</button><button data-rarity="rare">Rare</button><button data-rarity="epic">Epic</button><button data-rarity="legend">Legend</button><button data-rarity="mythic">Mythic</button></div><div id="inventoryList"></div></section><section id="collection" class="hidden"><h2>📚 Коллекция предметов</h2><p class="muted">Все доступные предметы BRUH CASES и их условная стоимость.</p><div class="grid" id="collectionGrid"></div></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>500 BC</b>, новый игрок — <b>300 BC</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
@@ -494,21 +501,45 @@ document.getElementById("soundToggle").onclick=()=>{
  if(soundEnabled)playCaseSound("tick");
 };
 function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}">${itemArt(x)}<small>${x.name}</small></div>`;}
+let pendingDrop=null;
 function finishCaseModal(id,caseIndex){
- const item=catalog[id];
+ const item=catalog[id];pendingDrop={id,caseIndex};
  const prize=document.getElementById("casePrizeReveal");
  prize.className="case-prize-reveal "+item.rarity;
- prize.innerHTML= itemArt(item)+'<div class="case-prize-rarity">'+item.rarity.toUpperCase()+' DROP</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:item.rarity==="mythic"?30: item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
+ prize.innerHTML=itemArt(item)+'<div class="case-prize-rarity">'+item.rarity.toUpperCase()+' DROP</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
  prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
- document.getElementById("caseAgainBtn").disabled=false;
- document.getElementById("caseCloseBtn").disabled=false;
+ const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
+ document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*.7).toLocaleString("ru-RU")+" BC";
+ document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
+ document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{closeCaseModal();window.openCase(caseIndex)};
  document.getElementById("caseCloseBtn").onclick=closeCaseModal;
- document.getElementById("dropResult").textContent="Последнее выпадение: "+item.emoji+" "+item.name+" • "+item.value+" BC";
+ document.getElementById("dropResult").textContent="Новый дроп: "+item.emoji+" "+item.name+" • выбери действие";
  playCaseSound("win");
 }
+function decideDrop(action){
+ if(!pendingDrop||!["keep","sell"].includes(action))return;
+ const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value*.7);
+ const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
+ keepBtn.disabled=true;sellBtn.disabled=true;
+ state.stats.cases++;state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
+ if(action==="keep"){
+  state.inventory.push(id);
+  addHistory("case","Открыт кейс: "+cases[caseIndex].name,item.name+" • "+item.value.toLocaleString("ru-RU")+" BC",item.rarity);
+  document.getElementById("dropResult").textContent="Оставлено в инвентаре: "+item.name;
+ }else{
+  state.balance+=payout;state.stats.sales++;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+  addHistory("case","Дроп продан: "+item.name,"+"+payout.toLocaleString("ru-RU")+" BC",item.rarity);
+  document.getElementById("dropResult").textContent="Продано: "+item.name+" • +"+payout.toLocaleString("ru-RU")+" BC";
+ }
+ pendingDrop=null;save();render();
+ document.getElementById("dropDecision").classList.add("hidden");
+ document.getElementById("caseAgainBtn").disabled=false;document.getElementById("caseCloseBtn").disabled=false;
+}
+document.getElementById("keepDropBtn").onclick=()=>decideDrop("keep");
+document.getElementById("sellDropBtn").onclick=()=>decideDrop("sell");
 function closeCaseModal(){
  const modal=document.getElementById("caseModal");
  modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
@@ -551,7 +582,7 @@ window.openCase=async i=>{
   track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
   track.style.transition="transform 6.2s cubic-bezier(.08,.72,.08,1)";void track.offsetWidth;track.style.transform="translateX("+Math.round(delta)+"px)";
   playCaseSound("tick");await new Promise(resolve=>setTimeout(resolve,6350));
-  state.inventory.push(id);state.stats.cases++;addHistory("case","Открыт кейс: "+selected.name,catalog[id].name+" • "+catalog[id].value.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);save();awarded=true;finishCaseModal(id,i);
+  awarded=true;finishCaseModal(id,i);
  }catch(error){
   if(charged&&!awarded)state.balance+=selected.price;save();
   document.getElementById("dropResult").textContent="Не удалось открыть кейс. Монеты возвращены. Попробуй ещё раз.";
