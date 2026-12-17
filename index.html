@@ -15,16 +15,41 @@ h1{font-size:28px;margin:28px 0 8px}p.sub{color:var(--muted);margin-top:0}
 button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none}.item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel);border-radius:10px;margin:8px 0;gap:10px}.muted{color:var(--muted)}.notice{padding:12px;background:#25202a;border-radius:10px;color:#ffc9c9;margin:12px 0}
 input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #3b4558;background:#0f131b;color:white;margin:6px 0 12px}
 label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{font-size:20px;font-weight:bold;margin:15px 0}.upgrade-machine{display:none;margin:24px auto 12px;max-width:430px;position:relative;padding:22px 10px 18px;background:linear-gradient(180deg,#10151f,#1a2230);border:1px solid #354158;border-radius:18px;overflow:hidden}.upgrade-machine.show{display:block}.upgrade-wheel-wrap{width:min(78vw,330px);aspect-ratio:1;margin:8px auto 12px;position:relative;display:grid;place-items:center}.upgrade-pointer{position:absolute;z-index:4;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);filter:drop-shadow(0 2px 5px #000);}.upgrade-wheel{width:100%;height:100%;position:relative;border-radius:50%;border:9px solid #30394b;box-shadow:0 0 0 3px #111722,0 0 30px #000a,inset 0 0 0 2px #ffffff22; background:conic-gradient(from 0deg,#35c982 0deg var(--success-angle),#d94350 var(--success-angle) 360deg);transform:rotate(0deg);will-change:transform}.upgrade-wheel:before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed #ffffff55;pointer-events:none}.upgrade-wheel:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 44deg,#ffffff22 44deg 45deg);pointer-events:none}.wheel-item{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:14px;background:#111927dd;border:1px solid #ffffff44;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:23px;box-shadow:0 3px 8px #0008}.wheel-item small{font-size:8px;max-width:54px;text-align:center;line-height:1;color:#fff}.wheel-hub{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#30394b,#111722 72%);border:5px solid #929bad;box-shadow:0 0 0 3px #141b27,0 0 18px #000b;text-align:center}.wheel-hub b{font-size:18px;color:var(--gold)}.wheel-hub small{font-size:9px;color:#c5ccda}.upgrade-machine.success .upgrade-wheel{filter:drop-shadow(0 0 12px #39c98288)}.upgrade-machine.fail .upgrade-wheel{filter:drop-shadow(0 0 12px #e43b4588)}.upgrade-status{font-size:13px;color:var(--muted);margin:8px 0}.common{color:#b7c0cf}.rare{color:#d9a6ff}.epic{color:#78b7ff}.legend{color:#ffbd61}.mythic{color:#ff7f9f}
+
+/* Case opening experience */
+.sound-toggle{background:#202635;border:1px solid #39465d;padding:10px 12px}
+.case-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:#05070bea;backdrop-filter:blur(10px)}
+.case-modal.show{display:flex}
+.case-modal-box{width:min(760px,100%);padding:22px 18px 18px;background:linear-gradient(145deg,#202a3b,#10151f);border:1px solid #52617b;border-radius:20px;box-shadow:0 24px 90px #000c;text-align:center;overflow:hidden}
+.case-modal-kicker{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:900}
+.case-modal h2{margin:8px 0 5px;font-size:25px}
+.case-modal-sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.reel-window{position:relative;overflow:hidden;height:154px;border:1px solid #3b4960;border-radius:14px;background:linear-gradient(180deg,#0c111a,#171f2d);box-shadow:inset 0 0 25px #000a}
+.reel-window:before{content:"";position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:var(--gold);box-shadow:0 0 14px #f2c45c}
+.reel-window:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#090d15 0,transparent 15%,transparent 85%,#090d15 100%)}
+.reel-track{height:100%;display:flex;align-items:center;gap:10px;padding:0 12px;transform:translateX(0);transition:transform 6.2s cubic-bezier(.08,.72,.08,1);will-change:transform}
+.reel-item{flex:0 0 132px;height:112px;border-radius:11px;border:1px solid #46536a;background:linear-gradient(145deg,#303c50,#151c29);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px}
+.reel-item span{font-size:36px}.reel-item small{font-size:10px;line-height:1.2;color:#e8edf7}
+.reel-item.rare{border-color:#b77be8;box-shadow:inset 0 0 18px #9c54d522}.reel-item.epic{border-color:#4b9ee8;box-shadow:inset 0 0 18px #348de322}.reel-item.legend{border-color:#e7a94b;box-shadow:inset 0 0 18px #e7a94b22}.reel-item.mythic{border-color:#f06d9b;box-shadow:inset 0 0 22px #f06d9b33}
+.case-result-line{min-height:28px;margin:17px 0 12px;font-weight:800;font-size:16px}
+.case-result-line b{color:var(--gold)}
+.case-modal-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.case-modal-actions button{min-width:130px}
+.case-open-glow{animation:caseGlow .8s ease-in-out infinite alternate}
+@keyframes caseGlow{from{box-shadow:0 0 0 #f2c45c00}to{box-shadow:0 0 30px #f2c45c66}}
+@media(max-width:520px){.case-modal-box{padding:18px 12px}.case-modal h2{font-size:21px}.reel-item{flex-basis:112px}.reel-window{height:140px}}
+
 footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 @media(max-width:520px){.wrap{padding:14px}.row{grid-template-columns:1fr}.logo{font-size:22px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="logo">BRUH <span>CASES</span></div><div class="balance">🪙 <b id="balance">2500</b> BC</div></header>
+<header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
 <h1>Открывай. Улучшай. Забирай.</h1><p class="sub">Демо-симулятор кейсов в стиле CS2</p>
 <nav class="tabs">
 <button class="active" data-tab="cases">Кейсы</button><button data-tab="upgrade">Апгрейд</button><button data-tab="inventory">Инвентарь</button><button data-tab="collection">Коллекция</button><button data-tab="ref">Рефералы</button><button data-tab="daily">Бонус</button><button data-tab="admin">Админ</button>
 </nav>
 <section id="cases"><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div></section>
+<div class="case-modal" id="caseModal" aria-hidden="true"><div class="case-modal-box"><div class="case-modal-kicker">BRUH CASES • OPENING</div><h2 id="caseModalTitle">Открываем кейс</h2><p class="case-modal-sub">Удача уже решена — осталось увидеть, что выпало 👀</p><div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div><div class="case-result-line" id="caseResultText">Крутим рулетку...</div><div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>ЗАКРЫТЬ</button></div></div></div>
 <section id="upgrade" class="hidden"><div class="card"><h2>⚡ Апгрейд предметов</h2><label>Предмет из инвентаря</label><select id="upgradeItem"></select><label>Целевой предмет</label><select id="targetItem"></select><p class="muted" id="chance">Шанс: —</p><button class="primary" id="upgradeBtn">ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH</b><small>UPGRADE</small></div></div></div><div id="upgradeStatus" class="upgrade-status">Колесо готово к запуску</div></div><div id="upgradeResult" class="result"></div></div></section>
 <section id="inventory" class="hidden"><div class="inventory-head"><h2>Твой инвентарь</h2><p class="muted" id="inventorySummary"></p></div><div id="inventoryList"></div></section><section id="collection" class="hidden"><h2>📚 Коллекция предметов</h2><p class="muted">Все доступные предметы BRUH CASES и их условная стоимость.</p><div class="grid" id="collectionGrid"></div></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>500 BC</b>, новый игрок — <b>300 BC</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
@@ -102,7 +127,90 @@ function updateChance(){
 document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>`<div class="card"><div class="caseart">${c.emoji}</div><h3>${c.name}</h3><div class="price">${c.price.toLocaleString("ru-RU")} BC</div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>`<span class="drop-chip">${catalog[d.id].emoji} ${d.weight}%</span>`).join("")}</div><button class="primary" onclick="openCase(${i})">ОТКРЫТЬ КЕЙС</button></div>`).join("");
 window.sellItem=i=>{if(upgradeRunning||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.7);state.balance+=payout;document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
 function rollDrop(drops){const total=drops.reduce((sum,d)=>sum+d.weight,0);let roll=Math.random()*total;for(const drop of drops){roll-=drop.weight;if(roll<0)return drop.id}return drops[drops.length-1].id}
-window.openCase=i=>{let c=cases[i];if(!c||state.balance<c.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}state.balance-=c.price;let id=rollDrop(c.drops);state.inventory.push(id);document.getElementById("dropResult").textContent="Выпало: "+catalog[id].emoji+" "+catalog[id].name+" • "+catalog[id].value+" BC";save()};
+let caseOpening=false;
+let soundEnabled=true;
+let audioContext=null;
+function playCaseSound(kind="tick"){
+ if(!soundEnabled)return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  audioContext=audioContext||new AudioCtx();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.connect(gain);gain.connect(audioContext.destination);
+  const now=audioContext.currentTime;
+  osc.type="sine";
+  const tones=kind==="win"?[520,780,1040]:kind==="open"?[180,260]:[300,420];
+  osc.frequency.setValueAtTime(tones[0],now);
+  if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[tones.length-1],now+.22);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.11,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.32);
+  osc.start(now);osc.stop(now+.34);
+ }catch(e){}
+}
+document.getElementById("soundToggle").onclick=()=>{
+ soundEnabled=!soundEnabled;
+ document.getElementById("soundToggle").textContent=soundEnabled?"🔊 Звук":"🔇 Без звука";
+ document.getElementById("soundToggle").title=soundEnabled?"Звук включён":"Звук выключен";
+ if(soundEnabled)playCaseSound("tick");
+};
+function makeReelItem(id){
+ const x=catalog[id];
+ return `<div class="reel-item ${x.rarity}"><span>${x.emoji}</span><small>${x.name}</small></div>`;
+}
+function finishCaseModal(id,caseIndex){
+ const item=catalog[id];
+ document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
+ document.getElementById("caseResultText").className="case-result-line case-open-glow";
+ document.getElementById("caseAgainBtn").disabled=false;
+ document.getElementById("caseCloseBtn").disabled=false;
+ document.getElementById("caseAgainBtn").onclick=()=>{closeCaseModal();window.openCase(caseIndex)};
+ document.getElementById("caseCloseBtn").onclick=closeCaseModal;
+ document.getElementById("dropResult").textContent="Последнее выпадение: "+item.emoji+" "+item.name+" • "+item.value+" BC";
+ playCaseSound("win");
+}
+function closeCaseModal(){
+ const modal=document.getElementById("caseModal");
+ modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
+ caseOpening=false;
+ document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);
+}
+window.openCase=async i=>{
+ const c=cases[i];
+ if(caseOpening)return;
+ if(!c||state.balance<c.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}
+ caseOpening=true;
+ document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);
+ state.balance-=c.price;
+ const id=rollDrop(c.drops);
+ const track=document.getElementById("caseReelTrack");
+ const modal=document.getElementById("caseModal");
+ document.getElementById("caseModalTitle").textContent=c.name+" — открытие";
+ document.getElementById("caseResultText").textContent="Крутим рулетку...";
+ document.getElementById("caseResultText").className="case-result-line";
+ document.getElementById("caseAgainBtn").disabled=true;
+ document.getElementById("caseCloseBtn").disabled=true;
+ const sequence=Array.from({length:34},()=>Math.floor(Math.random()*catalog.length));
+ const winnerIndex=29;
+ sequence[winnerIndex]=id;
+ track.style.transition="none";
+ track.style.transform="translateX(0)";
+ track.innerHTML=sequence.map(makeReelItem).join("");
+ modal.classList.add("show");modal.setAttribute("aria-hidden","false");
+ document.getElementById("caseModalTitle").textContent=c.name+" — открытие";
+ render();
+ playCaseSound("open");
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const card=track.children[winnerIndex];
+ const center=modal.querySelector(".reel-window").clientWidth/2;
+ const cardCenter=card.offsetLeft+card.offsetWidth/2;
+ track.style.transform="translateX("+Math.round(center-cardCenter)+"px)";
+ playCaseSound("tick");
+ await new Promise(resolve=>setTimeout(resolve,6350));
+ state.inventory.push(id);
+ save();
+ finishCaseModal(id,i);
+};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab))});
 document.getElementById("upgradeItem").onchange=updateChance;document.getElementById("targetItem").onchange=updateChance;
 let upgradeRunning=false;
