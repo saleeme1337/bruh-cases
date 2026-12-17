@@ -219,10 +219,31 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
  nav.tabs::-webkit-scrollbar{display:none}
  nav.tabs button{flex:0 0 auto;min-height:44px;padding:10px 13px;font-size:12px}
 }
+
+/* Mobile touch navigation reliability */
+@media(max-width:650px){
+ nav.tabs{
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index:9999;pointer-events:auto;touch-action:pan-x;
+ }
+ nav.tabs button{
+  position:relative;z-index:10000;pointer-events:auto;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ }
+ body{padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px))}
+}
+/* Upgrade pointer: centered above the wheel, pointing into the sectors */
+.upgrade-wheel-wrap{isolation:isolate}
+.upgrade-pointer{
+ top:-8px!important;left:50%!important;transform:translateX(-50%)!important;
+ z-index:20!important;border-left:13px solid transparent!important;
+ border-right:13px solid transparent!important;border-top:25px solid #ffe08a!important;
+ border-bottom:0!important;width:0;height:0;pointer-events:none;
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
-<section class="hero-banner"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • DROP ZONE</div><h1>ТВОЙ ДРОП.<br><em>ТВОИ ПРАВИЛА.</em></h1><p class="sub">Открывай кейсы, собирай редкие скины и крути апгрейд. Охота за дропом начинается здесь.</p><button class="primary hero-cta" onclick="document.querySelector('[data-tab=cases]').click()">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 42 предмета</span><span>◈ 12 кейсов</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div>
+<section class="hero-banner"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • DROP ZONE</div><h1>ТВОЙ ДРОП.<br><em>ТВОИ ПРАВИЛА.</em></h1><p class="sub">Открывай кейсы, собирай редкие скины и крути апгрейд. Охота за дропом начинается здесь.</p><button class="primary hero-cta" onclick="window.switchTab('cases')">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 42 предмета</span><span>◈ 12 кейсов</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div>
 <nav class="tabs">
 <button class="active" data-tab="cases"><span>▦</span> Кейсы</button><button data-tab="profile"><span>♙</span> Профиль</button><button data-tab="upgrade"><span>⚡</span> Апгрейд</button><button data-tab="inventory"><span>◈</span> Инвентарь</button><button data-tab="collection"><span>▤</span> Коллекция</button><button data-tab="ref"><span>♧</span> Рефералы</button><button data-tab="daily"><span>🎁</span> Бонус</button><button data-tab="admin"><span>⚙</span> Админ</button>
 </nav>
@@ -538,7 +559,20 @@ window.openCase=async i=>{
   const modal=document.getElementById("caseModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false)}}
 };
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab));if(b.dataset.tab==="inventory")renderInventory()});document.getElementById("inventorySearch").addEventListener("input",renderInventory);document.getElementById("inventorySort").addEventListener("change",renderInventory);document.querySelectorAll("[data-rarity]").forEach(b=>b.onclick=()=>{inventoryRarity=b.dataset.rarity;document.querySelectorAll("[data-rarity]").forEach(x=>x.classList.toggle("active",x===b));renderInventory()});
+function switchTab(tab){
+ const allowed=["cases","profile","upgrade","inventory","collection","ref","daily","admin"];
+ if(!allowed.includes(tab))return;
+ document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ allowed.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.classList.toggle("hidden",id!==tab)});
+ if(tab==="inventory")renderInventory();
+}
+window.switchTab=switchTab;
+document.querySelector("nav.tabs").addEventListener("click",e=>{
+ const button=e.target.closest("button[data-tab]");
+ if(!button)return;
+ e.preventDefault();
+ switchTab(button.dataset.tab);
+});document.getElementById("inventorySearch").addEventListener("input",renderInventory);document.getElementById("inventorySort").addEventListener("change",renderInventory);document.querySelectorAll("[data-rarity]").forEach(b=>b.onclick=()=>{inventoryRarity=b.dataset.rarity;document.querySelectorAll("[data-rarity]").forEach(x=>x.classList.toggle("active",x===b));renderInventory()});
 document.getElementById("upgradeItem").onchange=updateChance;document.getElementById("targetItem").onchange=updateChance;
 let upgradeRunning=false;
 function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
