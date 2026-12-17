@@ -956,6 +956,32 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
 
 /* Hand-crafted Season 01 item artwork */
 .season-skin-art{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,var(--skin-a),var(--skin-b) 72%);border:1px solid color-mix(in srgb,var(--skin-glow) 55%,transparent);box-shadow:inset 0 0 28px #0007,0 0 18px color-mix(in srgb,var(--skin-glow) 16%,transparent)}.season-skin-art:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffffff22,transparent 36%,#0004 80%);pointer-events:none}.season-skin-art svg{position:relative;width:100%;height:100%;max-height:150px;filter:drop-shadow(0 7px 8px #0009)}.season-art-rarity{position:absolute;right:7px;top:7px;padding:3px 5px;border-radius:4px;background:#090d18aa;border:1px solid var(--skin-glow);color:var(--skin-glow);font-size:7px;font-weight:900;letter-spacing:1px}.season-art-fallback{background:linear-gradient(145deg,var(--skin-a),var(--skin-b))}
+
+/* Season 01 reveal cinematics */
+.case-prize-reveal.season-exclusive-reveal{isolation:isolate;overflow:hidden;border-color:#a88bff;background:radial-gradient(ellipse at 50% 32%,#45336b 0%,#17182d 52%,#0b101b 100%);box-shadow:0 0 0 1px #b69aff55,0 0 32px #9875ff55,inset 0 0 40px #9875ff22}
+.season-exclusive-reveal:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#ffffff15 42%,transparent 60%);transform:translateX(-130%);animation:seasonRevealSweep 1.25s .25s ease-out forwards}
+.season-exclusive-reveal>.item-art,.season-exclusive-reveal>.case-prize-rarity,.season-exclusive-reveal>h3,.season-exclusive-reveal>.prize-value{position:relative;z-index:2}
+.season-exclusive-reveal>.item-art{height:132px!important;margin:13px auto 9px!important}
+.season-exclusive-reveal>.item-art svg{max-height:132px}
+.season-reveal-aura{position:absolute;z-index:0;left:50%;top:85px;width:210px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#c5a5ff55 0%,#9474ff22 42%,transparent 72%);filter:blur(8px);animation:seasonAura 2s ease-in-out infinite alternate}
+.season-reveal-ring{position:absolute;z-index:1;left:50%;top:88px;border:1px solid #d6c1ff99;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.35);opacity:0}
+.season-reveal-ring.ring-one{width:125px;height:125px;animation:seasonRing 1.1s .1s ease-out forwards}
+.season-reveal-ring.ring-two{width:175px;height:175px;border-color:#f6d99088;animation:seasonRing 1.35s .35s ease-out forwards}
+.season-reveal-sparks{position:absolute;inset:0;z-index:1;pointer-events:none}
+.season-reveal-sparks i{position:absolute;left:var(--sx);top:var(--sy);width:3px;height:3px;border-radius:50%;background:#fff1b8;box-shadow:0 0 9px 3px #c9a7ff;opacity:0;animation:seasonSpark 1.8s var(--sd) ease-out infinite}
+.season-reveal-stamp{position:relative;z-index:3;display:table;margin:0 auto 5px;padding:5px 10px;border:1px solid #e6ce9a88;border-radius:99px;background:#171324dd;color:#ffe4a3;font-size:9px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 18px #e6ce9a33}
+.season-relic-reveal{border-color:#ffe39b!important;background:radial-gradient(ellipse at 50% 35%,#80602b 0%,#322514 42%,#100e0b 100%)!important;box-shadow:0 0 0 2px #f7d88a55,0 0 26px #ffd978aa,0 0 70px #f0ad3b55,inset 0 0 50px #ffdf8a33!important;animation:relicReveal 1s cubic-bezier(.16,1,.3,1) forwards,relicPulse 1.4s 1s ease-in-out infinite alternate!important}
+.season-relic-reveal .season-reveal-aura{background:radial-gradient(ellipse,#fff0b899 0%,#e6a93c44 42%,transparent 72%);width:245px;height:180px}
+.season-relic-reveal .season-reveal-ring{border-width:2px;border-color:#ffe6a5}
+.season-relic-reveal .season-reveal-stamp{color:#fff0bd;border-color:#ffe7a7;background:#352512ee;box-shadow:0 0 22px #ffd97888}
+.season-relic-reveal .season-skin-art{background:radial-gradient(ellipse,#a77b32,#241b10 78%);border-color:#ffe4a0;box-shadow:0 0 25px #ffdc7a77}
+@keyframes seasonRevealSweep{to{transform:translateX(130%)}}
+@keyframes seasonAura{from{opacity:.55;transform:translate(-50%,-50%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes seasonRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}25%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes seasonSpark{0%{opacity:0;transform:scale(.3) rotate(0)}25%{opacity:1}100%{opacity:0;transform:scale(1.8) rotate(180deg)}}
+@keyframes relicReveal{0%{opacity:0;transform:translateY(25px) scale(.72);filter:brightness(2.5)}65%{opacity:1;transform:translateY(-3px) scale(1.04);filter:brightness(1.3)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes relicPulse{from{box-shadow:0 0 18px #ffd97877,0 0 45px #f0ad3b33,inset 0 0 35px #ffdf8a22}to{box-shadow:0 0 34px #ffe6a5cc,0 0 85px #f0ad3b88,inset 0 0 55px #ffdf8a44}}
+@media(prefers-reduced-motion:reduce){.season-exclusive-reveal:after,.season-reveal-aura,.season-reveal-ring,.season-reveal-sparks i,.season-relic-reveal{animation:none!important;opacity:1;transform:none}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1428,8 +1454,10 @@ function finishCaseModal(id,caseIndex){
  const item=catalog[id];pendingDrop={id,caseIndex};
  const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done");
  const prize=document.getElementById("casePrizeReveal");
- prize.className="case-prize-reveal "+item.rarity;
- prize.innerHTML=itemArt(item)+'<div class="case-prize-rarity">'+item.rarity.toUpperCase()+' DROP</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
+ const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One";
+ prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"");
+ const seasonFX=isSeason?'<div class="season-reveal-aura"></div><div class="season-reveal-ring ring-one"></div><div class="season-reveal-ring ring-two"></div><div class="season-reveal-sparks">'+Array.from({length:isRelic?34:18},(_,n)=>'<i style="--sx:'+Math.random()*100+'%;--sy:'+Math.random()*100+'%;--sd:'+Math.random()*.8+'s;--sr:'+Math.floor(Math.random()*360)+'deg"></i>').join("")+'</div><div class="season-reveal-stamp">'+(isRelic?"✦ ONE OF ONE ✦":"✦ SEASON 01 EXCLUSIVE ✦")+'</div>':'';
+ prize.innerHTML=seasonFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":item.rarity.toUpperCase()+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:isRelic?46:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
  prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
