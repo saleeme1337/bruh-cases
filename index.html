@@ -80,14 +80,14 @@ const catalog=[
 {name:"M4A1-S | Поток жемчуга",image:"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_GeMWrEwL9lj-NlWiygmBIstgKJk4jxNWWeOg5xDJR2Q-5b5BGwxIDuP7uw4ALa3ohMz3n3iypLvyc55-pQUKct5OSJ2OKlF5Nn",value:1600,rarity:"epic",emoji:"🌊"}
 ];
 const cases=[
-{name:"Первый шаг",price:100,emoji:"📦",drops:[{id:5,weight:75},{id:6,weight:20},{id:0,weight:4},{id:16,weight:1}]},
-{name:"Арсенал",price:350,emoji:"🧰",drops:[{id:5,weight:30},{id:6,weight:30},{id:14,weight:20},{id:0,weight:15},{id:16,weight:5}]},
-{name:"Охотник",price:700,emoji:"🎯",drops:[{id:6,weight:15},{id:14,weight:25},{id:0,weight:20},{id:1,weight:15},{id:7,weight:10},{id:15,weight:10},{id:4,weight:5}]},
-{name:"Снайперский",price:1200,emoji:"🎯",drops:[{id:0,weight:10},{id:1,weight:25},{id:4,weight:20},{id:7,weight:20},{id:8,weight:15},{id:17,weight:8},{id:2,weight:2}]},
-{name:"Рейд",price:2500,emoji:"⚔️",drops:[{id:1,weight:15},{id:4,weight:20},{id:7,weight:20},{id:8,weight:15},{id:2,weight:15},{id:9,weight:10},{id:13,weight:4},{id:10,weight:1}]},
-{name:"Элитный",price:4500,emoji:"💎",drops:[{id:2,weight:20},{id:8,weight:20},{id:9,weight:20},{id:13,weight:15},{id:3,weight:10},{id:10,weight:8},{id:11,weight:4},{id:12,weight:3}]},
-{name:"Ножевой",price:9000,emoji:"🔪",drops:[{id:3,weight:30},{id:10,weight:20},{id:11,weight:20},{id:12,weight:10},{id:13,weight:10},{id:2,weight:10}]},
-{name:"Тайный",price:15000,emoji:"👑",drops:[{id:10,weight:15},{id:11,weight:25},{id:12,weight:30},{id:13,weight:10},{id:2,weight:10},{id:3,weight:10}]}
+{name:"Первый шаг",price:100,emoji:"📦",drops:[{id:5,weight:45},{id:6,weight:25},{id:14,weight:15},{id:0,weight:8},{id:16,weight:5},{id:15,weight:2}]},
+{name:"Арсенал",price:350,emoji:"🧰",drops:[{id:5,weight:20},{id:6,weight:20},{id:14,weight:18},{id:0,weight:14},{id:16,weight:10},{id:15,weight:8},{id:4,weight:6},{id:7,weight:4}]},
+{name:"Охотник",price:700,emoji:"🎯",drops:[{id:6,weight:12},{id:14,weight:18},{id:0,weight:14},{id:1,weight:14},{id:7,weight:12},{id:15,weight:10},{id:4,weight:10},{id:16,weight:6},{id:8,weight:4}]},
+{name:"Снайперский",price:1200,emoji:"🎯",drops:[{id:0,weight:8},{id:1,weight:18},{id:4,weight:16},{id:7,weight:16},{id:8,weight:14},{id:17,weight:10},{id:2,weight:6},{id:9,weight:5},{id:13,weight:4},{id:15,weight:3}]},
+{name:"Рейд",price:2500,emoji:"⚔️",drops:[{id:1,weight:12},{id:4,weight:15},{id:7,weight:15},{id:8,weight:14},{id:2,weight:12},{id:9,weight:10},{id:13,weight:8},{id:10,weight:5},{id:17,weight:4},{id:3,weight:3},{id:11,weight:2}]},
+{name:"Элитный",price:4500,emoji:"💎",drops:[{id:2,weight:14},{id:8,weight:14},{id:9,weight:14},{id:13,weight:12},{id:3,weight:10},{id:10,weight:10},{id:11,weight:8},{id:12,weight:6},{id:17,weight:4},{id:1,weight:3},{id:4,weight:3},{id:7,weight:2}]},
+{name:"Ножевой",price:9000,emoji:"🔪",drops:[{id:3,weight:22},{id:10,weight:18},{id:11,weight:18},{id:12,weight:12},{id:13,weight:10},{id:2,weight:8},{id:9,weight:5},{id:8,weight:4},{id:17,weight:3}]},
+{name:"Тайный",price:15000,emoji:"👑",drops:[{id:10,weight:14},{id:11,weight:22},{id:12,weight:24},{id:13,weight:10},{id:2,weight:8},{id:3,weight:8},{id:9,weight:5},{id:8,weight:4},{id:17,weight:3},{id:4,weight:2}]}
 ];
 let state=JSON.parse(localStorage.getItem("bruhDemo")||"null")||{balance:2500,inventory:[],lastDaily:""};
 // Приводим старые/нестандартные записи инвентаря к индексам каталога.
@@ -120,13 +120,31 @@ function render(){
 function getUpgradeChance(sourceIndex,targetIndex){
  const sourceId=state.inventory[sourceIndex], source=catalog[sourceId], target=catalog[targetIndex];
  if(!source||!target||!Number.isFinite(Number(source.value))||!Number.isFinite(Number(target.value))||Number(target.value)<=0) return null;
+ // Апгрейд разрешён только в предмет равной или большей стоимости.
+ if(Number(target.value)<Number(source.value)) return null;
  return Math.max(3,Math.min(90,Math.floor(Number(source.value)/Number(target.value)*70)));
 }
 function updateChance(){
  const sourceIndex=document.getElementById("upgradeItem").value;
- const targetIndex=document.getElementById("targetItem").value;
- const chance=sourceIndex===""?null:getUpgradeChance(Number(sourceIndex),Number(targetIndex));
- document.getElementById("chance").textContent=chance===null?"Выбери предмет для апгрейда":"Расчётный шанс: "+chance+"%";
+ const targetSelect=document.getElementById("targetItem");
+ const chanceLine=document.getElementById("chance");
+ if(sourceIndex===""){
+  [...targetSelect.options].forEach(option=>option.disabled=false);
+  chanceLine.textContent="Выбери предмет для апгрейда";
+  return;
+ }
+ const source=catalog[state.inventory[Number(sourceIndex)]];
+ if(!source){chanceLine.textContent="Выбери предмет для апгрейда";return}
+ [...targetSelect.options].forEach((option,index)=>{option.disabled=catalog[index].value<source.value});
+ if(targetSelect.selectedIndex<0||targetSelect.options[targetSelect.selectedIndex].disabled){
+  const firstValid=[...targetSelect.options].findIndex(option=>!option.disabled);
+  if(firstValid>=0)targetSelect.selectedIndex=firstValid;
+ }
+ const targetIndex=targetSelect.value;
+ const chance=getUpgradeChance(Number(sourceIndex),Number(targetIndex));
+ chanceLine.textContent=chance===null
+  ?"Нельзя улучшать в предмет дешевле исходного ("+source.value+" BC). Выбери цель от "+source.value+" BC."
+  :"Шанс апгрейда: "+chance+"% • цель не дешевле исходного предмета";
 }
 document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>`<div class="card"><div class="caseart">${c.emoji}</div><h3>${c.name}</h3><div class="price">${c.price.toLocaleString("ru-RU")} BC</div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>`<span class="drop-chip">${catalog[d.id].emoji} ${d.weight}%</span>`).join("")}</div><button class="primary" onclick="openCase(${i})">ОТКРЫТЬ КЕЙС</button></div>`).join("");
 window.sellItem=i=>{if(upgradeRunning||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.7);state.balance+=payout;document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
@@ -240,7 +258,9 @@ document.getElementById("upgradeBtn").onclick=async()=>{
  let rawIndex=document.getElementById("upgradeItem").value,ix=Number(rawIndex),ti=Number(document.getElementById("targetItem").value);
  if(rawIndex===""||!Number.isInteger(ix)||ix<0||ix>=state.inventory.length){document.getElementById("upgradeResult").textContent="Сначала выбери предмет из инвентаря.";return}
  let target=catalog[ti],chance=getUpgradeChance(ix,ti),source=catalog[state.inventory[ix]];
- if(chance===null||!target||!source){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Обнови страницу и попробуй снова.";return}
+ if(!target||!source){document.getElementById("upgradeResult").textContent="Не удалось рассчитать апгрейд. Обнови страницу и попробуй снова.";return}
+ if(target.value<source.value){document.getElementById("upgradeResult").textContent="Нельзя делать апгрейд в предмет дешевле исходного! Выбери цель стоимостью от "+source.value+" BC.";updateChance();return}
+ if(chance===null){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Обнови страницу и попробуй снова.";return}
  upgradeRunning=true;
  const won=Math.random()*100<chance;
  const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
