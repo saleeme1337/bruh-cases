@@ -923,6 +923,21 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
 #caseModal .reel-item.mythic{background:linear-gradient(180deg,#682b37,#2c1721)}
 #caseModal.revealed .reel-window{border-color:#f0c66c;box-shadow:0 0 0 1px #f0c66c44,0 0 30px #f0c66c22,inset 0 0 28px #000b}
 @media(max-width:700px){#caseModal .reel-window{height:160px}#caseModal .reel-item{flex-basis:116px;height:132px;padding:8px 6px 6px}#caseModal .reel-art{height:65px}#caseModal .reel-art span{font-size:32px}#caseModal .reel-item small{font-size:9px;min-height:23px}}
+
+/* Dedicated full-screen navigation for every game section */
+.wrap.tab-page-mode>.hero-banner,
+.wrap.tab-page-mode>.section-heading,
+.wrap.tab-page-mode>#dashboard{display:none!important}
+.wrap>section[id]{scroll-margin-top:82px;min-height:calc(100vh - 150px)}
+.wrap.tab-page-mode>nav.tabs{margin-bottom:18px}
+.wrap.tab-page-mode>section[id]:not(.hidden){animation:tabPageEnter .24s ease both}
+@keyframes tabPageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){
+ .wrap.tab-page-mode{padding-top:12px}
+ .wrap.tab-page-mode>section[id]{scroll-margin-top:12px;min-height:calc(100dvh - 112px);padding-bottom:18px}
+ .wrap.tab-page-mode>nav.tabs{bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.wrap.tab-page-mode>section[id]:not(.hidden){animation:none}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1449,9 +1464,10 @@ window.openCase=async (i,quick=false)=>{
   const modal=document.getElementById("caseModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.disabled=state.balance<selected.price}}
 };
-function switchTab(tab,scrollToPanel=false){
+function switchTab(tab,scrollToPanel=true){
  const allowed=["cases","profile","upgrade","inventory","collection","ref","pass","jackpot","market","daily","admin"];
  if(!allowed.includes(tab))return;
+ document.querySelector(".wrap").classList.toggle("tab-page-mode",tab!=="cases");
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
  if(tab==="inventory")renderInventory();
@@ -1465,7 +1481,7 @@ document.querySelector("nav.tabs").addEventListener("click",e=>{
  const button=e.target.closest("button[data-tab]");
  if(!button)return;
  e.preventDefault();
- switchTab(button.dataset.tab);
+ switchTab(button.dataset.tab,true);
 });document.getElementById("inventorySearch").addEventListener("input",renderInventory);document.getElementById("inventorySort").addEventListener("change",renderInventory);document.querySelectorAll("[data-rarity]").forEach(b=>b.onclick=()=>{inventoryRarity=b.dataset.rarity;document.querySelectorAll("[data-rarity]").forEach(x=>x.classList.toggle("active",x===b));renderInventory()});
 document.getElementById("upgradeItem").onchange=updateChance;document.getElementById("targetItem").onchange=updateChance;
 let upgradeRunning=false;
