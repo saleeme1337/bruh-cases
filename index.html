@@ -889,6 +889,12 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
 #caseModal .case-modal-actions button:disabled{opacity:.42;filter:saturate(.45);cursor:not-allowed}
 @media(max-width:600px){#caseModal .case-modal-actions{display:grid;grid-template-columns:1fr 1fr}#caseModal .case-modal-actions #caseAgainBtn,#caseModal .case-modal-actions #caseAgainQuickBtn{grid-column:span 1;min-width:0;font-size:11px;padding:10px 6px}#caseModal .case-modal-actions #caseCloseBtn{grid-column:1/-1}}
 
+
+#dropDecision .drop-decision-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+#dropDecision .drop-decision-actions button{flex:1 1 190px;min-height:48px}
+#dropDecision #dropQuickOpenBtn{flex:1 1 100%;min-height:52px;font-weight:900}
+@media(max-width:600px){#dropDecision .drop-decision-actions{display:grid;grid-template-columns:1fr}#dropDecision .drop-decision-actions button{width:100%;min-width:0}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -905,8 +911,8 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
   <div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div>
   <div class="case-result-line" id="caseResultText">Лента готова к запуску</div>
   <div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div>
-  <div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — BC</button></div></div>
-  <div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseAgainQuickBtn" class="case-quick-open" disabled>⚡ ОТКРЫТЬ ЕЩЁ РАЗ БЫСТРО</button><button id="caseCloseBtn" disabled>К СПИСКУ КЕЙСОВ</button></div>
+  <div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — BC</button><button id="dropQuickOpenBtn" class="case-quick-open">⚡ ОТКРЫТЬ ЕЩЁ РАЗ БЫСТРО</button></div></div>
+  <div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>К СПИСКУ КЕЙСОВ</button></div>
   <div class="case-possible-drops"><div class="case-possible-head"><h3>СОДЕРЖИМОЕ КЕЙСА</h3><span>ВОЗМОЖНЫЕ ПРЕДМЕТЫ</span></div><div id="caseDetailsGrid" class="case-details-grid"></div></div>
  </div>
 </div><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div>
@@ -1308,8 +1314,9 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
- document.getElementById("caseAgainQuickBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseAgainQuickBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex,true)};
+ 
  document.getElementById("caseCloseBtn").onclick=closeCaseModal;
+ document.getElementById("dropQuickOpenBtn").onclick=()=>{if(!pendingDrop||caseOpening)return;decideDrop("keep");if(state.balance>=cases[caseIndex].price){window.openCase(caseIndex,true)}else{document.getElementById("caseResultText").textContent="Дроп сохранён. Не хватает BC для следующего открытия."}};
  document.getElementById("dropResult").textContent="Новый дроп: "+item.emoji+" "+item.name+" • выбери действие";
  playCaseSound("win");
 }
@@ -1331,7 +1338,7 @@ function decideDrop(action){
  pendingDrop=null;save();render();
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseModal").classList.add("done");
- const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseAgainQuickBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("caseDetailsOpenBtn").disabled=true;
+ const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
 }
 document.getElementById("keepDropBtn").onclick=()=>decideDrop("keep");
 document.getElementById("sellDropBtn").onclick=()=>decideDrop("sell");
