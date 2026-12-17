@@ -254,6 +254,17 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
 .contract-panel{margin-top:22px;padding:18px;border:1px solid #4b3b20;border-radius:16px;background:linear-gradient(145deg,#1b1b20,#101722);box-shadow:0 12px 35px #0004}
 .contract-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.contract-heading h3{margin:4px 0}.contract-heading p{margin:4px 0 12px}.contract-kicker{font-size:10px;letter-spacing:2px;color:#e4b75f;font-weight:900}.contract-count{font-size:22px;font-weight:950;color:#f1c66b;white-space:nowrap}.contract-progress{height:7px;border-radius:9px;background:#273142;overflow:hidden;margin:12px 0}.contract-progress div{height:100%;width:0;background:linear-gradient(90deg,#9b6b22,#ffdc82);transition:width .2s}.contract-info{font-size:13px;color:#d4deeb;margin:12px 0}.contract-panel>button{width:100%;min-height:46px}.contract-note{font-size:11px;color:#8794a7;margin:10px 0 0}
 @media(max-width:520px){.inventory-bulkbar{align-items:flex-start}.inventory-bulk-actions{width:100%}.inventory-bulk-actions button{flex:1}.contract-panel{padding:14px}}
+
+/* Mobile fix: keep case purchase controls visible while a long drop list scrolls */
+@media(max-width:700px){
+ .case-details-modal{align-items:center;overflow:hidden;overscroll-behavior:contain}
+ .case-details-box{display:flex;flex-direction:column;width:100%;height:calc(100dvh - 14px);max-height:calc(100dvh - 14px);min-height:0;overflow:hidden;padding:12px 10px calc(10px + env(safe-area-inset-bottom));}
+ .case-details-top,.case-details-hero,.case-details-summary{flex:0 0 auto}
+ .case-details-top{gap:8px}
+ .case-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 2px 12px}
+ .case-details-actions{position:relative;z-index:3;flex:0 0 auto;margin:8px -2px 0;padding:10px 2px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0d131d 0%,#0d131d 85%);box-shadow:0 -8px 18px #0007}
+ .case-details-actions button{flex:1;min-width:0;min-height:46px}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
