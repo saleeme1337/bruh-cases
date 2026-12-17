@@ -440,7 +440,7 @@ window.openCase=async i=>{
  const selected=cases[i];if(caseOpening)return;
  if(!selected||state.balance<selected.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}
  caseOpening=true;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);
- let awarded=false;
+ let awarded=false,charged=false;
  try{
   const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal");
   document.getElementById("caseModalTitle").textContent=selected.name+" — открытие";
@@ -450,7 +450,7 @@ window.openCase=async i=>{
   document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
   const sequence=Array.from({length:34},()=>Math.floor(Math.random()*catalog.length)),winnerIndex=29;
   sequence[winnerIndex]=id;track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
-  state.balance-=selected.price;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
+  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const card=track.children[winnerIndex],reelWindow=modal.querySelector(".reel-window");
   if(!card||!reelWindow)throw new Error("Не удалось подготовить рулетку");
@@ -461,7 +461,7 @@ window.openCase=async i=>{
   playCaseSound("tick");await new Promise(resolve=>setTimeout(resolve,6350));
   state.inventory.push(id);state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);save();awarded=true;finishCaseModal(id,i);
  }catch(error){
-  if(!awarded)state.balance+=selected.price;save();
+  if(charged&&!awarded)state.balance+=selected.price;save();
   document.getElementById("dropResult").textContent="Не удалось открыть кейс. Монеты возвращены. Попробуй ещё раз.";
   console.error("Ошибка открытия кейса:",error);
   const modal=document.getElementById("caseModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
