@@ -597,6 +597,10 @@ footer{padding-bottom:8px}
 #caseModal .case-modal-actions{justify-content:center}
 #caseModal .case-modal-actions button{min-height:48px}
 @media(max-width:700px){#caseModal{margin:14px 0}#caseModal .case-page-box{padding:15px 11px}#caseModal .reel-window{height:140px}#caseModal .reel-item{flex-basis:112px;height:108px}#caseModal .case-details-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.case-main-open{min-height:58px;font-size:15px}.case-possible-head h3{font-size:14px}}
+
+/* Case detail behaves like a dedicated page: hide the catalog while viewing a case */
+#cases.case-view-active #caseGrid,#cases.case-view-active #dropResult{display:none!important}
+#cases.case-view-active #caseModal{margin:0}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -984,9 +988,10 @@ function closeCaseModal(){
  if(pendingDrop)return;
  const modal=document.getElementById("caseModal");
  modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
+ document.getElementById("cases").classList.remove("case-view-active");
  caseOpening=false;
  document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);
- const grid=document.getElementById("caseGrid");if(grid)requestAnimationFrame(()=>grid.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+ const section=document.getElementById("cases");if(section)requestAnimationFrame(()=>section.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
 }
 let selectedCaseIndex=null;
 window.closeCaseDetails=closeCaseModal;
@@ -1014,8 +1019,9 @@ window.showCaseDetails=i=>{
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseAgainBtn").disabled=true;
  document.getElementById("caseCloseBtn").disabled=true;
+ document.getElementById("cases").classList.add("case-view-active");
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
- requestAnimationFrame(()=>modal.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+ requestAnimationFrame(()=>document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
 };
 window.openCase=async i=>{
  const selected=cases[i];if(caseOpening||upgradeRunning)return;
