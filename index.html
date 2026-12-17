@@ -950,6 +950,9 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
 .pass-rewards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pass-level{padding:14px;border:1px solid #ffffff16;background:linear-gradient(145deg,#1a2331,#111722);transition:border-color .2s,transform .2s,opacity .2s}.pass-level.is-unlocked{border-color:#d6ad5b55;box-shadow:inset 0 1px #ffffff08}.pass-level.is-locked{opacity:.72}.pass-level-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.pass-level-head>b{font-size:12px;letter-spacing:1px;color:#f1d18a}.pass-level-head>span{font-size:9px;color:#8f9db0;text-align:right}.pass-level-name{margin:8px 0 11px;font-size:14px;font-weight:800;color:#e8edf5}.pass-reward-row{padding:9px 0 0;border-top:1px solid #ffffff10}.pass-reward-row button{min-width:94px;padding:8px 9px;font-size:10px;background:#283345}.pass-reward-row button:not(:disabled){background:#244b3b;color:#b9f4d6;border:1px solid #4ac58a55}.pass-free-label,.pass-premium-label{min-width:0;flex-wrap:wrap}.pass-free-label b,.pass-premium-label b{font-size:10px;letter-spacing:1px}.pass-free-label small,.pass-premium-label small{width:100%;padding-left:15px;font-size:11px;color:#d4deeb}.pass-premium-label b{color:#f1d18a}.premium-row{color:#f1d18a}.pass-xp-info{display:flex;flex-wrap:wrap;gap:10px 18px;margin:18px 0 10px;padding:14px;border:1px solid #ffffff12;border-radius:12px;background:#0b111a}.pass-xp-info>b{width:100%;font-size:10px;letter-spacing:1.5px;color:#9aa7ba}.pass-xp-info span{font-size:11px;color:#aeb9c9}.pass-xp-info strong{color:#f3d18a;margin-left:4px}.pass-demo-note{margin-top:12px;font-size:11px}
 @media(max-width:620px){.pass-season-head{align-items:flex-start}.pass-season-mark{flex-basis:72px;height:72px;border-radius:15px;font-size:20px}.pass-rewards{grid-template-columns:1fr}.pass-actions{align-items:stretch}.pass-actions button{width:100%}.pass-track-legend{gap:10px}.pass-level{padding:12px}.pass-reward-row button{min-width:88px}}
 @media(prefers-reduced-motion:reduce){.pass-level,.pass-track i{transition:none}}
+
+/* Season One exclusive reward treatment */
+.pass-season-exclusive{color:#f3d48b!important;text-shadow:0 0 12px #e9b95733}.pass-level:has(.pass-season-exclusive){border-color:#c49a4b88;background:linear-gradient(145deg,#29251e,#141a25)}.pass-exclusive-tag{display:inline-flex;align-items:center;margin-left:6px;padding:3px 6px;border-radius:5px;background:#80602b33;border:1px solid #d5ac5c66;color:#f3d48b;font-size:8px;letter-spacing:1px;vertical-align:middle}.pass-reward-row small{overflow-wrap:anywhere}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1126,7 +1129,14 @@ state.inventory=(Array.isArray(state.inventory)?state.inventory:[]).map(item=>{
 const save=()=>{try{localStorage.setItem("bruhDemo",JSON.stringify(state))}catch(e){console.warn("Не удалось сохранить локальное состояние игры",e)}render()};
 function addPassXP(n){state.battlePass.xp=Math.min(1000,state.battlePass.xp+n)}
 const passFree=[150,300,0,500,750,0,900,0,1200,2000],passPremium=[300,600,0,900,1500,0,1800,0,2500,0];
-function claimPassReward(track,i){if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>9)return;const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];if(state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return;if(reward){state.balance+=reward}else{const rarity=prem?({2:"epic",5:"epic",7:"legend",9:"mythic"}[i]):({2:"rare",5:"epic",7:"legend"}[i]);const pool=catalog.map((x,j)=>({x,j})).filter(o=>o.x.rarity===rarity);if(pool.length)state.inventory.push(pool[Math.floor(Math.random()*pool.length)].j)}claimed.push(i);addHistory("bonus","Награда Battle Pass",reward?("+"+reward+" BC"):"Получен скин");save()}
+const seasonExclusive={
+ free:{2:{name:"MP9 | BRUH Genesis",value:3200,rarity:"rare",emoji:"🟢"},5:{name:"M4A1-S | Solar Flare",value:6800,rarity:"epic",emoji:"☀️"},7:{name:"AK-47 | Neon Crown",value:14500,rarity:"legend",emoji:"👑"}},
+ premium:{2:{name:"USP-S | Golden Oath",value:12000,rarity:"epic",emoji:"✨"},5:{name:"AWP | Celestial Rift",value:38000,rarity:"legend",emoji:"🌌"},7:{name:"Butterfly Knife | BRUH Eclipse",value:95000,rarity:"mythic",emoji:"🦋"},9:{name:"BRUH Relic | Season One",value:250000,rarity:"mythic",emoji:"🏆"}}
+};
+const seasonExclusiveIds={free:{},premium:{}};
+Object.entries(seasonExclusive).forEach(([track,rewards])=>Object.entries(rewards).forEach(([level,item])=>{seasonExclusiveIds[track][level]=catalog.length;catalog.push({...item,image:"",seasonExclusive:true,season:"S01"})}));
+
+function claimPassReward(track,i){if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>9)return;const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];if(state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return;let detail="";if(reward){state.balance+=reward;detail="+"+reward+" BC"}else{const itemId=seasonExclusiveIds[track]?.[i];if(!Number.isInteger(itemId)||!catalog[itemId])return;state.inventory.push(itemId);detail="Эксклюзивный предмет: "+catalog[itemId].name}claimed.push(i);addHistory("bonus","Награда Battle Pass",detail);save()}
 function renderPass(){
  const xp=state.battlePass.xp,level=Math.min(10,Math.max(1,Math.ceil(xp/100))),progress=xp>=1000?100:xp%100;
  document.getElementById("passLevel").textContent=xp>=1000?"МАКСИМАЛЬНЫЙ УРОВЕНЬ":"УРОВЕНЬ "+level;
@@ -1138,14 +1148,15 @@ function renderPass(){
  premiumBtn.textContent=state.battlePass.premium?"✦ PREMIUM АКТИВЕН":"ОТКРЫТЬ PREMIUM • "+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" BC";
  premiumBtn.disabled=state.battlePass.premium||state.balance<PASS_PREMIUM_PRICE;
  const rewardNames=["Стартовый запас","Усиление баланса","Редкий дроп","Кейс-бонус","Запас монет","Эпический дроп","Большой бонус","Легендарный дроп","Крупный запас","Финальная награда"];
- const freeRarity={2:"rare",5:"epic",7:"legend"},premiumRarity={2:"epic",5:"epic",7:"legend",9:"mythic"};
+ 
  let claimable=0;
  document.getElementById("passRewards").innerHTML=passFree.map((v,i)=>{
   const freeClaimed=state.battlePass.claimedFree.includes(i),premiumClaimed=state.battlePass.claimedPremium.includes(i),unlocked=xp>=(i+1)*100;
   if(unlocked&&!freeClaimed)claimable++;
   if(unlocked&&state.battlePass.premium&&!premiumClaimed)claimable++;
-  const freeLabel=v?v.toLocaleString("ru-RU")+" BC":(freeRarity[i]||"rare").toUpperCase()+" DROP";
-  const premiumLabel=passPremium[i]?passPremium[i].toLocaleString("ru-RU")+" BC":(premiumRarity[i]||"epic").toUpperCase()+" DROP";
+  const freeExclusive=seasonExclusive.free[i],premiumExclusive=seasonExclusive.premium[i];
+  const freeLabel=v?v.toLocaleString("ru-RU")+" BC":freeExclusive?freeExclusive.name+" • ЭКСКЛЮЗИВ":"НАГРАДА";
+  const premiumLabel=passPremium[i]?passPremium[i].toLocaleString("ru-RU")+" BC":premiumExclusive?premiumExclusive.name+" • ЭКСКЛЮЗИВ":"НАГРАДА";
   const status=unlocked?"ДОСТУПНО":"НУЖНО "+((i+1)*100)+" XP";
   return '<article class="pass-level '+(unlocked?"is-unlocked":"is-locked")+'"><div class="pass-level-head"><b>УРОВЕНЬ '+String(i+1).padStart(2,"0")+'</b><span>'+(unlocked?"✓ "+status:"🔒 "+status)+'</span></div><div class="pass-level-name">'+rewardNames[i]+'</div><div class="pass-reward-row"><span class="pass-free-label"><i></i><b>FREE</b><small>'+freeLabel+'</small></span><button data-pass-claim="free" data-pass-index="'+i+'" '+(!unlocked||freeClaimed?"disabled":"")+'>'+(freeClaimed?"✓ Забрано":unlocked?"Забрать":"Закрыто")+'</button></div><div class="pass-reward-row premium-row"><span class="pass-premium-label"><i></i><b>PREMIUM</b><small>'+premiumLabel+'</small></span><button data-pass-claim="premium" data-pass-index="'+i+'" '+(!unlocked||premiumClaimed||!state.battlePass.premium?"disabled":"")+'>'+(premiumClaimed?"✓ Забрано":!state.battlePass.premium?"Нужен Premium":unlocked?"Забрать":"Закрыто")+'</button></div></article>';
  }).join("");
