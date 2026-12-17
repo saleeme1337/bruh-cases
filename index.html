@@ -636,7 +636,7 @@ window.selectUpgradeSource=n=>{
 };
 window.selectUpgradeTarget=n=>{document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
 document.getElementById("upgradeTargetSearch").addEventListener("input",renderUpgradePanels);
-document.getElementById("upgradeTargetRarity").addEventListener("change",renderUpgradePanels);
+document.getElementById("upgradeTargetRarity").addEventListener("change",updateChance);
 document.getElementById("upgradeBatchSize").addEventListener("change",()=>{upgradeSourceSelection.clear();updateChance()});
 function getUpgradeChance(sourceIndex,targetIndex){
  const sourceId=state.inventory[sourceIndex], source=catalog[sourceId], target=catalog[targetIndex];
@@ -654,11 +654,12 @@ function updateChance(){
   document.getElementById("upgradeChanceBig").textContent="—%";btn.disabled=true;renderUpgradePanels();return;
  }
  const maxValue=Math.max(...selected.map(i=>catalog[state.inventory[i]].value));
- [...targetSelect.options].forEach((option,index)=>{option.disabled=catalog[index].value<maxValue});
+ const rarityFilter=document.getElementById("upgradeTargetRarity").value;
+ [...targetSelect.options].forEach((option,index)=>{option.disabled=catalog[index].value<maxValue||(rarityFilter!=="all"&&catalog[index].rarity!==rarityFilter)});
  if(targetSelect.selectedIndex<0||targetSelect.options[targetSelect.selectedIndex]?.disabled){
   const firstValid=[...targetSelect.options].findIndex(option=>!option.disabled);if(firstValid>=0)targetSelect.selectedIndex=firstValid;
  }
- const ti=Number(targetSelect.value),chances=selected.map(i=>getUpgradeChance(i,ti)).filter(x=>x!==null);
+ const ti=Number(targetSelect.value),targetOption=targetSelect.options[targetSelect.selectedIndex],chances=targetOption&&!targetOption.disabled?selected.map(i=>getUpgradeChance(i,ti)).filter(x=>x!==null):[];
  const chance=chances.length?chances[0]:null;
  const low=chances.length?Math.min(...chances):0,high=chances.length?Math.max(...chances):0;
  chanceLine.textContent=chance===null?"Выбери цель не дешевле самого дорогого предмета.":"Шанс каждой попытки: "+(low===high?low+"%":low+"–"+high+"%")+" • "+selected.length+" ставок";
