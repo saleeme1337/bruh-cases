@@ -1153,7 +1153,7 @@ state.inventory=(Array.isArray(state.inventory)?state.inventory:[]).map(item=>{
 }).filter(x=>x!==null);
 const save=()=>{try{localStorage.setItem("bruhDemo",JSON.stringify(state))}catch(e){console.warn("Не удалось сохранить локальное состояние игры",e)}render()};
 function addPassXP(n){state.battlePass.xp=Math.min(5000,state.battlePass.xp+Math.max(0,Math.floor(Number(n)||0)))}
-const passFree=[150,300,0,500,750,0,900,0,1200,2000,...Array.from({length:40},(_,i)=>[4,14,24,34].includes(i)?0:300+Math.floor(i/5)*100+(i%5)*50)],passPremium=[300,600,0,900,1500,0,1800,0,2500,0,...Array.from({length:40},(_,i)=>[9,19,29,39].includes(i)?0:600+Math.floor(i/5)*200+(i%5)*100)];
+const passFree=[150,300,0,500,750,0,900,0,1200,2000,...Array.from({length:40},(_,i)=>300+Math.floor(i/5)*100+(i%5)*50)],passPremium=[300,600,0,900,1500,0,1800,0,2500,0,...Array.from({length:40},(_,i)=>600+Math.floor(i/5)*200+(i%5)*100)];
 
 
 function claimPassReward(track,i){if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>49)return;const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];if(state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return;let detail="";if(reward){state.balance+=reward;detail="+"+reward+" BC"}else{const itemId=seasonExclusiveIds[track]?.[i];if(!Number.isInteger(itemId)||!catalog[itemId])return;state.inventory.push(itemId);detail="Эксклюзивный предмет: "+catalog[itemId].name}claimed.push(i);addHistory("bonus","Награда Battle Pass",detail);save()}
