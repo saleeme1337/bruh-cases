@@ -14,7 +14,7 @@ h1{font-size:28px;margin:28px 0 8px}p.sub{color:var(--muted);margin-top:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}.card{background:linear-gradient(145deg,#1b2230,#121720);border:1px solid #30394a;border-radius:16px;padding:16px;text-align:center}.caseart{height:115px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#252d3d,#11151e);border-radius:12px;margin-bottom:12px}.price{color:var(--gold);font-weight:bold;margin:8px}
 button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none}.item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel);border-radius:10px;margin:8px 0;gap:10px}.muted{color:var(--muted)}.notice{padding:12px;background:#25202a;border-radius:10px;color:#ffc9c9;margin:12px 0}
 input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #3b4558;background:#0f131b;color:white;margin:6px 0 12px}
-label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{font-size:20px;font-weight:bold;margin:15px 0}.upgrade-machine{display:none;margin:22px 0 12px;position:relative;padding:14px 0;background:linear-gradient(180deg,#10151f,#1a2230);border:1px solid #354158;border-radius:14px;overflow:hidden}.upgrade-machine.show{display:block}.upgrade-pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 14px #f2c45c;transform:translateX(-50%)}.upgrade-pointer:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top:10px solid var(--gold)}.upgrade-window{overflow:hidden;padding:18px 0}.upgrade-track{display:flex;gap:8px;width:max-content;transform:translateX(0);will-change:transform}.upgrade-tile{width:94px;height:86px;flex:0 0 94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #3b465b;border-radius:10px;background:linear-gradient(145deg,#293246,#151b27);font-size:27px}.upgrade-tile small{font-size:9px;color:#c3cada;text-align:center;padding:0 3px;line-height:1.15}.upgrade-tile.winner{border-color:var(--gold);box-shadow:0 0 18px #f2c45c66}.upgrade-machine.success{border-color:#39c982;box-shadow:0 0 24px #39c98222}.upgrade-machine.fail{border-color:#e43b45;box-shadow:0 0 24px #e43b4522}.upgrade-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.upgrade-status{font-size:13px;color:var(--muted);margin:8px 0}.rare{color:#d9a6ff}.epic{color:#78b7ff}.legend{color:#ffbd61}
+label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{font-size:20px;font-weight:bold;margin:15px 0}.upgrade-machine{display:none;margin:24px auto 12px;max-width:430px;position:relative;padding:22px 10px 18px;background:linear-gradient(180deg,#10151f,#1a2230);border:1px solid #354158;border-radius:18px;overflow:hidden}.upgrade-machine.show{display:block}.upgrade-wheel-wrap{width:min(78vw,330px);aspect-ratio:1;margin:8px auto 12px;position:relative;display:grid;place-items:center}.upgrade-pointer{position:absolute;z-index:4;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid var(--gold);filter:drop-shadow(0 2px 5px #000);}.upgrade-wheel{width:100%;height:100%;position:relative;border-radius:50%;border:9px solid #30394b;box-shadow:0 0 0 3px #111722,0 0 30px #000a,inset 0 0 0 2px #ffffff22; background:conic-gradient(from 0deg,#35c982 0deg var(--success-angle),#d94350 var(--success-angle) 360deg);transform:rotate(0deg);will-change:transform}.upgrade-wheel:before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px dashed #ffffff55;pointer-events:none}.upgrade-wheel:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 44deg,#ffffff22 44deg 45deg);pointer-events:none}.wheel-item{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:14px;background:#111927dd;border:1px solid #ffffff44;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:23px;box-shadow:0 3px 8px #0008}.wheel-item small{font-size:8px;max-width:54px;text-align:center;line-height:1;color:#fff}.wheel-hub{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#30394b,#111722 72%);border:5px solid #929bad;box-shadow:0 0 0 3px #141b27,0 0 18px #000b;text-align:center}.wheel-hub b{font-size:18px;color:var(--gold)}.wheel-hub small{font-size:9px;color:#c5ccda}.upgrade-machine.success .upgrade-wheel{filter:drop-shadow(0 0 12px #39c98288)}.upgrade-machine.fail .upgrade-wheel{filter:drop-shadow(0 0 12px #e43b4588)}.upgrade-status{font-size:13px;color:var(--muted);margin:8px 0}.rare{color:#d9a6ff}.epic{color:#78b7ff}.legend{color:#ffbd61}
 footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 @media(max-width:520px){.wrap{padding:14px}.row{grid-template-columns:1fr}.logo{font-size:22px}}
 </style></head>
@@ -25,7 +25,7 @@ footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 <button class="active" data-tab="cases">Кейсы</button><button data-tab="upgrade">Апгрейд</button><button data-tab="inventory">Инвентарь</button><button data-tab="ref">Рефералы</button><button data-tab="daily">Бонус</button><button data-tab="admin">Админ</button>
 </nav>
 <section id="cases"><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div></section>
-<section id="upgrade" class="hidden"><div class="card"><h2>⚡ Апгрейд предметов</h2><label>Предмет из инвентаря</label><select id="upgradeItem"></select><label>Целевой предмет</label><select id="targetItem"></select><p class="muted" id="chance">Шанс: —</p><button class="primary" id="upgradeBtn">ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-pointer"></div><div class="upgrade-window"><div id="upgradeTrack" class="upgrade-track"></div></div></div><div id="upgradeStatus" class="upgrade-status"></div><div id="upgradeResult" class="result"></div></div></section>
+<section id="upgrade" class="hidden"><div class="card"><h2>⚡ Апгрейд предметов</h2><label>Предмет из инвентаря</label><select id="upgradeItem"></select><label>Целевой предмет</label><select id="targetItem"></select><p class="muted" id="chance">Шанс: —</p><button class="primary" id="upgradeBtn">ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH</b><small>UPGRADE</small></div></div></div><div id="upgradeStatus" class="upgrade-status">Колесо готово к запуску</div></div><div id="upgradeStatus" class="upgrade-status"></div><div id="upgradeResult" class="result"></div></div></section>
 <section id="inventory" class="hidden"><h2>Твой инвентарь</h2><div id="inventoryList"></div></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>500 BC</b>, новый игрок — <b>300 BC</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
 <section id="daily" class="hidden"><div class="card"><h2>🎁 Ежедневный бонус</h2><p>Забирай 500 BC раз в день.</p><button class="primary" id="dailyBtn">ЗАБРАТЬ 500 BC</button><p id="dailyMsg" class="muted"></p></div></section>
@@ -88,24 +88,28 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 document.getElementById("upgradeItem").onchange=updateChance;document.getElementById("targetItem").onchange=updateChance;
 let upgradeRunning=false;
 function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-async function playUpgradeRoulette(targetIndex,won){
- const machine=document.getElementById("upgradeMachine"),track=document.getElementById("upgradeTrack"),windowEl=machine.querySelector(".upgrade-window");
+async function playUpgradeWheel(chance,won){
+ const machine=document.getElementById("upgradeMachine"),wheel=document.getElementById("upgradeWheel"),items=document.getElementById("wheelItems");
  machine.classList.remove("success","fail");machine.classList.add("show");
- const finalIndex=won?targetIndex:Math.floor(Math.random()*catalog.length);
- const tiles=Array.from({length: thirtyTiles},(_,i)=>i===thirtyTiles-1?finalIndex:Math.floor(Math.random()*catalog.length));
- track.innerHTML=tiles.map((id,i)=>`<div class="upgrade-tile ${i===thirtyTiles-1?"winner":""}"><span>${catalog[id].emoji}</span><small>${catalog[id].name}</small></div>`).join("");
- track.style.transition="none";track.style.transform="translateX(0)";
+ wheel.style.setProperty("--success-angle",(chance*3.6)+"deg");
+ const ringItems=[...catalog].sort(()=>Math.random()-.5);
+ const radius= Math.min(wheel.clientWidth,wheel.clientHeight)*.36;
+ items.innerHTML=ringItems.map((item,i)=>{
+  const angle=i*60-90;
+  return `<div class="wheel-item" style="transform:rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)"><span>${item.emoji}</span><small>${item.name.split("|")[0].trim()}</small></div>`;
+ }).join("");
+ wheel.style.transition="none";wheel.style.transform="rotate(0deg)";
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const last=track.lastElementChild,center=windowEl.clientWidth/2;
- const distance=center-(last.offsetLeft+last.offsetWidth/2);
- track.style.transition="transform 3.4s cubic-bezier(.08,.72,.12,1)";
- track.style.transform="translateX("+distance+"px)";
- document.getElementById("upgradeStatus").textContent="Крутим рулетку...";
- await sleep(3500);
+ const successAngle=chance*3.6;
+ const landingAngle=won?successAngle/2:successAngle+(360-successAngle)/2;
+ const finalRotation=360*6+(360-landingAngle);
+ wheel.style.transition="transform 5s cubic-bezier(.08,.72,.12,1)";
+ wheel.style.transform="rotate("+finalRotation+"deg)";
+ document.getElementById("upgradeStatus").textContent="Колесо вращается...";
+ await sleep(5100);
  machine.classList.add(won?"success":"fail");
- document.getElementById("upgradeStatus").textContent=won?"✨ Апгрейд успешен!":"💥 Апгрейд не прошёл";
+ document.getElementById("upgradeStatus").textContent=won?"✨ Успех! Колесо остановилось в зелёной зоне":"💥 Неудача. Колесо остановилось в красной зоне";
 }
-const thirtyTiles=30;
 document.getElementById("upgradeBtn").onclick=async()=>{
  if(upgradeRunning)return;
  let rawIndex=document.getElementById("upgradeItem").value,ix=Number(rawIndex),ti=Number(document.getElementById("targetItem").value);
@@ -118,7 +122,7 @@ document.getElementById("upgradeBtn").onclick=async()=>{
  btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;
  document.getElementById("upgradeResult").textContent="";
  try{
-  await playUpgradeRoulette(ti,won);
+  await playUpgradeWheel(chance,won);
   state.inventory.splice(ix,1);
   if(won){state.inventory.push(ti);document.getElementById("upgradeResult").textContent="УСПЕХ! Получен "+target.name+" 🎉"}
   else document.getElementById("upgradeResult").textContent="Неудача. "+source.name+" сгорел.";
