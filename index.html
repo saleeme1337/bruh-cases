@@ -567,6 +567,18 @@ footer{padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){
  .case-card,.case-card .caseart,.drop-preview-card,.skin-card,.upgrade-choice{transition:none!important}
 }
+
+/* Inline case flow: no pop-up overlays */
+#caseDetailsModal,#caseModal{position:relative;inset:auto;z-index:1;display:none;width:100%;margin:22px 0;padding:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;justify-content:stretch;}
+#caseDetailsModal.show,#caseModal.show{display:block;animation:sectionEnter .28s ease both}
+#caseDetailsModal .case-details-box,#caseModal .case-modal-box{width:100%;max-width:100%;max-height:none;min-height:0;overflow:visible;margin:0;border-radius:18px;}
+#caseModal .case-modal-box{max-width:900px;margin:0 auto;padding:clamp(16px,3vw,28px);}
+#caseDetailsModal .case-details-grid{max-height:none;overflow:visible;}
+#caseDetailsModal .case-details-actions{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;padding:12px;background:linear-gradient(180deg,transparent,#0d131d 28%);}
+#caseDetailsOpenBtn{min-height:56px;flex:1;font-size:16px;font-weight:900;letter-spacing:.4px;box-shadow:0 8px 26px #e8ad4640;}
+#caseGrid .case-open-btn{width:100%;min-height:50px;margin-top:12px;font-size:13px;font-weight:900;letter-spacing:.3px;}
+#caseModal .case-modal-actions button{min-height:48px;}
+@media(max-width:700px){#caseDetailsModal,#caseModal{margin:14px 0;}#caseDetailsModal .case-details-box{height:auto;max-height:none;padding:14px 10px;}#caseDetailsModal .case-details-grid{max-height:none;overflow:visible;}#caseDetailsModal .case-details-actions{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));}#caseModal .case-modal-box{padding:16px 10px;}#caseModal .reel-window{height:132px;}#caseDetailsOpenBtn{min-height:58px;font-size:15px;}#caseGrid .case-open-btn{min-height:52px;font-size:12px;}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -943,7 +955,7 @@ function closeCaseModal(){
  if(pendingDrop)return;
  const modal=document.getElementById("caseModal");
  modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
- caseOpening=false;
+ caseOpening=false;const grid=document.getElementById("caseGrid");if(grid)requestAnimationFrame(()=>grid.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
  document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);
 }
 let selectedCaseIndex=null;
@@ -956,9 +968,9 @@ window.showCaseDetails=i=>{
  document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' BC</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Шансы: <b>100%</b></span>';
  document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id],chance=d.weight/total*100;return '<div class="drop-preview-card"><div class="skin-art '+item.rarity+'">'+itemArt(item)+'</div><h3>'+item.name+'</h3><div class="drop-preview-rarity '+item.rarity+'">'+item.rarity.toUpperCase()+'</div><div class="drop-preview-price">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="drop-preview-chance"><small>ШАНС ВЫПАДЕНИЯ</small>'+Number(chance.toFixed(4)).toLocaleString("ru-RU")+'%</div></div>'}).join("");
  const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.textContent="ОТКРЫТЬ ЗА "+c.price.toLocaleString("ru-RU")+" BC";openBtn.disabled=state.balance<c.price;openBtn.onclick=()=>{const index=selectedCaseIndex;closeCaseDetails();window.openCase(index)};
- const modal=document.getElementById("caseDetailsModal");modal.classList.add("show");modal.setAttribute("aria-hidden","false");
+ const modal=document.getElementById("caseDetailsModal");modal.classList.add("show");modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
 };
-window.closeCaseDetails=()=>{const modal=document.getElementById("caseDetailsModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true")};
+window.closeCaseDetails=()=>{const modal=document.getElementById("caseDetailsModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");const grid=document.getElementById("caseGrid");if(grid)requestAnimationFrame(()=>grid.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}))};
 window.openCase=async i=>{
  const selected=cases[i];if(caseOpening||upgradeRunning)return;
  if(!selected||state.balance<selected.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}
@@ -974,7 +986,7 @@ window.openCase=async i=>{
   document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
   const sequence=Array.from({length:34},()=>Math.floor(Math.random()*catalog.length)),winnerIndex=29;
   sequence[winnerIndex]=id;track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
-  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
+  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));playCaseSound("open");
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const card=track.children[winnerIndex],reelWindow=modal.querySelector(".reel-window");
   if(!card||!reelWindow)throw new Error("Не удалось подготовить рулетку");
