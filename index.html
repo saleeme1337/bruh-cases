@@ -541,6 +541,7 @@ function decideDrop(action){
 document.getElementById("keepDropBtn").onclick=()=>decideDrop("keep");
 document.getElementById("sellDropBtn").onclick=()=>decideDrop("sell");
 function closeCaseModal(){
+ if(pendingDrop)return;
  const modal=document.getElementById("caseModal");
  modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  caseOpening=false;
