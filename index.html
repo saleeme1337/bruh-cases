@@ -471,6 +471,102 @@ footer{padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* BRUH premium finish pass */
+:root{--rarity-common:#aab5c5;--rarity-rare:#c58cff;--rarity-epic:#65b5ff;--rarity-legend:#ffc46a;--rarity-mythic:#ff7798}
+.case-card{isolation:isolate;border-color:#ffffff16;background:linear-gradient(155deg,#1b2636 0%,#111923 68%,#0d131c 100%);box-shadow:0 10px 24px #0003,inset 0 1px #ffffff0a}
+.case-card:before{height:145px;opacity:.9}
+.case-card:after{content:"";position:absolute;inset:auto 12% 0;height:1px;background:linear-gradient(90deg,transparent,#ffffff20,transparent);pointer-events:none}
+.case-card .caseart{height:142px;margin:6px 0 2px;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#53647c55,#19233300 68%);transition:transform .28s ease,filter .28s ease}
+.case-card .caseart .item-art{filter:drop-shadow(0 15px 15px #000b)}
+.case-card-info h3{font-size:15px;font-weight:850;letter-spacing:.1px;margin:8px 0 8px}
+.case-price-row{padding-top:2px}
+.case-price-row .price{font-size:19px;letter-spacing:-.3px;text-shadow:0 2px 12px #f3c66a22}
+.case-drop-count{padding:5px 8px;border:1px solid #ffffff12;border-radius:7px;background:#080e17;color:#9aa8bb}
+.case-card .case-drops{gap:6px;margin:12px 0}
+.case-card .drop-chip{border-radius:6px;padding:5px 7px;font-weight:800}
+.case-open-btn{position:relative;min-height:43px;overflow:hidden;border:1px solid #ff879044;background:linear-gradient(110deg,#f04a5c,#b51f38);box-shadow:0 7px 18px #e83b4c26;font-weight:900}
+.case-open-btn:before{content:"";position:absolute;inset:0;transform:translateX(-110%);background:linear-gradient(100deg,transparent,#ffffff28,transparent);transition:transform .5s ease}
+.case-open-btn:hover:before{transform:translateX(110%)}
+.case-details-box{border-color:#65758d;background:linear-gradient(145deg,#202c3e,#0c131d 75%);box-shadow:0 30px 110px #000e,inset 0 1px #ffffff16}
+.case-details-top{align-items:center;padding-bottom:12px;border-bottom:1px solid #ffffff12}
+.case-details-top h2{font-size:27px;font-weight:900;letter-spacing:-.6px}
+.case-details-hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#53698555,transparent 67%),linear-gradient(110deg,#111a28,#151e2b)}
+.case-details-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff08,transparent);pointer-events:none}
+.case-details-summary span{padding:9px 13px;border-color:#ffffff18;background:linear-gradient(145deg,#151f2d,#0c131d)}
+.drop-preview-card{border-color:#ffffff16;background:linear-gradient(155deg,#1c293a,#101722 78%);box-shadow:0 8px 20px #0002,inset 0 1px #ffffff08;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.drop-preview-card:before{content:"";position:absolute;inset:0 0 auto;height:70px;background:linear-gradient(180deg,#ffffff08,transparent);pointer-events:none}
+.drop-preview-card .skin-art{position:relative;border:1px solid #ffffff0c;background:radial-gradient(ellipse at 50% 40%,#4a5b74,#111925 74%);border-radius:10px}
+.drop-preview-card .skin-art.rare{box-shadow:inset 0 0 22px #c58cff16}
+.drop-preview-card .skin-art.epic{box-shadow:inset 0 0 22px #65b5ff18}
+.drop-preview-card .skin-art.legend{box-shadow:inset 0 0 22px #ffc46a18}
+.drop-preview-card .skin-art.mythic{box-shadow:inset 0 0 24px #ff779822}
+.drop-preview-card h3{font-weight:800;font-size:12px}
+.drop-preview-card .drop-preview-price{font-size:12px}
+.drop-preview-chance{border-color:#ffffff18;background:linear-gradient(120deg,#0b111a,#151e2b);font-variant-numeric:tabular-nums}
+.skin-card{position:relative;border-radius:14px;background:linear-gradient(155deg,#1c293a,#101722);box-shadow:0 8px 20px #0002;overflow:hidden}
+.skin-card:before{content:"";position:absolute;inset:0 0 auto;height:72px;background:linear-gradient(180deg,#ffffff08,transparent);pointer-events:none}
+.skin-card .skin-art{position:relative;border:1px solid #ffffff0c;background:radial-gradient(ellipse at 50% 40%,#45566f,#111722 74%)}
+.skin-card .price{display:inline-block;padding:5px 9px;border-radius:7px;background:#0b111a;border:1px solid #ffffff12}
+.item{border-color:#ffffff16;background:linear-gradient(110deg,#1a2636,#111923);box-shadow:0 6px 16px #0002}
+.item>div:first-child{min-width:0}
+.item>div:first-child>span{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.item .skin-art{border:1px solid #ffffff12;border-radius:9px;background:radial-gradient(ellipse at 50% 40%,#45566f,#111722 74%)}
+.item .sell-btn{border:1px solid #ffffff18;border-radius:8px;background:linear-gradient(120deg,#27374a,#192434);font-weight:800}
+.inventory-head{padding:4px 0 12px;border-bottom:1px solid #ffffff12}
+.inventory-tools{gap:9px}
+.inventory-tools input,.inventory-tools select{border-radius:10px;background:#101925}
+.inventory-bulkbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:12px 0;border:1px solid #ffffff16;border-radius:12px;background:linear-gradient(110deg,#1b2939,#111923)}
+.inventory-bulkbar>span{font-size:12px;font-weight:850;color:#dce4ef}
+.inventory-bulk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.inventory-bulk-actions button{border-radius:8px}
+.contract-panel{border-color:#d6aa5538;background:linear-gradient(145deg,#211f27,#111923)}
+.upgrade-panel,.upgrade-center{border-color:#ffffff18;background:linear-gradient(155deg,#1b2839,#0e151f);box-shadow:0 12px 28px #0003,inset 0 1px #ffffff0a}
+.upgrade-panel-head{padding-bottom:10px;border-bottom:1px solid #ffffff12;letter-spacing:.5px}
+.upgrade-choice{border-color:#ffffff14;background:linear-gradient(155deg,#182435,#0d141e);box-shadow:0 5px 12px #0002}
+.upgrade-choice .skin-art{border:1px solid #ffffff0c;background:radial-gradient(ellipse at 50% 40%,#465875,#111722 74%);border-radius:9px}
+.upgrade-choice.selected{border-color:#f3c66a;box-shadow:0 0 0 1px #f3c66a66,0 8px 20px #f3c66a14;background:linear-gradient(155deg,#332d27,#18202c)}
+.upgrade-choice-name{font-weight:750;line-height:1.35}
+.upgrade-choice-price{font-variant-numeric:tabular-nums}
+.upgrade-center{background:radial-gradient(ellipse at 50% 30%,#25364a,#111923 72%)}
+.upgrade-center-title{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:#c5d0df}
+.upgrade-chance-big{font-variant-numeric:tabular-nums;text-shadow:0 0 24px #42d79533}
+.upgrade-launch{min-height:48px;border:1px solid #ffffff20;border-radius:10px;background:linear-gradient(110deg,#e83b4c,#a91e37);box-shadow:0 8px 24px #e83b4c26;font-weight:900;letter-spacing:.5px}
+.upgrade-machine{border-color:#61748c}
+.wheel-hub{backdrop-filter:blur(4px)}
+.profile-hero,.profile-history-card,.profile-leaderboard{background:linear-gradient(145deg,#1c293a,#101722);border-color:#ffffff16}
+@media(hover:hover) and (pointer:fine){
+ .case-card:hover{transform:translateY(-4px);border-color:#ed465877;box-shadow:0 18px 34px #0008,0 0 24px #ed344811}
+ .case-card:hover .caseart{transform:translateY(-2px) scale(1.025);filter:brightness(1.08)}
+ .drop-preview-card:hover{transform:translateY(-3px);border-color:#ffffff35;box-shadow:0 12px 25px #0005}
+ .skin-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #0005}
+ .upgrade-choice:hover{border-color:#ed465877;box-shadow:0 9px 18px #0005}
+}
+@media(max-width:650px){
+ .case-card .caseart{height:112px}
+ .case-card .case-price-row .price{font-size:16px}
+ .case-drop-count{font-size:8px;padding:4px 6px}
+ .case-card .case-drops{margin:9px 0;gap:4px}
+ .case-card .drop-chip{padding:4px 5px;font-size:8px}
+ .case-open-btn{min-height:40px;padding:10px 6px;font-size:9px}
+ .case-details-top h2{font-size:21px}
+ .case-details-summary{gap:6px}
+ .case-details-summary span{font-size:10px;padding:7px 8px}
+ .drop-preview-card h3{font-size:11px;min-height:30px}
+ .drop-preview-chance{font-size:14px;padding:6px 4px}
+ .inventory-tools{grid-template-columns:1fr}
+ .inventory-bulkbar{align-items:flex-start}
+ .inventory-bulk-actions{width:100%}
+ .inventory-bulk-actions button{flex:1}
+ .upgrade-panel,.upgrade-center{padding:11px}
+ .upgrade-choice{padding:6px}
+ .upgrade-choice-name{font-size:9px}
+ .upgrade-choice-price{font-size:9px}
+ .upgrade-center .upgrade-wheel-wrap{width:min(72vw,250px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .case-card,.case-card .caseart,.drop-preview-card,.skin-card,.upgrade-choice{transition:none!important}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
