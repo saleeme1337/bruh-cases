@@ -302,6 +302,7 @@ state.balance=Number.isFinite(Number(state.balance))?Math.max(0,Number(state.bal
 state.stats=state.stats&&typeof state.stats==="object"?state.stats:{};
 ["cases","upgrades","wins","losses","sales"].forEach(k=>state.stats[k]=Math.max(0,Math.floor(Number(state.stats[k])||0)));
 state.history=Array.isArray(state.history)?state.history.filter(x=>x&&typeof x==="object"&&typeof x.title==="string").slice(0,30):[];
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function addHistory(type,title,detail,rarity=""){state.history.unshift({type,title,detail,rarity,time:Date.now()});state.history=state.history.slice(0,30)}
 function bruhScore(){return state.stats.cases*10+state.stats.wins*35+state.stats.upgrades*8+state.stats.sales*3+state.inventory.reduce((sum,id)=>sum+Math.floor(catalog[id].value/100),0)}
 function renderProfile(){
@@ -320,8 +321,8 @@ function renderProfile(){
  document.getElementById("profileBreakdown").innerHTML=[["Успешность апгрейдов",winRate+"%"],["Поражения",state.stats.losses],["Предметов в инвентаре",state.inventory.length],["Стоимость инвентаря",state.inventory.reduce((s,id)=>s+catalog[id].value,0).toLocaleString("ru-RU")+" BC"],["Баланс",state.balance.toLocaleString("ru-RU")+" BC"]].map(([k,v])=>'<div class="profile-stat-row"><span>'+k+'</span><b>'+v+'</b></div>').join("");
  const achievements=[["Первый дроп",state.stats.cases>=1,"Открой первый кейс"],["Охотник",state.stats.cases>=10,"Открой 10 кейсов"],["Апгрейдер",state.stats.upgrades>=5,"Проведи 5 апгрейдов"],["Джекпот",state.stats.wins>=3,"Выиграй 3 апгрейда"],["Торговец",state.stats.sales>=5,"Продай 5 предметов"]];
  document.getElementById("profileAchievements").innerHTML=achievements.map(([n,ok,d])=>'<div class="profile-achievement '+(ok?"earned":"")+'"><span>'+(ok?"✓":"◇")+'</span><div><b>'+n+'</b><small>'+d+'</small></div><strong>'+(ok?"Получено":"В процессе")+'</strong></div>').join("");
- document.getElementById("profileHistory").innerHTML=state.history.length?state.history.map(h=>'<div class="profile-history-row"><span class="history-dot '+(h.type||"")+'"></span><div><b>'+h.title+'</b><small>'+h.detail+'</small></div><time>'+new Date(h.time).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</time></div>').join(""):'<div class="inventory-empty">Пока нет событий. Открой кейс, попробуй апгрейд или продай предмет.</div>';
- document.getElementById("profileLeaderboard").innerHTML='<div class="leaderboard-self"><span>★</span><div><b>'+name+'</b><small>Твой локальный результат</small></div><strong>'+bruhScore().toLocaleString("ru-RU")+' BP</strong></div>';
+ document.getElementById("profileHistory").innerHTML=state.history.length?state.history.map(h=>'<div class="profile-history-row"><span class="history-dot '+(h.type||"")+'"></span><div><b>'+escapeHTML(h.title)+'</b><small>'+escapeHTML(h.detail)+'</small></div><time>'+new Date(h.time).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</time></div>').join(""):'<div class="inventory-empty">Пока нет событий. Открой кейс, попробуй апгрейд или продай предмет.</div>';
+ document.getElementById("profileLeaderboard").innerHTML='<div class="leaderboard-self"><span>★</span><div><b>'+escapeHTML(name)+'</b><small>Твой локальный результат</small></div><strong>'+bruhScore().toLocaleString("ru-RU")+' BP</strong></div>';
 }
 state.lastDaily=typeof state.lastDaily==="string"?state.lastDaily:"";
 const todayKey=new Date().toDateString(),oldTasks=state.dailyTasks&&typeof state.dailyTasks==="object"?state.dailyTasks:{};
