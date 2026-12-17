@@ -1047,6 +1047,7 @@ window.showCaseDetails=i=>{
  openBtn.textContent="ОТКРЫТЬ КЕЙС ЗА "+c.price.toLocaleString("ru-RU")+" BC";
  openBtn.disabled=state.balance<c.price;
  openBtn.onclick=()=>window.openCase(i);
+ const quickBtn=document.getElementById("caseQuickOpenBtn");quickBtn.disabled=state.balance<c.price;quickBtn.onclick=()=>window.openCase(i,true);
  document.getElementById("caseResultText").textContent="Лента готова к запуску";
  document.getElementById("caseResultText").className="case-result-line";
  document.getElementById("casePrizeReveal").className="case-prize-reveal";
@@ -1061,7 +1062,7 @@ window.showCaseDetails=i=>{
 window.openCase=async (i,quick=false)=>{
  const selected=cases[i];if(caseOpening||upgradeRunning)return;
  if(!selected||state.balance<selected.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}
- caseOpening=true;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);document.getElementById("caseDetailsOpenBtn").disabled=true;
+ caseOpening=true;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);document.getElementById("caseDetailsOpenBtn").disabled=true;document.getElementById("caseQuickOpenBtn").disabled=true;
  let awarded=false,charged=false;
  try{
   const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal");
