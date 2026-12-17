@@ -1147,6 +1147,16 @@ nav.tabs button span{display:inline-grid;place-items:center;width:25px;height:25
 nav.tabs button.active span{background:#72e3c018;color:#9cebd4}
 @media(max-width:700px){.hero-greeting{margin-top:10px;font-size:10px}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}.quick-actions button{padding:11px 10px;grid-template-columns:34px 1fr;column-gap:8px}.quick-actions button>span{width:34px;height:34px;font-size:19px}.quick-actions button b{font-size:11px}.quick-actions button small{font-size:9px}}
 
+
+/* Rarity-aware case landing */
+#caseModal .reel-item.is-winner.winner-common{border-color:#aab5c5;box-shadow:0 0 0 1px #aab5c555,0 0 16px #aab5c544,inset 0 0 20px #aab5c522}
+#caseModal .reel-item.is-winner.winner-rare{border-color:#b77be8;box-shadow:0 0 0 1px #b77be888,0 0 28px #b77be899,inset 0 0 24px #b77be833}
+#caseModal .reel-item.is-winner.winner-epic{border-color:#4b9ee8;box-shadow:0 0 0 1px #4b9ee888,0 0 32px #4b9ee899,inset 0 0 24px #4b9ee833}
+#caseModal .reel-item.is-winner.winner-legend,#caseModal .reel-item.is-winner.winner-legendary{border-color:#e7a94b;box-shadow:0 0 0 1px #e7a94b99,0 0 38px #e7a94bbb,inset 0 0 26px #e7a94b44}
+#caseModal .reel-item.is-winner.winner-mythic{border-color:#f06d9b;box-shadow:0 0 0 2px #f06d9baa,0 0 48px #f06d9bcc,inset 0 0 30px #f06d9b55}
+#caseModal.cinematic-legendary .case-prize-reveal{box-shadow:0 0 42px #e7a94b99}
+@media(prefers-reduced-motion:reduce){#caseModal .reel-item.is-winner{filter:none;box-shadow:none}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1618,7 +1628,7 @@ function finishCaseModal(id,caseIndex){
  prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"");
  const seasonFX=isSeason?'<div class="season-reveal-aura"></div><div class="season-reveal-ring ring-one"></div><div class="season-reveal-ring ring-two"></div><div class="season-reveal-sparks">'+Array.from({length:isRelic?34:18},(_,n)=>'<i style="--sx:'+Math.random()*100+'%;--sy:'+Math.random()*100+'%;--sd:'+Math.random()*.8+'s;--sr:'+Math.floor(Math.random()*360)+'deg"></i>').join("")+'</div><div class="season-reveal-stamp">'+(isRelic?"✦ ONE OF ONE ✦":"✦ SEASON 01 EXCLUSIVE ✦")+'</div>':'';
  prize.innerHTML=seasonFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":item.rarity.toUpperCase()+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:isRelic?46:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
- prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed");}
+ prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed","winner-"+item.rarity);}
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
@@ -1711,7 +1721,7 @@ window.openCase=async (i,quick=false)=>{
   if(quick){
    track.style.transition="none";track.style.transform="translateX(0)";track.style.justifyContent="center";track.innerHTML=makeReelItem(id);
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
-   await new Promise(resolve=>setTimeout(resolve,180));
+   await new Promise(resolve=>setTimeout(resolve,180));const quickWinner=track.firstElementChild;if(quickWinner)quickWinner.classList.add("is-winner","winner-"+catalog[id].rarity);
   }else{
    const pool=selected.drops.map(drop=>drop.id),sequence=Array.from({length:56},()=>pool[Math.floor(Math.random()*pool.length)]),winnerIndex=49;
    sequence[winnerIndex]=id;track.style.justifyContent="flex-start";track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
