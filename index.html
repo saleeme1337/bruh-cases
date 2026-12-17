@@ -953,7 +953,7 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*.7).toLocaleString("ru-RU")+" BC";
  document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
- document.getElementById("caseAgainBtn").onclick=()=>{document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
+ document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
  document.getElementById("caseCloseBtn").onclick=closeCaseModal;
  document.getElementById("dropResult").textContent="Новый дроп: "+item.emoji+" "+item.name+" • выбери действие";
  playCaseSound("win");
