@@ -203,6 +203,22 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
 .leaderboard-self{padding:14px;background:#1a2530;border:1px solid #344355;border-radius:12px}.leaderboard-self>span{color:var(--gold);font-size:22px}.leaderboard-self>strong{color:var(--gold);white-space:nowrap}.profile-note{font-size:11px;line-height:1.5;margin-bottom:0}
 @media(max-width:650px){.profile-hero{padding:16px;gap:12px}.profile-avatar{width:58px;height:58px;flex-basis:58px;border-radius:17px;font-size:27px}.profile-identity h2{font-size:18px}.profile-level b{font-size:22px}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-columns{grid-template-columns:1fr}.profile-history-row time{font-size:9px}}
 
+
+/* Mobile navigation: keep every game tab reachable while scrolling */
+@media(max-width:650px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:15;
+  display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;
+  gap:7px;margin:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+  background:rgba(10,14,21,.97);border-top:1px solid #354052;
+  box-shadow:0 -8px 24px #0008;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+ }
+ nav.tabs::-webkit-scrollbar{display:none}
+ nav.tabs button{flex:0 0 auto;min-height:44px;padding:10px 13px;font-size:12px}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
