@@ -34,14 +34,19 @@ footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 </main>
 <script>
 const catalog=[
-{name:"Glock-18 | Градиент",value:900,rarity:"rare",emoji:"🔫"},
-{name:"AK-47 | Красная линия",value:1800,rarity:"epic",emoji:"🎯"},
-{name:"AWP | Не张",value:3200,rarity:"legend",emoji:"⚡"},
-{name:"Нож | Волны",value:9000,rarity:"legend",emoji:"🔪"},
-{name:"M4A1-S | Поток",value:2400,rarity:"epic",emoji:"💠"},
-{name:"USP-S | Камуфляж",value:650,rarity:"rare",emoji:"🟣"}
+{name:"Glock-18 | Градиент",value:120,rarity:"rare",emoji:"🔫"},
+{name:"AK-47 | Красная линия",value:500,rarity:"epic",emoji:"🎯"},
+{name:"AWP | Неонуар",value:2500,rarity:"legend",emoji:"⚡"},
+{name:"Нож | Волны",value:6500,rarity:"legend",emoji:"🔪"},
+{name:"M4A1-S | Поток",value:900,rarity:"epic",emoji:"💠"},
+{name:"USP-S | Камуфляж",value:70,rarity:"rare",emoji:"🟣"}
 ];
-const cases=[{name:"Первый шаг",price:100,emoji:"📦",pool:[0,5,0,5,1]},{name:"Охотник",price:500,emoji:"🎁",pool:[0,1,1,4,5,2]},{name:"Элитный",price:1500,emoji:"💎",pool:[1,2,4,2,3,3]},{name:"Тайный",price:5000,emoji:"👑",pool:[2,3,3,3,4]}];
+const cases=[
+{name:"Первый шаг",price:100,emoji:"📦",drops:[{id:5,weight:70},{id:0,weight:25},{id:1,weight:5}]},
+{name:"Охотник",price:500,emoji:"🎁",drops:[{id:5,weight:20},{id:0,weight:35},{id:1,weight:25},{id:4,weight:15},{id:2,weight:5}]},
+{name:"Элитный",price:1500,emoji:"💎",drops:[{id:0,weight:10},{id:1,weight:32},{id:4,weight:40},{id:2,weight:15},{id:3,weight:3}]},
+{name:"Тайный",price:5000,emoji:"👑",drops:[{id:1,weight:10},{id:4,weight:30},{id:2,weight:40},{id:3,weight:20}]}
+];
 let state=JSON.parse(localStorage.getItem("bruhDemo")||"null")||{balance:2500,inventory:[],lastDaily:""};
 // Приводим старые/нестандартные записи инвентаря к индексам каталога.
 state.inventory=(Array.isArray(state.inventory)?state.inventory:[]).map(item=>{
@@ -77,7 +82,8 @@ function updateChance(){
  document.getElementById("chance").textContent=chance===null?"Выбери предмет для апгрейда":"Расчётный шанс: "+chance+"%";
 }
 document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>`<div class="card"><div class="caseart">${c.emoji}</div><h3>${c.name}</h3><div class="price">${c.price} BC</div><button class="primary" onclick="openCase(${i})">ОТКРЫТЬ</button></div>`).join("");
-window.openCase=i=>{let c=cases[i];if(state.balance<c.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}state.balance-=c.price;let id=c.pool[Math.floor(Math.random()*c.pool.length)];state.inventory.push(id);document.getElementById("dropResult").textContent="Выпало: "+catalog[id].emoji+" "+catalog[id].name+" • "+catalog[id].value+" BC";save()};
+function rollDrop(drops){const total=drops.reduce((sum,d)=>sum+d.weight,0);let roll=Math.random()*total;for(const drop of drops){roll-=drop.weight;if(roll<0)return drop.id}return drops[drops.length-1].id}
+window.openCase=i=>{let c=cases[i];if(!c||state.balance<c.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}state.balance-=c.price;let id=rollDrop(c.drops);state.inventory.push(id);document.getElementById("dropResult").textContent="Выпало: "+catalog[id].emoji+" "+catalog[id].name+" • "+catalog[id].value+" BC";save()};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab))});
 document.getElementById("upgradeItem").onchange=updateChance;document.getElementById("targetItem").onchange=updateChance;
 document.getElementById("upgradeBtn").onclick=()=>{
