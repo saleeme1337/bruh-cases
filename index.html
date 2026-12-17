@@ -1355,7 +1355,7 @@ function renderUpgradePanels(){
  sg.innerHTML=state.inventory.length?state.inventory.map((id,n)=>{const x=catalog[id],checked=upgradeSourceSelection.has(n);if(x.seasonExclusive)return '<button class="upgrade-choice" disabled title="Сезонный эксклюзив защищён от расходования в апгрейде"><div class="skin-art '+x.rarity+'">'+itemArt(x)+'</div><span class="upgrade-choice-name">'+x.name+'</span><span class="upgrade-choice-price">'+x.value.toLocaleString("ru-RU")+' BC</span><span class="upgrade-source-check">✦ SEASON EXCLUSIVE</span></button>';return '<button class="upgrade-choice '+(checked?'selected':'')+'" onclick="selectUpgradeSource('+n+')"><div class="skin-art '+x.rarity+'">'+itemArt(x)+'</div><span class="upgrade-choice-name">'+x.name+'</span><span class="upgrade-choice-price">'+x.value.toLocaleString("ru-RU")+' BC</span><span class="upgrade-source-check">'+(checked?'✓ В ставке':'+ Добавить в ставку')+'</span></button>'}).join(""):'<div class="inventory-empty">Инвентарь пуст. Сначала открой кейс.</div>';
  const maxValue=selected.length?Math.max(...selected.map(i=>catalog[state.inventory[i]].value)):0;
  const rarity=document.getElementById("upgradeTargetRarity").value;
- const list=catalog.map((x,id)=>({x,id})).filter(o=>(!selected.length||o.x.value>=maxValue*upgradeMultiplier)&&(rarity==="all"||o.x.rarity===rarity)&&o.x.name.toLowerCase().includes(q));
+ const list=catalog.map((x,id)=>({x,id})).filter(o=>!o.x.seasonExclusive&&(!selected.length||o.x.value>=maxValue*upgradeMultiplier)&&(rarity==="all"||o.x.rarity===rarity)&&o.x.name.toLowerCase().includes(q));
  document.getElementById("upgradeTargetCount").textContent=list.length+" доступно";
  tg.innerHTML=list.map(o=>'<button class="upgrade-choice '+(String(o.id)===ti?'selected':'')+'" onclick="selectUpgradeTarget('+o.id+')"><div class="skin-art '+o.x.rarity+'">'+itemArt(o.x)+'</div><span class="upgrade-choice-name">'+o.x.name+'</span><span class="upgrade-choice-price">'+o.x.value.toLocaleString("ru-RU")+' BC</span></button>').join("")||'<div class="inventory-empty">Нет подходящих предметов.</div>';
  document.getElementById("upgradeBatchHint").textContent="Выбрано "+selected.length+" из "+batch+" • "+(selected.length===batch?"готово к запуску":"нужно выбрать "+Math.max(0,batch-selected.length)+" предмет(а)");
@@ -1371,7 +1371,7 @@ window.selectUpgradeSource=n=>{
  document.getElementById("upgradeItem").value=upgradeSourceSelection.size?String([...upgradeSourceSelection][0]):"";
  updateChance();
 };
-window.selectUpgradeTarget=n=>{document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
+window.selectUpgradeTarget=n=>{if(catalog[n]?.seasonExclusive)return;document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
 document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.addEventListener("click",()=>setUpgradeMultiplier(b.dataset.upgradeMultiplier)));
  document.getElementById("upgradeCustomMultiplier").addEventListener("change",e=>setUpgradeMultiplier(e.target.value));
  document.getElementById("upgradeCustomMultiplier").addEventListener("input",e=>{const n=Number(e.target.value);if(Number.isFinite(n)&&n>=1&&n<=100){upgradeMultiplier=Math.floor(n);document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.classList.toggle("active",Number(b.dataset.upgradeMultiplier)===upgradeMultiplier));document.getElementById("upgradeMultiplierHint").textContent="Цель будет стоить минимум в "+upgradeMultiplier+" раз(а) дороже самой дорогой ставки.";updateChance()}});
@@ -1389,13 +1389,13 @@ function updateChance(){
  const targetSelect=document.getElementById("targetItem"),chanceLine=document.getElementById("chance"),selected=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive),batch=Number(document.getElementById("upgradeBatchSize").value||1);
  const btn=document.getElementById("upgradeBtn");
  if(!selected.length){
-  [...targetSelect.options].forEach(option=>option.disabled=false);
+  [...targetSelect.options].forEach(option=>option.disabled=!!catalog[Number(option.value)]?.seasonExclusive);
   chanceLine.textContent="Выбери предметы для апгрейда";
   document.getElementById("upgradeChanceBig").textContent="—%";btn.disabled=true;renderUpgradePanels();return;
  }
  const maxValue=Math.max(...selected.map(i=>catalog[state.inventory[i]].value));
  const rarityFilter=document.getElementById("upgradeTargetRarity").value;
- [...targetSelect.options].forEach((option,index)=>{option.disabled=catalog[index].value<maxValue*upgradeMultiplier||(rarityFilter!=="all"&&catalog[index].rarity!==rarityFilter)});
+ [...targetSelect.options].forEach(option=>{const target=catalog[Number(option.value)];option.disabled=!target||!!target.seasonExclusive||target.value<maxValue*upgradeMultiplier||(rarityFilter!=="all"&&target.rarity!==rarityFilter)});
  if(targetSelect.selectedIndex<0||targetSelect.options[targetSelect.selectedIndex]?.disabled){
   const firstValid=[...targetSelect.options].findIndex(option=>!option.disabled);if(firstValid>=0)targetSelect.selectedIndex=firstValid;
  }
@@ -1408,7 +1408,7 @@ function updateChance(){
  renderUpgradePanels();
 }
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;if(catalog[state.inventory[i]]?.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}inventorySelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.55);state.balance+=payout;state.stats.sales++;addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
+window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;if(catalog[state.inventory[i]]?.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}inventorySelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.55);state.balance+=payout;state.stats.sales++;addPassXP(10);addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
 function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error("У кейса нет списка предметов");const valid=drops.filter(d=>d&&Number.isInteger(d.id)&&catalog[d.id]&&Number.isFinite(d.weight)&&d.weight>0);const total=valid.reduce((sum,d)=>sum+d.weight,0);if(!total)throw new Error("Некорректные веса дропа");let roll=Math.random()*total;for(const drop of valid){roll-=drop.weight;if(roll<0)return drop.id}return valid[valid.length-1].id}
 let caseOpening=false;
 let soundEnabled=true;
