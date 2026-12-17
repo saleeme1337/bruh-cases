@@ -1461,7 +1461,7 @@ function runTradeUpContract(){
  indexes.sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
  addHistory("contract","Контракт обмена: "+rarity.toUpperCase()+" → "+next.toUpperCase(),chosen.item.name+" • "+chosen.item.value.toLocaleString("ru-RU")+" BC",next);
- inventorySelection.clear();save();render();
+ inventorySelection.clear();save();
  document.getElementById("dropResult").textContent="Контракт успешен! Получен "+chosen.item.name+" • "+chosen.item.value.toLocaleString("ru-RU")+" BC";
  const panel=document.querySelector(".contract-panel");if(panel){panel.scrollIntoView({behavior:"smooth",block:"center"});}
 }
@@ -1675,7 +1675,7 @@ function decideDrop(action){
   addHistory("case","Дроп продан: "+item.name,"+"+payout.toLocaleString("ru-RU")+" BC",item.rarity);
   document.getElementById("dropResult").textContent="Продано: "+item.name+" • +"+payout.toLocaleString("ru-RU")+" BC";
  }
- pendingDrop=null;save();render();
+ pendingDrop=null;save();
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseModal").classList.add("done");
  const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
