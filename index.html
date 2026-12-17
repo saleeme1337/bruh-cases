@@ -1181,7 +1181,7 @@ function sellSelectedItems(){
  const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value*.55),0);
  if(!window.confirm("Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" BC?"))return;
  let payout=0;
- indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*.7);state.stats.sales++;addPassXP(10);});
+ indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*.55);state.stats.sales++;addPassXP(10);});
  state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Массовая продажа: "+indexes.length+" предметов","+"+payout.toLocaleString("ru-RU")+" BC");
  inventorySelection.clear();document.getElementById("dropResult").textContent="Продано предметов: "+indexes.length+" • +"+payout.toLocaleString("ru-RU")+" BC";
@@ -1364,7 +1364,7 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
- document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*.7).toLocaleString("ru-RU")+" BC";
+ document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*.55).toLocaleString("ru-RU")+" BC";
  document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
