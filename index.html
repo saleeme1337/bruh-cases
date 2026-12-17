@@ -633,6 +633,42 @@ footer{padding-bottom:8px}
 .inventory-item.epic,.skin-card.epic{border-color:#9b63e666}
 .inventory-item.legend,.skin-card.legend{border-color:#e45bbd77}
 .inventory-item.mythic,.skin-card.mythic{border-color:#eb4b4b88}
+
+/* Quick-open button stays directly beside the regular case-open button */
+#caseDetailsModal .case-open-actions,
+#caseModal .case-open-actions{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ gap:10px!important;
+ width:100%;
+}
+#caseDetailsModal .case-open-actions #caseDetailsOpenBtn,
+#caseModal .case-open-actions #caseDetailsOpenBtn{
+ display:block!important;
+ flex:1 1 0!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ margin:0!important;
+}
+#caseDetailsModal .case-open-actions #caseQuickOpenBtn,
+#caseModal .case-open-actions #caseQuickOpenBtn{
+ display:block!important;
+ flex:0 0 124px!important;
+ min-width:124px!important;
+ min-height:56px;
+ margin:0!important;
+ white-space:nowrap;
+}
+@media(max-width:520px){
+ #caseDetailsModal .case-open-actions,
+ #caseModal .case-open-actions{gap:7px!important}
+ #caseDetailsModal .case-open-actions #caseQuickOpenBtn,
+ #caseModal .case-open-actions #caseQuickOpenBtn{flex-basis:104px!important;min-width:104px!important;padding:0 8px;font-size:12px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
