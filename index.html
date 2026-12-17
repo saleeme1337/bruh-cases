@@ -33,6 +33,24 @@ label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-tem
 .reel-item.rare{border-color:#b77be8;box-shadow:inset 0 0 18px #9c54d522}.reel-item.epic{border-color:#4b9ee8;box-shadow:inset 0 0 18px #348de322}.reel-item.legend{border-color:#e7a94b;box-shadow:inset 0 0 18px #e7a94b22}.reel-item.mythic{border-color:#f06d9b;box-shadow:inset 0 0 22px #f06d9b33}
 .case-result-line{min-height:28px;margin:17px 0 12px;font-weight:800;font-size:16px}
 .case-result-line b{color:var(--gold)}
+.case-prize-reveal{display:none;position:relative;margin:10px auto 16px;max-width:330px;min-height:0;overflow:hidden;border:1px solid #48566d;border-radius:16px;background:radial-gradient(circle at 50% 20%,#344158,#121925 72%);padding:16px 18px 14px;opacity:0;transform:translateY(14px) scale(.92)}
+.case-prize-reveal.show{display:block;animation:prizeReveal .65s cubic-bezier(.16,1,.3,1) forwards}
+.case-prize-reveal .item-art{height:112px;width:100%;margin:0 auto 8px;display:grid;place-items:center}
+.case-prize-reveal .item-art img{max-width:100%;max-height:112px;object-fit:contain;filter:drop-shadow(0 10px 18px #0009)}
+.case-prize-reveal .item-art span{font-size:58px}
+.case-prize-reveal h3{margin:5px 0 4px;font-size:17px}
+.case-prize-reveal .prize-value{font-size:20px;font-weight:900;color:var(--gold);margin-top:5px}
+.case-prize-reveal.rare{border-color:#b77be8;box-shadow:0 0 24px #b77be833}
+.case-prize-reveal.epic{border-color:#4b9ee8;box-shadow:0 0 24px #4b9ee833}
+.case-prize-reveal.legend{border-color:#e7a94b;box-shadow:0 0 30px #e7a94b44}
+.case-prize-reveal.mythic{border-color:#f06d9b;box-shadow:0 0 38px #f06d9b66;animation:prizeReveal .65s cubic-bezier(.16,1,.3,1) forwards,mythicPulse 1.1s ease-in-out .65s infinite alternate}
+.case-prize-rarity{font-size:10px;letter-spacing:2px;font-weight:900;color:#cbd2df}
+.case-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.case-confetti i{position:absolute;top:-12px;left:var(--x);width:6px;height:10px;border-radius:2px;background:hsl(var(--h),85%,65%);animation:confettiFall 1.4s ease-in var(--d) forwards}
+@keyframes prizeReveal{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes mythicPulse{from{filter:drop-shadow(0 0 2px #f06d9b33)}to{filter:drop-shadow(0 0 14px #f06d9b99)}}
+@keyframes confettiFall{to{transform:translate3d(var(--drift),190px,0) rotate(540deg);opacity:0}}
+
 .case-modal-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .case-modal-actions button{min-width:130px}
 .case-open-glow{animation:caseGlow .8s ease-in-out infinite alternate}
@@ -50,7 +68,8 @@ footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 <button class="active" data-tab="cases">Кейсы</button><button data-tab="upgrade">Апгрейд</button><button data-tab="inventory">Инвентарь</button><button data-tab="collection">Коллекция</button><button data-tab="ref">Рефералы</button><button data-tab="daily">Бонус</button><button data-tab="admin">Админ</button>
 </nav>
 <section id="cases"><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div></section>
-<div class="case-modal" id="caseModal" aria-hidden="true"><div class="case-modal-box"><div class="case-modal-kicker">BRUH CASES • OPENING</div><h2 id="caseModalTitle">Открываем кейс</h2><p class="case-modal-sub">Удача уже решена — осталось увидеть, что выпало 👀</p><div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div><div class="case-result-line" id="caseResultText">Крутим рулетку...</div><div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>ЗАКРЫТЬ</button></div></div></div>
+<div class="case-modal" id="caseModal" aria-hidden="true"><div class="case-modal-box"><div class="case-modal-kicker">BRUH CASES • OPENING</div><h2 id="caseModalTitle">Открываем кейс</h2><p class="case-modal-sub">Удача уже решена — осталось увидеть, что выпало 👀</p><div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div><div class="case-result-line" id="caseResultText">Крутим рулетку...</div>
+<div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div><div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>ЗАКРЫТЬ</button></div></div></div>
 <section id="upgrade" class="hidden"><div class="card"><h2>⚡ Апгрейд предметов</h2><label>Предмет из инвентаря</label><select id="upgradeItem"></select><label>Целевой предмет</label><select id="targetItem"></select><p class="muted" id="chance">Шанс: —</p><button class="primary" id="upgradeBtn">ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH</b><small>UPGRADE</small></div></div></div><div id="upgradeStatus" class="upgrade-status">Колесо готово к запуску</div></div><div id="upgradeResult" class="result"></div></div></section>
 <section id="inventory" class="hidden"><div class="inventory-head"><h2>Твой инвентарь</h2><p class="muted" id="inventorySummary"></p></div><div class="row inventory-tools"><input id="inventorySearch" placeholder="🔎 Найти предмет..." aria-label="Поиск предметов"><select id="inventorySort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option><option value="name">По названию</option></select></div><div class="tabs inventory-filters"><button class="active" data-rarity="all">Все</button><button data-rarity="rare">Rare</button><button data-rarity="epic">Epic</button><button data-rarity="legend">Legend</button><button data-rarity="mythic">Mythic</button></div><div id="inventoryList"></div></section><section id="collection" class="hidden"><h2>📚 Коллекция предметов</h2><p class="muted">Все доступные предметы BRUH CASES и их условная стоимость.</p><div class="grid" id="collectionGrid"></div></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>500 BC</b>, новый игрок — <b>300 BC</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
@@ -207,6 +226,10 @@ document.getElementById("soundToggle").onclick=()=>{
 function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}">${itemArt(x)}<small>${x.name}</small></div>`;}
 function finishCaseModal(id,caseIndex){
  const item=catalog[id];
+ const prize=document.getElementById("casePrizeReveal");
+ prize.className="case-prize-reveal "+item.rarity;
+ prize.innerHTML= itemArt(item)+'<div class="case-prize-rarity">'+item.rarity.toUpperCase()+' DROP</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:item.rarity==="mythic"?30: item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
+ prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  document.getElementById("caseAgainBtn").disabled=false;
@@ -235,6 +258,7 @@ window.openCase=async i=>{
  document.getElementById("caseModalTitle").textContent=c.name+" — открытие";
  document.getElementById("caseResultText").textContent="Крутим рулетку...";
  document.getElementById("caseResultText").className="case-result-line";
+ document.getElementById("casePrizeReveal").className="case-prize-reveal";document.getElementById("casePrizeReveal").innerHTML="";
  document.getElementById("caseAgainBtn").disabled=true;
  document.getElementById("caseCloseBtn").disabled=true;
  const sequence=Array.from({length:34},()=>Math.floor(Math.random()*catalog.length));
