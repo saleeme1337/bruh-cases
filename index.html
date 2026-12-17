@@ -265,6 +265,13 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
  .case-details-actions{position:relative;z-index:3;flex:0 0 auto;margin:8px -2px 0;padding:10px 2px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0d131d 0%,#0d131d 85%);box-shadow:0 -8px 18px #0007}
  .case-details-actions button{flex:1;min-width:0;min-height:46px}
 }
+
+/* Modal layers must cover the fixed mobile tab bar */
+@media(max-width:650px){
+ nav.tabs{z-index:15!important}
+ .case-details-modal{z-index:20001!important}
+ .case-modal{z-index:20002!important}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
