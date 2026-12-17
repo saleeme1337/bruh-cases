@@ -272,6 +272,23 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
  .case-details-modal{z-index:20001!important}
  .case-modal{z-index:20002!important}
 }
+
+/* Drop reveal: give the prize and decision controls their own clean mobile screen */
+@media(max-width:650px){
+ .case-modal.revealed{padding:8px;align-items:center;}
+ .case-modal.revealed .case-modal-box{display:flex;flex-direction:column;justify-content:center;width:100%;max-height:88dvh;overflow-y:auto;overflow-x:hidden;padding:18px 14px calc(14px + env(safe-area-inset-bottom));}
+ .case-modal.revealed .case-modal-sub{display:none;}
+ .case-modal.revealed .reel-window{display:none;}
+ .case-modal.revealed .case-result-line{flex:0 0 auto;margin:4px 0 12px;font-size:14px;}
+ .case-modal.revealed .case-prize-reveal{display:block;width:100%;max-width:360px;min-height:0;margin:0 auto 12px;padding:14px 16px;}
+ .case-modal.revealed .case-prize-reveal .item-art{height:clamp(110px,22vh,170px);}
+ .case-modal.revealed .case-prize-reveal .item-art img{max-height:100%;}
+ .case-modal.revealed .drop-decision{flex:0 0 auto;width:100%;margin:0 auto 4px;padding:12px;}
+ .case-modal.revealed .drop-decision-actions{grid-template-columns:1fr 1fr;}
+ .case-modal.revealed .drop-decision-actions button{min-height:48px;padding:10px 7px;font-size:11px;}
+ .case-modal.revealed:not(.done) .case-modal-actions{display:none;}
+ .case-modal.revealed.done .case-modal-actions{display:flex;flex:0 0 auto;margin-top:8px;}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -589,6 +606,7 @@ function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.
 let pendingDrop=null;
 function finishCaseModal(id,caseIndex){
  const item=catalog[id];pendingDrop={id,caseIndex};
+ const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done");
  const prize=document.getElementById("casePrizeReveal");
  prize.className="case-prize-reveal "+item.rarity;
  prize.innerHTML=itemArt(item)+'<div class="case-prize-rarity">'+item.rarity.toUpperCase()+' DROP</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
@@ -621,6 +639,7 @@ function decideDrop(action){
  }
  pendingDrop=null;save();render();
  document.getElementById("dropDecision").classList.add("hidden");
+ document.getElementById("caseModal").classList.add("done");
  document.getElementById("caseAgainBtn").disabled=false;document.getElementById("caseCloseBtn").disabled=false;
 }
 document.getElementById("keepDropBtn").onclick=()=>decideDrop("keep");
@@ -652,6 +671,7 @@ window.openCase=async i=>{
  let awarded=false,charged=false;
  try{
   const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal");
+  modal.classList.remove("revealed","done");
   document.getElementById("caseModalTitle").textContent=selected.name+" — открытие";
   document.getElementById("caseResultText").textContent="Крутим рулетку...";
   document.getElementById("caseResultText").className="case-result-line";
