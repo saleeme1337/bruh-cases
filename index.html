@@ -367,6 +367,110 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
 .upgrade-history-row{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-top:1px solid #ffffff10}
 .upgrade-history-row b{color:#fff}.upgrade-history-row small{color:#7d8ba0;white-space:nowrap}
 @media(max-width:560px){.upgrade-batch-controls{padding:9px}.upgrade-insurance{max-width:none}.upgrade-history{max-width:none}}
+
+/* BRUH UI polish pass 2 */
+:root{color-scheme:dark;--surface:#121a26;--surface-raised:#182333;--surface-soft:#0e151f;--stroke:#2a394d;--stroke-soft:#ffffff12;--text:#f4f6fb;--text-soft:#aab5c5;--accent:#ed4658;--accent-soft:#ed465822}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{min-width:320px;color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select{font:inherit}
+button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f3c66a;outline-offset:3px}
+button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
+input,select{min-height:42px;border-color:var(--stroke);background:#0d141e}
+.card{min-width:0;border-color:var(--stroke-soft);box-shadow:0 12px 30px #0002}
+section{min-width:0;animation:sectionEnter .24s ease both}
+@keyframes sectionEnter{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.section-heading{gap:12px}
+.section-heading h2{letter-spacing:1.1px}
+.section-note{line-height:1.5;text-align:right}
+.hero-banner{isolation:isolate}
+.hero-banner:after{content:"";position:absolute;inset:auto -12% -55% 28%;height:220px;background:radial-gradient(ellipse,#ed34481c,transparent 68%);pointer-events:none;z-index:-1}
+.hero-cta{min-height:48px}
+.dashboard .card{min-width:0}
+.dashboard .result{overflow-wrap:anywhere}
+.tabs{scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{min-height:42px}
+.tabs button:active,button:active{transform:translateY(1px)}
+.grid{min-width:0}
+#caseGrid{align-items:stretch}
+.case-card{display:flex;flex-direction:column;min-width:0}
+.case-card-info{min-width:0}
+.case-card-info h3{line-height:1.35;overflow-wrap:anywhere}
+.case-price-row{margin-top:auto;padding-top:10px}
+.skin-card,.drop-preview-card,.upgrade-choice{min-width:0;overflow:hidden}
+.skin-card h3,.drop-preview-card h3{overflow-wrap:anywhere;line-height:1.35}
+.item{border-color:var(--stroke-soft);border-radius:12px;background:linear-gradient(110deg,#172231,#111923)}
+.inventory-bulkbar,.contract-panel{box-shadow:0 12px 28px #0003}
+.inventory-bulk-actions button,.drop-decision-actions button{min-height:42px}
+.upgrade-layout{align-items:start;gap:14px}
+.upgrade-panel{min-width:0}
+.upgrade-choice-grid{overscroll-behavior:contain}
+.upgrade-choice{border-radius:11px}
+.upgrade-session-stats{line-height:1.6}
+.profile-hero,.profile-history-card,.profile-leaderboard{border-radius:16px}
+.profile-history-row{min-width:0}
+.profile-history-row>*{min-width:0}
+.case-details-box,.case-modal-box{overscroll-behavior:contain}
+.case-details-grid,.upgrade-choice-grid{scrollbar-width:thin;scrollbar-color:#46556b transparent}
+.case-details-grid::-webkit-scrollbar,.upgrade-choice-grid::-webkit-scrollbar{width:5px}
+.case-details-grid::-webkit-scrollbar-thumb,.upgrade-choice-grid::-webkit-scrollbar-thumb{background:#46556b;border-radius:8px}
+footer{padding-bottom:8px}
+@media(hover:hover) and (pointer:fine){
+ .case-card:hover{transform:translateY(-3px)}
+ .tabs button:not(.active):hover{border-color:#ffffff18}
+ .upgrade-choice:hover,.skin-card:hover{border-color:#ed465866}
+}
+@media(max-width:900px){
+ .wrap{padding-left:20px;padding-right:20px}
+ #caseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .upgrade-layout{gap:10px}
+}
+@media(max-width:650px){
+ html{scroll-padding-top:10px}
+ body{overflow-x:hidden}
+ .wrap{width:100%;padding-left:12px;padding-right:12px}
+ .hero-banner{border-radius:17px}
+ .hero-banner h1{letter-spacing:-1.5px}
+ .hero-tags{gap:10px;font-size:10px}
+ .section-heading{margin-top:22px}
+ .section-note{font-size:10px}
+ .dashboard .card{min-height:78px}
+ .dashboard .card small{display:block;line-height:1.35}
+ .tabs{backdrop-filter:none;-webkit-backdrop-filter:none}
+ nav.tabs{gap:5px;padding-left:8px;padding-right:8px}
+ nav.tabs button{min-width:68px;min-height:46px;padding:8px 9px}
+ #caseGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .case-card{padding:9px;border-radius:13px}
+ .case-card .caseart{height:94px}
+ .case-card-info h3{font-size:12px}
+ .case-price-row{gap:5px}
+ .profile-hero{align-items:center}
+ .profile-level{flex:0 0 auto}
+ .profile-stats .card{min-height:84px}
+ .upgrade-machine{box-shadow:0 12px 32px #0007}
+ .case-details-modal,.case-modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .item{gap:8px;padding:9px}
+ .item .skin-art{width:68px!important;height:56px!important;flex-basis:68px!important}
+}
+@media(max-width:380px){
+ .wrap{padding-left:9px;padding-right:9px}
+ .hero-banner{padding:20px 15px}
+ .hero-banner h1{font-size:34px}
+ .dashboard{gap:5px}
+ .dashboard .card{padding:9px 7px}
+ .dashboard .result{font-size:14px}
+ .case-card .caseart{height:82px}
+ .case-card{padding:8px}
+ .case-card-info h3{font-size:11px}
+ nav.tabs button{min-width:62px;padding-left:7px;padding-right:7px}
+ .profile-hero{gap:9px;padding:12px}
+ .profile-identity h2{font-size:16px}
+ .profile-level b{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -497,7 +601,7 @@ state.inventory=(Array.isArray(state.inventory)?state.inventory:[]).map(item=>{
  const n=Number(item);return Number.isInteger(n)&&catalog[n]?n:null;
 }).filter(x=>x!==null);
 const save=()=>{try{localStorage.setItem("bruhDemo",JSON.stringify(state))}catch(e){console.warn("Не удалось сохранить локальное состояние игры",e)}render()};
-function itemArt(item){return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+item.name+'" loading="lazy" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
+function itemArt(item){return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+item.name+'" loading="lazy" decoding="async" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
 
 const caseThemes=[
  {a:"#e84b5b",b:"#631e32",symbol:"M2 5 L12 1 L22 5 L22 19 L12 23 L2 19 Z M12 1 V23 M2 5 L22 19 M22 5 L2 19"},
@@ -880,5 +984,5 @@ document.getElementById("copyRef").onclick=async()=>{const btn=document.getEleme
 document.getElementById("adminGive").onclick=()=>adminChange(1);document.getElementById("adminTake").onclick=()=>adminChange(-1);
 function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество BC больше нуля.";return}amount=Math.floor(amount);if(amount<1){document.getElementById("adminMsg").textContent="Минимальное количество — 1 BC.";return}if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" BC для локального профиля.";save()}
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
-render();renderInventory();
+render();
 </script></body></html>
