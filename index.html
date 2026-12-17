@@ -833,10 +833,10 @@ document.getElementById("upgradeBtn").onclick=async()=>{
  if(indexes.length!==batch||!target){document.getElementById("upgradeResult").textContent="Выбери нужное количество исходных предметов и цель.";return}
  if(indexes.some(i=>target.value<catalog[state.inventory[i]].value)){document.getElementById("upgradeResult").textContent="Цель должна быть не дешевле каждого выбранного предмета.";return}
  const insurance=document.getElementById("upgradeInsurance").checked;
- upgradeSourceSelection.clear();
  const totalStake=indexes.reduce((sum,i)=>sum+catalog[state.inventory[i]].value,0),insuranceFee=insurance?Math.ceil(totalStake*.15):0;
  if(state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает BC на страховку ("+insuranceFee.toLocaleString("ru-RU")+" BC).";return}
  if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" BC? Она даёт 20% шанс сохранить каждый проигравший предмет."))return;
+ upgradeSourceSelection.clear();
  upgradeRunning=true;
  if(insuranceFee)state.balance-=insuranceFee;
  const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
