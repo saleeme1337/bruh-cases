@@ -872,6 +872,15 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
+
+/* Case opening panel sits above the catalog; never jump to the bottom */
+#cases{display:flex;flex-direction:column}
+#caseModal{order:0}
+#caseGrid{order:1}
+#dropResult{order:2}
+#caseModal.show{scroll-margin-top:16px}
+#cases.case-view-active #caseGrid,#cases.case-view-active #dropResult{display:none!important}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -879,7 +888,7 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
 <nav class="tabs">
 <button class="active" data-tab="cases"><span>▦</span> Кейсы</button><button data-tab="profile"><span>♙</span> Профиль</button><button data-tab="upgrade"><span>⚡</span> Апгрейд</button><button data-tab="inventory"><span>◈</span> Инвентарь</button><button data-tab="collection"><span>▤</span> Коллекция</button><button data-tab="ref"><span>♧</span> Рефералы</button><button data-tab="pass"><span>🏆</span> Battle Pass</button><button data-tab="jackpot"><span>🎰</span> Джекпот</button><button data-tab="market"><span>🛒</span> Рынок</button><button data-tab="daily"><span>🎁</span> Бонус</button><button data-tab="admin"><span>⚙</span> Админ</button>
 </nav>
-<section id="cases"><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div><div class="case-modal" id="caseModal" aria-hidden="true">
+<section id="cases"><div class="case-modal" id="caseModal" aria-hidden="true">
  <div class="case-modal-box case-page-box">
   <div class="case-page-head"><div><div class="case-modal-kicker">BRUH CASES • CASE OPENING</div><h2 id="caseModalTitle">Выбери кейс</h2><p class="case-modal-sub" id="caseDetailsSubtitle">Нажми кнопку, чтобы запустить рулетку.</p></div><button class="case-details-close" onclick="closeCaseModal()">✕</button></div>
   <div id="caseDetailsHero" class="case-details-hero"></div>
@@ -892,7 +901,7 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
   <div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>К СПИСКУ КЕЙСОВ</button></div>
   <div class="case-possible-drops"><div class="case-possible-head"><h3>СОДЕРЖИМОЕ КЕЙСА</h3><span>ВОЗМОЖНЫЕ ПРЕДМЕТЫ</span></div><div id="caseDetailsGrid" class="case-details-grid"></div></div>
  </div>
-</div>
+</div><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div>
 </section>
 <section id="profile" class="hidden">
  <div class="profile-hero card"><div class="profile-avatar" id="profileAvatar">B</div><div class="profile-identity"><span class="eyebrow">PLAYER PROFILE</span><h2 id="profileName">Игрок BRUH</h2><p class="muted" id="profileHandle">Локальный профиль</p></div><div class="profile-level"><small>РЕЙТИНГ</small><b id="profileScore">0</b><span>BRUH POINTS</span></div></div>
@@ -1324,7 +1333,7 @@ function closeCaseModal(){
  document.getElementById("cases").classList.remove("case-view-active");
  caseOpening=false;
  document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);
- const section=document.getElementById("cases");if(section)requestAnimationFrame(()=>section.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+ 
 }
 let selectedCaseIndex=null;
 window.closeCaseDetails=closeCaseModal;
@@ -1370,7 +1379,7 @@ window.openCase=async (i,quick=false)=>{
   document.getElementById("caseResultText").className="case-result-line";
   document.getElementById("casePrizeReveal").className="case-prize-reveal";document.getElementById("casePrizeReveal").innerHTML="";
   document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
-  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");requestAnimationFrame(()=>modal.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));playCaseSound("open");
+  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
   if(quick){
    track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=makeReelItem(id);
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
