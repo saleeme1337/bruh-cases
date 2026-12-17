@@ -895,6 +895,34 @@ button:not(:disabled):active{transform:translateY(1px) scale(.975)}
 #dropDecision #dropQuickOpenBtn{flex:1 1 100%;min-height:52px;font-weight:900}
 @media(max-width:600px){#dropDecision .drop-decision-actions{display:grid;grid-template-columns:1fr}#dropDecision .drop-decision-actions button{width:100%;min-width:0}}
 
+
+/* BRUH CASES — premium GGDrop-inspired roulette */
+#caseModal .reel-window{height:190px;border:1px solid #53627a;border-radius:12px;background:radial-gradient(ellipse at 50% 50%,#26364b 0%,#111a28 58%,#090e16 100%);box-shadow:0 16px 38px #0009,inset 0 0 34px #000c;isolation:isolate;overflow:hidden}
+#caseModal .reel-window:before{z-index:5;left:50%;width:2px;background:linear-gradient(180deg,#ffe9a8,#f2bd4f 50%,#ffe9a8);box-shadow:0 0 8px #ffc85c,0 0 22px #ffc85c88}
+#caseModal .reel-window:after{z-index:4;background:linear-gradient(90deg,#080d15 0%,#080d15aa 5%,transparent 20%,transparent 80%,#080d15aa 95%,#080d15 100%)}
+#caseModal .reel-track{position:relative;gap:8px;padding:0 10px}
+#caseModal .reel-track:before,#caseModal .reel-track:after{content:"";position:absolute;z-index:6;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;pointer-events:none}
+#caseModal .reel-track:before{top:0;border-top:12px solid #ffd36d;filter:drop-shadow(0 2px 4px #000)}
+#caseModal .reel-track:after{bottom:0;border-bottom:12px solid #ffd36d;filter:drop-shadow(0 -2px 4px #000)}
+#caseModal .reel-item{position:relative;flex:0 0 142px;height:148px;padding:10px 8px 8px;gap:5px;border-radius:8px;border-color:#53647b;background:linear-gradient(180deg,#26364a 0%,#172333 100%);box-shadow:inset 0 1px #ffffff12,0 5px 14px #0005;overflow:hidden}
+#caseModal .reel-item:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff0d,transparent 45%);pointer-events:none}
+#caseModal .reel-rarity-bar{position:absolute;left:0;right:0;top:0;height:3px;background:#a7b2c4;box-shadow:0 0 12px currentColor}
+#caseModal .reel-item.rare .reel-rarity-bar{background:#5b9cff}
+#caseModal .reel-item.epic .reel-rarity-bar{background:#9b63e6}
+#caseModal .reel-item.legend .reel-rarity-bar{background:#e45bbd}
+#caseModal .reel-item.mythic .reel-rarity-bar{background:#ff4d61}
+#caseModal .reel-art{width:100%;height:78px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#caseModal .reel-art .item-art{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#caseModal .reel-art img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 8px #0009)}
+#caseModal .reel-art span{font-size:38px}
+#caseModal .reel-item small{display:block;width:100%;min-height:25px;font-size:10px;line-height:1.2;text-align:center;color:#f1f5fb;font-weight:800;overflow:hidden}
+#caseModal .reel-price{font-size:10px;color:#d4deed;font-weight:800}
+#caseModal .reel-item.rare{background:linear-gradient(180deg,#24446a,#152437)}
+#caseModal .reel-item.epic{background:linear-gradient(180deg,#493064,#211a32)}
+#caseModal .reel-item.legend{background:linear-gradient(180deg,#60304e,#2a1b2c)}
+#caseModal .reel-item.mythic{background:linear-gradient(180deg,#682b37,#2c1721)}
+#caseModal.revealed .reel-window{border-color:#f0c66c;box-shadow:0 0 0 1px #f0c66c44,0 0 30px #f0c66c22,inset 0 0 28px #000b}
+@media(max-width:700px){#caseModal .reel-window{height:160px}#caseModal .reel-item{flex-basis:116px;height:132px;padding:8px 6px 6px}#caseModal .reel-art{height:65px}#caseModal .reel-art span{font-size:32px}#caseModal .reel-item small{font-size:9px;min-height:23px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1298,7 +1326,7 @@ document.getElementById("soundToggle").onclick=()=>{
  document.getElementById("soundToggle").title=soundEnabled?"Звук включён":"Звук выключен";
  if(soundEnabled)playCaseSound("tick");
 };
-function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}">${itemArt(x)}<small>${x.name}</small></div>`;}
+function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} BC</b></div>`;}
 let pendingDrop=null;
 function finishCaseModal(id,caseIndex){
  caseOpening=false;
@@ -1398,20 +1426,20 @@ window.openCase=async (i,quick=false)=>{
   document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
   state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
   if(quick){
-   track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=makeReelItem(id);
+   track.style.transition="none";track.style.transform="translateX(0)";track.style.justifyContent="center";track.innerHTML=makeReelItem(id);
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
    await new Promise(resolve=>setTimeout(resolve,180));
   }else{
-   const sequence=Array.from({length:34},()=>Math.floor(Math.random()*catalog.length)),winnerIndex=29;
-   sequence[winnerIndex]=id;track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
+   const pool=selected.drops.map(drop=>drop.id),sequence=Array.from({length:56},()=>pool[Math.floor(Math.random()*pool.length)]),winnerIndex=49;
+   sequence[winnerIndex]=id;track.style.justifyContent="flex-start";track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const card=track.children[winnerIndex],reelWindow=modal.querySelector(".reel-window");
    if(!card||!reelWindow)throw new Error("Не удалось подготовить рулетку");
    const reelRect=reelWindow.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
    const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
    track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
-   track.style.transition="transform 6.2s cubic-bezier(.08,.72,.08,1)";void track.offsetWidth;track.style.transform="translateX("+Math.round(delta)+"px)";
-   playCaseSound("tick");await new Promise(resolve=>setTimeout(resolve,6350));
+   track.style.transition="transform 7.4s cubic-bezier(.08,.72,.08,1)";void track.offsetWidth;track.style.transform="translateX("+Math.round(delta)+"px)";
+   playCaseSound("tick");await new Promise(resolve=>setTimeout(resolve,7550));
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
