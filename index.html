@@ -14,7 +14,7 @@ h1{font-size:28px;margin:28px 0 8px}p.sub{color:var(--muted);margin-top:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}.card{background:linear-gradient(145deg,#1b2230,#121720);border:1px solid #30394a;border-radius:16px;padding:16px;text-align:center}.caseart{height:115px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#252d3d,#11151e);border-radius:12px;margin-bottom:12px}.price{color:var(--gold);font-weight:bold;margin:8px}
 button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none}.item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel);border-radius:10px;margin:8px 0;gap:10px}.muted{color:var(--muted)}.notice{padding:12px;background:#25202a;border-radius:10px;color:#ffc9c9;margin:12px 0}
 input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #3b4558;background:#0f131b;color:white;margin:6px 0 12px}
-label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{font-size:20px;font-weight:bold;margin:15px 0}.rare{color:#d9a6ff}.epic{color:#78b7ff}.legend{color:#ffbd61}
+label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{font-size:20px;font-weight:bold;margin:15px 0}.upgrade-machine{display:none;margin:22px 0 12px;position:relative;padding:14px 0;background:linear-gradient(180deg,#10151f,#1a2230);border:1px solid #354158;border-radius:14px;overflow:hidden}.upgrade-machine.show{display:block}.upgrade-pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 14px #f2c45c;transform:translateX(-50%)}.upgrade-pointer:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top:10px solid var(--gold)}.upgrade-window{overflow:hidden;padding:18px 0}.upgrade-track{display:flex;gap:8px;width:max-content;transform:translateX(0);will-change:transform}.upgrade-tile{width:94px;height:86px;flex:0 0 94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #3b465b;border-radius:10px;background:linear-gradient(145deg,#293246,#151b27);font-size:27px}.upgrade-tile small{font-size:9px;color:#c3cada;text-align:center;padding:0 3px;line-height:1.15}.upgrade-tile.winner{border-color:var(--gold);box-shadow:0 0 18px #f2c45c66}.upgrade-machine.success{border-color:#39c982;box-shadow:0 0 24px #39c98222}.upgrade-machine.fail{border-color:#e43b45;box-shadow:0 0 24px #e43b4522}.upgrade-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.upgrade-status{font-size:13px;color:var(--muted);margin:8px 0}.rare{color:#d9a6ff}.epic{color:#78b7ff}.legend{color:#ffbd61}
 footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 @media(max-width:520px){.wrap{padding:14px}.row{grid-template-columns:1fr}.logo{font-size:22px}}
 </style></head>
@@ -25,7 +25,7 @@ footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 <button class="active" data-tab="cases">Кейсы</button><button data-tab="upgrade">Апгрейд</button><button data-tab="inventory">Инвентарь</button><button data-tab="ref">Рефералы</button><button data-tab="daily">Бонус</button><button data-tab="admin">Админ</button>
 </nav>
 <section id="cases"><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div></section>
-<section id="upgrade" class="hidden"><div class="card"><h2>⚡ Апгрейд предметов</h2><label>Предмет из инвентаря</label><select id="upgradeItem"></select><label>Целевой предмет</label><select id="targetItem"></select><p class="muted" id="chance">Шанс: —</p><button class="primary" id="upgradeBtn">ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeResult" class="result"></div></div></section>
+<section id="upgrade" class="hidden"><div class="card"><h2>⚡ Апгрейд предметов</h2><label>Предмет из инвентаря</label><select id="upgradeItem"></select><label>Целевой предмет</label><select id="targetItem"></select><p class="muted" id="chance">Шанс: —</p><button class="primary" id="upgradeBtn">ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-pointer"></div><div class="upgrade-window"><div id="upgradeTrack" class="upgrade-track"></div></div></div><div id="upgradeStatus" class="upgrade-status"></div><div id="upgradeResult" class="result"></div></div></section>
 <section id="inventory" class="hidden"><h2>Твой инвентарь</h2><div id="inventoryList"></div></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>500 BC</b>, новый игрок — <b>300 BC</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
 <section id="daily" class="hidden"><div class="card"><h2>🎁 Ежедневный бонус</h2><p>Забирай 500 BC раз в день.</p><button class="primary" id="dailyBtn">ЗАБРАТЬ 500 BC</button><p id="dailyMsg" class="muted"></p></div></section>
@@ -86,15 +86,47 @@ function rollDrop(drops){const total=drops.reduce((sum,d)=>sum+d.weight,0);let r
 window.openCase=i=>{let c=cases[i];if(!c||state.balance<c.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}state.balance-=c.price;let id=rollDrop(c.drops);state.inventory.push(id);document.getElementById("dropResult").textContent="Выпало: "+catalog[id].emoji+" "+catalog[id].name+" • "+catalog[id].value+" BC";save()};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.tab))});
 document.getElementById("upgradeItem").onchange=updateChance;document.getElementById("targetItem").onchange=updateChance;
-document.getElementById("upgradeBtn").onclick=()=>{
+let upgradeRunning=false;
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function playUpgradeRoulette(targetIndex,won){
+ const machine=document.getElementById("upgradeMachine"),track=document.getElementById("upgradeTrack"),windowEl=machine.querySelector(".upgrade-window");
+ machine.classList.remove("success","fail");machine.classList.add("show");
+ const finalIndex=won?targetIndex:Math.floor(Math.random()*catalog.length);
+ const tiles=Array.from({length: thirtyTiles},(_,i)=>i===thirtyTiles-1?finalIndex:Math.floor(Math.random()*catalog.length));
+ track.innerHTML=tiles.map((id,i)=>`<div class="upgrade-tile ${i===thirtyTiles-1?"winner":""}"><span>${catalog[id].emoji}</span><small>${catalog[id].name}</small></div>`).join("");
+ track.style.transition="none";track.style.transform="translateX(0)";
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const last=track.lastElementChild,center=windowEl.clientWidth/2;
+ const distance=center-(last.offsetLeft+last.offsetWidth/2);
+ track.style.transition="transform 3.4s cubic-bezier(.08,.72,.12,1)";
+ track.style.transform="translateX("+distance+"px)";
+ document.getElementById("upgradeStatus").textContent="Крутим рулетку...";
+ await sleep(3500);
+ machine.classList.add(won?"success":"fail");
+ document.getElementById("upgradeStatus").textContent=won?"✨ Апгрейд успешен!":"💥 Апгрейд не прошёл";
+}
+const thirtyTiles=30;
+document.getElementById("upgradeBtn").onclick=async()=>{
+ if(upgradeRunning)return;
  let rawIndex=document.getElementById("upgradeItem").value,ix=Number(rawIndex),ti=Number(document.getElementById("targetItem").value);
  if(rawIndex===""||!Number.isInteger(ix)||ix<0||ix>=state.inventory.length){document.getElementById("upgradeResult").textContent="Сначала выбери предмет из инвентаря.";return}
- let target=catalog[ti],chance=getUpgradeChance(ix,ti);
- if(chance===null||!target){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Обнови страницу и попробуй снова.";return}
- state.inventory.splice(ix,1);
- if(Math.random()*100<chance){state.inventory.push(ti);document.getElementById("upgradeResult").textContent="УСПЕХ! Получен "+target.name}
- else document.getElementById("upgradeResult").textContent="Неудача. Предмет сгорел.";
- save();
+ let target=catalog[ti],chance=getUpgradeChance(ix,ti),source=catalog[state.inventory[ix]];
+ if(chance===null||!target||!source){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Обнови страницу и попробуй снова.";return}
+ upgradeRunning=true;
+ const won=Math.random()*100<chance;
+ const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
+ btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;
+ document.getElementById("upgradeResult").textContent="";
+ try{
+  await playUpgradeRoulette(ti,won);
+  state.inventory.splice(ix,1);
+  if(won){state.inventory.push(ti);document.getElementById("upgradeResult").textContent="УСПЕХ! Получен "+target.name+" 🎉"}
+  else document.getElementById("upgradeResult").textContent="Неудача. "+source.name+" сгорел.";
+  save();
+ }finally{
+  upgradeRunning=false;btn.disabled=false;sourceSelect.disabled=false;targetSelect.disabled=false;
+  updateChance();
+ }
 };
 document.getElementById("dailyBtn").onclick=()=>{if(state.lastDaily===new Date().toDateString())return;state.balance+=500;state.lastDaily=new Date().toDateString();document.getElementById("dailyMsg").textContent="500 BC начислено!";save()};
 document.getElementById("copyRef").onclick=()=>{let code=document.getElementById("refCode").textContent;let link="https://t.me/BruhCasesBot?start="+code;navigator.clipboard?.writeText(link);document.getElementById("copyRef").textContent="Ссылка скопирована"};
