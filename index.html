@@ -350,6 +350,23 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
  .tabs.inventory-filters{position:static!important;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}
  .tabs.inventory-filters button{flex:0 0 auto;min-height:34px;padding:7px 10px;font-size:11px}
 }
+
+/* BRUH Upgrade Machine expansion */
+.upgrade-batch-controls{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px;padding:10px;border:1px solid #ffffff14;border-radius:10px;background:#0b111a}
+.upgrade-batch-controls label{display:grid;gap:6px;font-size:10px;color:#aab5c7;font-weight:800;letter-spacing:.5px}
+.upgrade-batch-controls select,.upgrade-panel #upgradeTargetRarity{width:100%;margin:0!important;font-size:11px;padding:9px}
+.upgrade-batch-controls small{color:#e8bd65;font-size:10px}
+.upgrade-source-check{display:flex;align-items:center;gap:5px;margin-top:7px;color:#b9c5d5;font-size:9px}
+.upgrade-source-check input{width:14px;height:14px;margin:0;accent-color:#e8bd65}
+.upgrade-insurance{display:flex;align-items:flex-start;gap:9px;width:100%;max-width:320px;margin:10px 0 12px;padding:10px;border:1px solid #3c745d;border-radius:10px;background:linear-gradient(110deg,#123326,#101b20);text-align:left;cursor:pointer}
+.upgrade-insurance input{margin:3px 0 0;accent-color:#42d795}
+.upgrade-insurance span{display:grid;gap:3px}.upgrade-insurance b{font-size:11px;color:#7de5b0}.upgrade-insurance small{font-size:9px;line-height:1.4;color:#a7bdaf}
+.upgrade-session-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:10px;color:#aeb8c8}
+.upgrade-session-stats b{color:#f2c45c}
+.upgrade-history{width:100%;max-width:340px;margin-top:8px;text-align:left;font-size:10px;color:#aeb8c8}
+.upgrade-history-row{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-top:1px solid #ffffff10}
+.upgrade-history-row b{color:#fff}.upgrade-history-row small{color:#7d8ba0;white-space:nowrap}
+@media(max-width:560px){.upgrade-batch-controls{padding:9px}.upgrade-insurance{max-width:none}.upgrade-history{max-width:none}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -376,7 +393,7 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
 <div class="case-details-modal" id="caseDetailsModal" aria-hidden="true"><div class="case-details-box"><div class="case-details-top"><div><div class="case-modal-kicker">BRUH CASES • DROP LIST</div><h2 id="caseDetailsTitle">Содержимое кейса</h2><p id="caseDetailsSubtitle" class="case-modal-sub">Все возможные предметы и шансы выпадения</p></div><button class="case-details-close" onclick="closeCaseDetails()">✕</button></div><div id="caseDetailsHero" class="case-details-hero"></div><div class="case-details-summary" id="caseDetailsSummary"></div><div class="case-details-grid" id="caseDetailsGrid"></div><div class="case-details-actions"><button class="primary" id="caseDetailsOpenBtn">ОТКРЫТЬ КЕЙС</button><button onclick="closeCaseDetails()">НАЗАД К КЕЙСАМ</button></div></div></div>
 <div class="case-modal" id="caseModal" aria-hidden="true"><div class="case-modal-box"><div class="case-modal-kicker">BRUH CASES • OPENING</div><h2 id="caseModalTitle">Открываем кейс</h2><p class="case-modal-sub">Удача уже решена — осталось увидеть, что выпало 👀</p><div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div><div class="case-result-line" id="caseResultText">Крутим рулетку...</div>
 <div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div><div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — BC</button></div></div><div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>ЗАКРЫТЬ</button></div></div></div>
-<section id="upgrade" class="hidden"><div class="upgrade-header"><div><h2>⚡ UPGRADE MACHINE</h2><p class="muted">Выбери предмет, цель и испытай удачу.</p></div><div class="upgrade-live-tag">● SYSTEM ONLINE</div></div><div class="upgrade-layout"><div class="upgrade-panel"><div class="upgrade-panel-head"><b>01 / ТВОЙ ИНВЕНТАРЬ</b><span id="upgradeSourceCount">0 предметов</span></div><div id="upgradeSourceGrid" class="upgrade-choice-grid"></div></div><div class="upgrade-center"><div class="upgrade-center-title">Шанс апгрейда</div><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH<span>•</span></b><small>ШАНС ПОБЕДЫ</small><strong id="wheelChanceLabel">—%</strong></div></div></div><div id="upgradeStatus" class="upgrade-status">Выбери предметы для запуска</div></div><div class="upgrade-chance-big" id="upgradeChanceBig">—%</div><p class="muted" id="chance">Сначала выбери исходный предмет и цель.</p><button class="primary upgrade-launch" id="upgradeBtn" disabled>ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeResult" class="result"></div></div><div class="upgrade-panel"><div class="upgrade-panel-head"><b>02 / ВЫБЕРИ ЦЕЛЬ</b><span id="upgradeTargetCount">0 доступно</span></div><input id="upgradeTargetSearch" class="upgrade-search" placeholder="🔎 Найти предмет..."><div id="upgradeTargetGrid" class="upgrade-choice-grid target-grid"></div></div></div><select id="upgradeItem" class="upgrade-hidden-select"></select><select id="targetItem" class="upgrade-hidden-select"></select></section>
+<section id="upgrade" class="hidden"><div class="upgrade-header"><div><h2>⚡ UPGRADE MACHINE</h2><p class="muted">Выбери предмет, цель и испытай удачу.</p></div><div class="upgrade-live-tag">● SYSTEM ONLINE</div></div><div class="upgrade-layout"><div class="upgrade-panel"><div class="upgrade-panel-head"><b>01 / ТВОЙ ИНВЕНТАРЬ</b><span id="upgradeSourceCount">0 предметов</span></div><div id="upgradeSourceGrid" class="upgrade-choice-grid"></div><div class="upgrade-batch-controls"><label>Количество попыток<select id="upgradeBatchSize"><option value="1">Одна попытка</option><option value="2">Мультиапгрейд ×2</option><option value="5">Мультиапгрейд ×5</option></select></label><small id="upgradeBatchHint">Выбери 1 предмет</small></div></div><div class="upgrade-center"><div class="upgrade-center-title">Шанс апгрейда</div><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH<span>•</span></b><small>ШАНС ПОБЕДЫ</small><strong id="wheelChanceLabel">—%</strong></div></div></div><div id="upgradeStatus" class="upgrade-status">Выбери предметы для запуска</div></div><div class="upgrade-chance-big" id="upgradeChanceBig">—%</div><p class="muted" id="chance">Сначала выбери исходный предмет и цель.</p><label class="upgrade-insurance"><input type="checkbox" id="upgradeInsurance"> <span><b>🛡 Страховка</b><small>20% шанс сохранить предмет при проигрыше. Стоимость: 15% от суммы ставок.</small></span></label><button class="primary upgrade-launch" id="upgradeBtn" disabled>ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeResult" class="result"></div><div id="upgradeSessionStats" class="upgrade-session-stats"></div><div id="upgradeHistory" class="upgrade-history"></div></div><div class="upgrade-panel"><div class="upgrade-panel-head"><b>02 / ВЫБЕРИ ЦЕЛЬ</b><span id="upgradeTargetCount">0 доступно</span></div><select id="upgradeTargetRarity" class="upgrade-search"><option value="all">Все редкости</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legend">Legend</option><option value="mythic">Mythic</option></select><input id="upgradeTargetSearch" class="upgrade-search" placeholder="🔎 Найти предмет..."><div id="upgradeTargetGrid" class="upgrade-choice-grid target-grid"></div></div></div><select id="upgradeItem" class="upgrade-hidden-select"></select><select id="targetItem" class="upgrade-hidden-select"></select></section>
 <section id="inventory" class="hidden"><div class="inventory-head"><h2>Твой инвентарь</h2><p class="muted" id="inventorySummary"></p></div><div class="row inventory-tools"><input id="inventorySearch" placeholder="🔎 Найти предмет..." aria-label="Поиск предметов"><select id="inventorySort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option><option value="name">По названию</option></select></div><div class="tabs inventory-filters"><button class="active" data-rarity="all">Все</button><button data-rarity="rare">Rare</button><button data-rarity="epic">Epic</button><button data-rarity="legend">Legend</button><button data-rarity="mythic">Mythic</button></div><div class="inventory-bulkbar"><span id="inventorySelectedInfo">Выбрано: 0</span><div class="inventory-bulk-actions"><button id="inventorySellSelected" class="sell-btn" disabled>ПРОДАТЬ ВЫБРАННОЕ</button><button id="inventoryClearSelected" disabled>СБРОСИТЬ</button></div></div><div id="inventoryList"></div><div class="contract-panel"><div class="contract-heading"><div><span class="contract-kicker">BRUH TRADE-UP</span><h3>🛠 Контракт обмена</h3><p class="muted">Объедини 5 предметов одной редкости и получи один предмет следующего уровня.</p></div><div class="contract-count" id="contractCount">0 / 5</div></div><div class="contract-progress"><div id="contractProgressFill"></div></div><div class="contract-info" id="contractInfo">Выбери 5 предметов одной редкости в инвентаре.</div><button id="contractBtn" class="primary" disabled>ОБМЕНЯТЬ 5 ПРЕДМЕТОВ</button><p class="contract-note">Контракт необратим. Результат выбирается случайно из следующей редкости.</p></div></section><section id="collection" class="hidden"><h2>📚 Коллекция предметов</h2><p class="muted">Все доступные предметы BRUH CASES и их условная стоимость.</p><div class="grid" id="collectionGrid"></div></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>500 BC</b>, новый игрок — <b>300 BC</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
 <section id="daily" class="hidden"><div class="card"><h2>🎁 Ежедневный бонус</h2><p>Забирай 500 BC раз в день.</p><button class="primary" id="dailyBtn">ЗАБРАТЬ 500 BC</button><p id="dailyMsg" class="muted"></p></div><div class="card" style="margin-top:14px;text-align:left"><h2>📋 Задания дня</h2><p class="muted">Выполняй задания и забирай дополнительные BC. Прогресс обновляется автоматически.</p><div id="dailyTasksList"></div><p class="muted" id="dailyTasksSummary"></p></div></section>
@@ -590,16 +607,32 @@ function render(){
 
 function renderUpgradePanels(){
  const sg=document.getElementById("upgradeSourceGrid"),tg=document.getElementById("upgradeTargetGrid"),ss=document.getElementById("upgradeItem"),ts=document.getElementById("targetItem");
- const si=ss.value,ti=ts.value,src=si!==""?catalog[state.inventory[Number(si)]]:null,q=(document.getElementById("upgradeTargetSearch").value||"").toLowerCase().trim();
+ const selected=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length);
+ const si=selected.length?String(selected[0]):"",ti=ts.value,src=selected.length?catalog[state.inventory[selected[0]]]:null;
+ const q=(document.getElementById("upgradeTargetSearch").value||"").toLowerCase().trim();
+ const batch=Number(document.getElementById("upgradeBatchSize").value||1);
  document.getElementById("upgradeSourceCount").textContent=state.inventory.length+" предметов";
- sg.innerHTML=state.inventory.length?state.inventory.map((id,n)=>{const x=catalog[id];return '<button class="upgrade-choice '+(String(n)===si?'selected':'')+'" onclick="selectUpgradeSource('+n+')"><div class="skin-art '+x.rarity+'">'+itemArt(x)+'</div><span class="upgrade-choice-name">'+x.name+'</span><span class="upgrade-choice-price">'+x.value.toLocaleString("ru-RU")+' BC</span></button>'}).join(""):'<div class="inventory-empty">Инвентарь пуст. Сначала открой кейс.</div>';
- const list=catalog.map((x,id)=>({x,id})).filter(o=>(!src||o.x.value>=src.value)&&o.x.name.toLowerCase().includes(q));
+ sg.innerHTML=state.inventory.length?state.inventory.map((id,n)=>{const x=catalog[id],checked=upgradeSourceSelection.has(n);return '<button class="upgrade-choice '+(checked?'selected':'')+'" onclick="selectUpgradeSource('+n+')"><div class="skin-art '+x.rarity+'">'+itemArt(x)+'</div><span class="upgrade-choice-name">'+x.name+'</span><span class="upgrade-choice-price">'+x.value.toLocaleString("ru-RU")+' BC</span><span class="upgrade-source-check"><input type="checkbox" tabindex="-1" '+(checked?'checked':'')+'><span>В ставку</span></span></button>'}).join(""):'<div class="inventory-empty">Инвентарь пуст. Сначала открой кейс.</div>';
+ const maxValue=selected.length?Math.max(...selected.map(i=>catalog[state.inventory[i]].value)):0;
+ const rarity=document.getElementById("upgradeTargetRarity").value;
+ const list=catalog.map((x,id)=>({x,id})).filter(o=>(!selected.length||o.x.value>=maxValue)&&(rarity==="all"||o.x.rarity===rarity)&&o.x.name.toLowerCase().includes(q));
  document.getElementById("upgradeTargetCount").textContent=list.length+" доступно";
  tg.innerHTML=list.map(o=>'<button class="upgrade-choice '+(String(o.id)===ti?'selected':'')+'" onclick="selectUpgradeTarget('+o.id+')"><div class="skin-art '+o.x.rarity+'">'+itemArt(o.x)+'</div><span class="upgrade-choice-name">'+o.x.name+'</span><span class="upgrade-choice-price">'+o.x.value.toLocaleString("ru-RU")+' BC</span></button>').join("")||'<div class="inventory-empty">Нет подходящих предметов.</div>';
+ document.getElementById("upgradeBatchHint").textContent="Выбрано "+selected.length+" из "+batch+" • "+(selected.length===batch?"готово к запуску":"нужно выбрать "+Math.max(0,batch-selected.length)+" предмет(а)");
+ document.getElementById("upgradeItem").value=si;
 }
-window.selectUpgradeSource=n=>{document.getElementById("upgradeItem").value=String(n);updateChance();renderUpgradePanels()};
+let upgradeSourceSelection=new Set();
+window.selectUpgradeSource=n=>{
+ if(upgradeRunning||!Number.isInteger(n)||n<0||n>=state.inventory.length)return;
+ if(upgradeSourceSelection.has(n))upgradeSourceSelection.delete(n);
+ else{const max=Number(document.getElementById("upgradeBatchSize").value||1);if(upgradeSourceSelection.size>=max)upgradeSourceSelection.delete([...upgradeSourceSelection][0]);upgradeSourceSelection.add(n)}
+ document.getElementById("upgradeItem").value=upgradeSourceSelection.size?String([...upgradeSourceSelection][0]):"";
+ updateChance();
+};
 window.selectUpgradeTarget=n=>{document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
 document.getElementById("upgradeTargetSearch").addEventListener("input",renderUpgradePanels);
+document.getElementById("upgradeTargetRarity").addEventListener("change",renderUpgradePanels);
+document.getElementById("upgradeBatchSize").addEventListener("change",()=>{upgradeSourceSelection.clear();updateChance()});
 function getUpgradeChance(sourceIndex,targetIndex){
  const sourceId=state.inventory[sourceIndex], source=catalog[sourceId], target=catalog[targetIndex];
  if(!source||!target||!Number.isFinite(Number(source.value))||!Number.isFinite(Number(target.value))||Number(target.value)<=0) return null;
@@ -608,31 +641,24 @@ function getUpgradeChance(sourceIndex,targetIndex){
  return Math.max(3,Math.min(90,Math.floor(Number(source.value)/Number(target.value)*70)));
 }
 function updateChance(){
- const sourceIndex=document.getElementById("upgradeItem").value;
- const targetSelect=document.getElementById("targetItem");
- const chanceLine=document.getElementById("chance");
- if(sourceIndex===""||!state.inventory.length){
+ const targetSelect=document.getElementById("targetItem"),chanceLine=document.getElementById("chance"),selected=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length),batch=Number(document.getElementById("upgradeBatchSize").value||1);
+ const btn=document.getElementById("upgradeBtn");
+ if(!selected.length){
   [...targetSelect.options].forEach(option=>option.disabled=false);
-  chanceLine.textContent="Выбери предмет для апгрейда";
-  document.getElementById("upgradeChanceBig").textContent="—%";
-  document.getElementById("upgradeBtn").disabled=true;
-  renderUpgradePanels();
-  return;
+  chanceLine.textContent="Выбери предметы для апгрейда";
+  document.getElementById("upgradeChanceBig").textContent="—%";btn.disabled=true;renderUpgradePanels();return;
  }
- const source=catalog[state.inventory[Number(sourceIndex)]];
- if(!source){chanceLine.textContent="Выбери предмет для апгрейда";document.getElementById("upgradeChanceBig").textContent="—%";document.getElementById("upgradeBtn").disabled=true;renderUpgradePanels();return}
- [...targetSelect.options].forEach((option,index)=>{option.disabled=catalog[index].value<source.value});
- if(targetSelect.selectedIndex<0||targetSelect.options[targetSelect.selectedIndex].disabled){
-  const firstValid=[...targetSelect.options].findIndex(option=>!option.disabled);
-  if(firstValid>=0)targetSelect.selectedIndex=firstValid;
+ const maxValue=Math.max(...selected.map(i=>catalog[state.inventory[i]].value));
+ [...targetSelect.options].forEach((option,index)=>{option.disabled=catalog[index].value<maxValue});
+ if(targetSelect.selectedIndex<0||targetSelect.options[targetSelect.selectedIndex]?.disabled){
+  const firstValid=[...targetSelect.options].findIndex(option=>!option.disabled);if(firstValid>=0)targetSelect.selectedIndex=firstValid;
  }
- const targetIndex=targetSelect.value;
- const chance=getUpgradeChance(Number(sourceIndex),Number(targetIndex));
- chanceLine.textContent=chance===null
-  ?"Нельзя улучшать в предмет дешевле исходного ("+source.value+" BC). Выбери цель от "+source.value+" BC."
-  :"Шанс апгрейда: "+chance+"% • цель не дешевле исходного предмета";
- document.getElementById("upgradeChanceBig").textContent=chance===null?"—%":chance+"%";
- document.getElementById("upgradeBtn").disabled=chance===null||upgradeRunning;
+ const ti=Number(targetSelect.value),chances=selected.map(i=>getUpgradeChance(i,ti)).filter(x=>x!==null);
+ const chance=chances.length?chances[0]:null;
+ const low=chances.length?Math.min(...chances):0,high=chances.length?Math.max(...chances):0;
+ chanceLine.textContent=chance===null?"Выбери цель не дешевле самого дорогого предмета.":"Шанс каждой попытки: "+(low===high?low+"%":low+"–"+high+"%")+" • "+selected.length+" ставок";
+ document.getElementById("upgradeChanceBig").textContent=chance===null?"—%":(low===high?low+"%":low+"–"+high+"%");
+ btn.disabled=chance===null||selected.length!==batch||upgradeRunning;
  renderUpgradePanels();
 }
 document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>{return `<div class="card case-card case-tone-${i%4}"><div class="case-card-top"><span class="case-index">CASE / ${String(i+1).padStart(2,"0")}</span><span class="case-mark">✦ DROP</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>BC</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">СМОТРЕТЬ ДРОП <span>↗</span></button></div>`}).join("");
@@ -787,36 +813,58 @@ async function playUpgradeWheel(chance,won){
  const successAngle=chance*3.6;
  const landingAngle=won?successAngle/2:successAngle+(360-successAngle)/2;
  const finalRotation=360*6+(360-landingAngle);
- wheel.style.transition="transform 5s cubic-bezier(.08,.72,.12,1)";
+ wheel.style.transition="transform 3.4s cubic-bezier(.08,.72,.12,1)";
  wheel.style.transform="rotate("+finalRotation+"deg)";
  document.getElementById("upgradeStatus").textContent="Колесо вращается...";
- await sleep(5100);
+ await sleep(3500);
  machine.classList.add(won?"success":"fail");
  document.getElementById("upgradeStatus").textContent=won?"✨ Успех! Колесо остановилось в зелёной зоне":"💥 Неудача. Колесо остановилось в тёмной зоне";
 }
 document.getElementById("upgradeBtn").onclick=async()=>{
  if(upgradeRunning||caseOpening)return;
- let rawIndex=document.getElementById("upgradeItem").value,ix=Number(rawIndex),ti=Number(document.getElementById("targetItem").value);
- if(rawIndex===""||!Number.isInteger(ix)||ix<0||ix>=state.inventory.length){document.getElementById("upgradeResult").textContent="Сначала выбери предмет из инвентаря.";return}
- let target=catalog[ti],chance=getUpgradeChance(ix,ti),source=catalog[state.inventory[ix]];
- if(!target||!source){document.getElementById("upgradeResult").textContent="Не удалось рассчитать апгрейд. Обнови страницу и попробуй снова.";return}
- if(target.value<source.value){document.getElementById("upgradeResult").textContent="Нельзя делать апгрейд в предмет дешевле исходного! Выбери цель стоимостью от "+source.value+" BC.";updateChance();return}
- if(chance===null){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Обнови страницу и попробуй снова.";return}
+ const indexes=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length).sort((a,b)=>a-b);
+ const batch=Number(document.getElementById("upgradeBatchSize").value||1),ti=Number(document.getElementById("targetItem").value),target=catalog[ti];
+ if(indexes.length!==batch||!target){document.getElementById("upgradeResult").textContent="Выбери нужное количество исходных предметов и цель.";return}
+ if(indexes.some(i=>target.value<catalog[state.inventory[i]].value)){document.getElementById("upgradeResult").textContent="Цель должна быть не дешевле каждого выбранного предмета.";return}
+ const insurance=document.getElementById("upgradeInsurance").checked;
+ const totalStake=indexes.reduce((sum,i)=>sum+catalog[state.inventory[i]].value,0),insuranceFee=insurance?Math.ceil(totalStake*.15):0;
+ if(state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает BC на страховку ("+insuranceFee.toLocaleString("ru-RU")+" BC).";return}
+ if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" BC? Она даёт 20% шанс сохранить каждый проигравший предмет."))return;
  upgradeRunning=true;
- const won=Math.random()*100<chance;
+ if(insuranceFee)state.balance-=insuranceFee;
  const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
- btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;
- document.getElementById("upgradeResult").textContent="";
+ btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;document.getElementById("upgradeBatchSize").disabled=true;document.getElementById("upgradeTargetRarity").disabled=true;document.getElementById("upgradeTargetSearch").disabled=true;document.getElementById("upgradeInsurance").disabled=true;
+ let wins=0,losses=0,saved=0,spentValue=0;
+ document.getElementById("upgradeResult").textContent="Запускаем серию апгрейдов...";
  try{
-  await playUpgradeWheel(chance,won);
-  state.inventory.splice(ix,1);state.stats.upgrades++;
-  state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
-  if(won){state.inventory.push(ti);state.stats.wins++;addHistory("win","Апгрейд успешен: "+target.name,source.name+" → "+target.name+" • шанс "+chance+"%",target.rarity);document.getElementById("upgradeResult").textContent="УСПЕХ! Получен "+target.name+" 🎉"}
-  else{state.stats.losses++;addHistory("loss","Апгрейд не удался",source.name+" сгорел • шанс "+chance+"%",source.rarity);document.getElementById("upgradeResult").textContent="Неудача. "+source.name+" сгорел.";}
-  save();
- }finally{
-  upgradeRunning=false;btn.disabled=false;sourceSelect.disabled=false;targetSelect.disabled=false;
-  updateChance();
+  for(const originalIndex of indexes){
+   const currentIndex=originalIndex-spentValue;
+   const sourceId=state.inventory[currentIndex],source=catalog[sourceId],chance=getUpgradeChance(currentIndex,ti);
+   if(!source||chance===null)continue;
+   const won=Math.random()*100<chance;
+   document.getElementById("upgradeStatus").textContent="Попытка "+(wins+losses+1)+" из "+indexes.length;
+   await playUpgradeWheel(chance,won);
+   state.inventory.splice(currentIndex,1);
+   state.stats.upgrades++;
+   state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
+   if(won){
+    state.inventory.push(ti);state.stats.wins++;wins++;
+    addHistory("win","Апгрейд успешен: "+target.name,source.name+" → "+target.name+" • шанс "+chance+"%",target.rarity);
+   }else{
+    state.stats.losses++;losses++;
+    const protectedItem=insurance&&Math.random()<.20;
+    if(protectedItem){state.inventory.push(sourceId);saved++;addHistory("loss","Страховка спасла предмет",source.name+" сохранился после проигрыша • шанс "+chance+"%",source.rarity)}
+    else addHistory("loss","Апгрейд не удался",source.name+" сгорел • шанс "+chance+"%",source.rarity);
+   }
+   spentValue++;
+   document.getElementById("upgradeSessionStats").innerHTML="<span>Попыток: <b>"+(wins+losses)+"</b></span><span>Побед: <b>"+wins+"</b></span><span>Поражений: <b>"+losses+"</b></span><span>Спасено: <b>"+saved+"</b></span>";
+   save();
+  }
+  document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(insuranceFee?" Страховка: −"+insuranceFee.toLocaleString("ru-RU")+" BC.":"");
+  upgradeSourceSelection.clear();render();
+ }catch(error){console.error("Ошибка мультиапгрейда:",error);document.getElementById("upgradeResult").textContent="Ошибка во время серии. Уже завершённые попытки сохранены."}
+ finally{
+  upgradeRunning=false;btn.disabled=false;sourceSelect.disabled=false;targetSelect.disabled=false;document.getElementById("upgradeBatchSize").disabled=false;document.getElementById("upgradeTargetRarity").disabled=false;document.getElementById("upgradeTargetSearch").disabled=false;document.getElementById("upgradeInsurance").disabled=false;updateChance();
  }
 };
 document.getElementById("dailyBtn").onclick=()=>{if(state.lastDaily===new Date().toDateString())return;state.balance+=500;state.lastDaily=new Date().toDateString();addHistory("bonus","Получен ежедневный бонус","+500 BC");document.getElementById("dailyMsg").textContent="500 BC начислено!";save()};
