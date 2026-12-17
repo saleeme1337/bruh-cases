@@ -570,7 +570,7 @@ footer{padding-bottom:8px}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
-<section class="hero-banner"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • DROP ZONE</div><h1>ТВОЙ ДРОП.<br><em>ТВОИ ПРАВИЛА.</em></h1><p class="sub">Открывай кейсы, собирай редкие скины и крути апгрейд. Охота за дропом начинается здесь.</p><button class="primary hero-cta" onclick="window.switchTab('cases')">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 42 предмета</span><span>◈ 12 кейсов</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div>
+<section class="hero-banner"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • DROP ZONE</div><h1>ТВОЙ ДРОП.<br><em>ТВОИ ПРАВИЛА.</em></h1><p class="sub">Открывай кейсы, собирай редкие скины и крути апгрейд. Охота за дропом начинается здесь.</p><button class="primary hero-cta" onclick="window.switchTab('cases',true)">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 42 предмета</span><span>◈ 12 кейсов</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div>
 <nav class="tabs">
 <button class="active" data-tab="cases"><span>▦</span> Кейсы</button><button data-tab="profile"><span>♙</span> Профиль</button><button data-tab="upgrade"><span>⚡</span> Апгрейд</button><button data-tab="inventory"><span>◈</span> Инвентарь</button><button data-tab="collection"><span>▤</span> Коллекция</button><button data-tab="ref"><span>♧</span> Рефералы</button><button data-tab="daily"><span>🎁</span> Бонус</button><button data-tab="admin"><span>⚙</span> Админ</button>
 </nav>
@@ -991,12 +991,16 @@ window.openCase=async i=>{
   const modal=document.getElementById("caseModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false)}}
 };
-function switchTab(tab){
+function switchTab(tab,scrollToPanel=false){
  const allowed=["cases","profile","upgrade","inventory","collection","ref","daily","admin"];
  if(!allowed.includes(tab))return;
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  allowed.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.classList.toggle("hidden",id!==tab)});
  if(tab==="inventory")renderInventory();
+ if(scrollToPanel){
+  const panel=document.getElementById(tab);
+  if(panel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+ }
 }
 window.switchTab=switchTab;
 document.querySelector("nav.tabs").addEventListener("click",e=>{
