@@ -60,12 +60,77 @@ label{display:block;color:var(--muted);font-size:13px}.row{display:grid;grid-tem
 footer{color:#657084;font-size:12px;margin:30px 0 8px;text-align:center}
 @media(max-width:520px){.wrap{padding:14px}.row{grid-template-columns:1fr}.logo{font-size:22px}}
 @media(max-width:520px){.wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tabs button{padding:10px 5px;font-size:11px}.balance{padding:10px 11px}.caseart{height:92px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px}.skin-card{padding:8px}.skin-art{height:82px}.case-modal{padding:8px}.case-modal-box{max-height:94dvh;overflow:auto}.reel-item{flex-basis:104px}.item{align-items:flex-start}.upgrade-machine{padding:12px 6px}.upgrade-wheel-wrap{width:min(78vw,290px)}}
+
+/* BRUH CASES visual refresh */
+:root{--bg:#090b10;--panel:#111722;--panel2:#171f2d;--red:#ed3448;--muted:#8995a8;--gold:#f3c66a;--line:#283447}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 82% 0%,#42192355 0,transparent 34%),radial-gradient(ellipse at 8% 30%,#15243a44 0,transparent 30%),#090b10;letter-spacing:.1px}
+.wrap{max-width:1180px;padding:26px 28px 44px}
+.top{padding:5px 0 20px;border-bottom:1px solid #ffffff12}
+.logo{font-size:24px;letter-spacing:2px}.logo:before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);border-radius:2px;margin:0 10px 2px 0;box-shadow:0 0 16px #ed3448}
+.balance{border:1px solid #f3c66a44;background:linear-gradient(135deg,#24202a,#171923);border-radius:11px;box-shadow:0 8px 24px #0005}
+.sound-toggle{border:1px solid var(--line);border-radius:10px}
+.hero-banner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;min-height:320px;margin:24px 0 22px;padding:35px 42px;overflow:hidden;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(112deg,#171d29 0%,#111722 48%,#26151d 100%);box-shadow:0 24px 70px #0007}
+.hero-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,#ed34480b),repeating-linear-gradient(135deg,transparent 0 28px,#ffffff05 29px 30px);pointer-events:none}
+.hero-copy{position:relative;z-index:2;align-self:center;max-width:570px}
+.hero-kicker,.eyebrow{font-size:10px;font-weight:900;letter-spacing:2.5px;color:#aab5c7}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#48d597;margin-right:8px;box-shadow:0 0 10px #48d597}
+.hero-banner h1{font-size:clamp(34px,5vw,58px);line-height:.98;letter-spacing:-2px;margin:20px 0 12px;font-weight:950}
+.hero-banner h1 em{font-style:normal;color:var(--red);text-shadow:0 0 30px #ed344833}
+.hero-banner .sub{max-width:430px;color:#a5afbf;line-height:1.6;font-size:14px}
+.hero-cta{margin-top:10px;padding:14px 19px;border-radius:9px;box-shadow:0 8px 24px #ed344833}
+.hero-cta span,.case-open-btn span{margin-left:18px;font-size:17px}
+.hero-tags{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;color:#8591a5;font-size:11px;font-weight:700}
+.hero-visual{position:relative;min-height:240px;display:grid;place-items:center}
+.hero-glow{position:absolute;width:240px;height:240px;border-radius:50%;background:#e53b4a2b;filter:blur(42px)}
+.hero-orbit{position:absolute;border:1px solid #ffffff19;border-radius:50%;transform:rotate(-25deg)}
+.orbit-one{width:280px;height:160px}.orbit-two{width:220px;height:260px;transform:rotate(38deg);border-color:#ed344833}
+.hero-skin{position:relative;z-index:1;width:min(100%,360px);height:220px;transform:rotate(-9deg);filter:drop-shadow(0 22px 24px #000c)}
+.hero-skin .item-art img{object-fit:contain;filter:drop-shadow(0 10px 25px #000)}
+.hero-skin .item-art span{font-size:80px}
+.hero-float{position:absolute;z-index:2;padding:9px 13px;border:1px solid #ffffff22;border-radius:8px;background:#111722dd;backdrop-filter:blur(12px);font-size:10px;font-weight:900;letter-spacing:1.5px;box-shadow:0 8px 25px #0006}
+.hero-float-top{top:26px;right:4%;color:#f3c66a}.hero-float-bottom{bottom:18px;left:8%;color:#aab5c7}.hero-float-bottom b{color:var(--red)}
+.section-heading{display:flex;justify-content:space-between;align-items:end;margin:28px 0 12px}.section-heading h2{font-size:17px;letter-spacing:1.5px;margin:5px 0 0}.section-note{font-size:11px;color:#69768a}
+.dashboard{gap:12px;margin:0 0 25px}.dashboard .card{position:relative;text-align:left;padding:17px 19px;border:1px solid #ffffff12;background:linear-gradient(145deg,#151c29,#10151e);border-radius:13px;overflow:hidden}
+.dashboard .card:after{content:"";position:absolute;right:-20px;top:-35px;width:95px;height:95px;border-radius:50%;background:#ed344812;filter:blur(10px)}
+.dashboard .card small{font-size:9px;letter-spacing:1.5px;font-weight:800}.dashboard .result{font-size:25px;font-weight:900;letter-spacing:-.5px}
+.tabs{position:sticky;top:8px;z-index:10;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:7px;margin:16px 0 22px;border:1px solid #ffffff12;border-radius:13px;background:#0d121beF;backdrop-filter:blur(18px);box-shadow:0 12px 30px #0005}
+.tabs button{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#8f9bae;font-size:12px;transition:.2s}
+.tabs button span{font-size:15px}.tabs button.active{background:linear-gradient(135deg,#e83b4c,#b92339);color:white;box-shadow:0 6px 18px #ed344833}.tabs button:not(.active):hover{background:#ffffff0b;color:white}
+#caseGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.case-card{position:relative;text-align:left;padding:13px;border:1px solid #ffffff12;border-radius:15px;background:linear-gradient(155deg,#171e2b,#10151e 75%);overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s}
+.case-card:hover{transform:translateY(-5px);border-color:#ed344866;box-shadow:0 18px 35px #0008,0 0 25px #ed34480b}
+.case-card:before{content:"";position:absolute;inset:0 0 auto;height:110px;background:radial-gradient(ellipse at 50% 0%,#e83b4c20,transparent 72%);pointer-events:none}
+.case-tone-1:before{background:radial-gradient(ellipse at 50% 0%,#4c9ce52b,transparent 72%)}
+.case-tone-2:before{background:radial-gradient(ellipse at 50% 0%,#d1a14a2b,transparent 72%)}
+.case-tone-3:before{background:radial-gradient(ellipse at 50% 0%,#9c5be52b,transparent 72%)}
+.case-card-top,.case-price-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.case-index,.case-mark{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#768398}.case-mark{color:#e8bd65}
+.case-card .caseart{position:relative;height:130px;margin:8px 0 5px;background:radial-gradient(ellipse at 50% 50%,#34415888,#12192500 72%);font-size:0}
+.case-card .caseart .item-art{width:100%;height:100%;transform:scale(1.05);filter:drop-shadow(0 12px 12px #0009)}
+.case-card .caseart .item-art img{object-fit:contain;padding:0}
+.case-emoji{position:absolute;right:5px;bottom:2px;font-size:22px;filter:drop-shadow(0 4px 5px #000)}
+.case-card-info h3{font-size:15px;margin:8px 0 10px;letter-spacing:.2px}
+.case-price-row .price{margin:0;color:#f3c66a;font-size:17px;font-weight:900}.case-price-row .price small{font-size:9px;letter-spacing:1px}
+.case-drop-count{font-size:9px;color:#77849a}
+.case-card .case-drops{justify-content:flex-start;min-height:0;margin:13px 0;gap:5px}
+.case-card .drop-chip{padding:5px 6px;font-size:9px;background:#0b1018;border-color:#ffffff12;color:#aeb8c8}
+.case-open-btn{width:100%;padding:12px 9px;border-radius:8px;background:linear-gradient(110deg,#e83b4c,#b9253b);font-size:10px;letter-spacing:1px}
+.card{border-color:#ffffff14;background:linear-gradient(145deg,#171e2b,#10151e);border-radius:15px}
+.skin-card{border-color:#ffffff14;background:linear-gradient(145deg,#171e2b,#10151e);transition:transform .2s,border-color .2s}
+.skin-card:hover{transform:translateY(-3px);border-color:#e83b4c66}
+.item{border:1px solid #ffffff12;background:linear-gradient(110deg,#171e2b,#10151e);border-radius:12px}
+input,select{background:#0b111a;border-color:#344156;border-radius:9px}
+button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:brightness(1.12)}button:not(:disabled):active{transform:scale(.98)}
+#dropResult{padding:10px 0;color:#f3c66a}
+@media(max-width:900px){#caseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-banner{padding:28px 30px}}
+@media(max-width:650px){.wrap{padding:13px 12px 90px}.top{padding-bottom:14px}.hero-banner{grid-template-columns:1fr;min-height:0;padding:24px 20px;margin:16px 0}.hero-banner h1{font-size:39px}.hero-visual{min-height:175px;margin-top:5px}.hero-skin{height:170px;width:80%}.orbit-one{width:220px;height:130px}.orbit-two{width:170px;height:200px}.hero-float-top{top:4px;right:0}.hero-float-bottom{bottom:0;left:2%}.section-heading{align-items:flex-start;flex-direction:column;gap:5px}.dashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dashboard .card{padding:12px 9px}.dashboard .card small{font-size:8px;letter-spacing:.5px}.dashboard .result{font-size:16px}.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;border:1px solid #ffffff16;border-bottom:0;background:#0c111af5;box-shadow:0 -10px 30px #0009;overflow-x:auto;gap:2px}.tabs button{flex:0 0 auto;min-width:65px;padding:9px 6px;flex-direction:column;gap:3px;font-size:9px}.tabs button span{font-size:15px}.tabs button.active{background:#e83b4c22;color:#ff6b79;border-color:#e83b4c55;box-shadow:none}#caseGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.case-card{padding:10px}.case-card .caseart{height:100px}.case-card-info h3{font-size:13px}.case-price-row .price{font-size:14px}.case-drop-count{font-size:8px}.case-card .drop-chip{font-size:8px;padding:4px}.case-open-btn{font-size:9px;padding:11px 6px}.case-open-btn span{margin-left:4px}.dashboard{margin-bottom:20px}}
+@media(min-width:651px) and (max-width:900px){#caseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
-<h1>Открывай. Улучшай. Забирай.</h1><p class="sub">Демо-симулятор кейсов в стиле CS2</p><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div>
+<section class="hero-banner"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • DROP ZONE</div><h1>ТВОЙ ДРОП.<br><em>ТВОИ ПРАВИЛА.</em></h1><p class="sub">Открывай кейсы, собирай редкие скины и крути апгрейд. Охота за дропом начинается здесь.</p><button class="primary hero-cta" onclick="document.querySelector('[data-tab=cases]').click()">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 42 предмета</span><span>◈ 12 кейсов</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin">${itemArt(catalog[35])}</div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div>
 <nav class="tabs">
-<button class="active" data-tab="cases">Кейсы</button><button data-tab="upgrade">Апгрейд</button><button data-tab="inventory">Инвентарь</button><button data-tab="collection">Коллекция</button><button data-tab="ref">Рефералы</button><button data-tab="daily">Бонус</button><button data-tab="admin">Админ</button>
+<button class="active" data-tab="cases"><span>▦</span> Кейсы</button><button data-tab="upgrade"><span>⚡</span> Апгрейд</button><button data-tab="inventory"><span>◈</span> Инвентарь</button><button data-tab="collection"><span>▤</span> Коллекция</button><button data-tab="ref"><span>♧</span> Рефералы</button><button data-tab="daily"><span>🎁</span> Бонус</button><button data-tab="admin"><span>⚙</span> Админ</button>
 </nav>
 <section id="cases"><div class="grid" id="caseGrid"></div><div id="dropResult" class="result"></div></section>
 <div class="case-modal" id="caseModal" aria-hidden="true"><div class="case-modal-box"><div class="case-modal-kicker">BRUH CASES • OPENING</div><h2 id="caseModalTitle">Открываем кейс</h2><p class="case-modal-sub">Удача уже решена — осталось увидеть, что выпало 👀</p><div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div><div class="case-result-line" id="caseResultText">Крутим рулетку...</div>
@@ -199,7 +264,7 @@ function updateChance(){
   ?"Нельзя улучшать в предмет дешевле исходного ("+source.value+" BC). Выбери цель от "+source.value+" BC."
   :"Шанс апгрейда: "+chance+"% • цель не дешевле исходного предмета";
 }
-document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>`<div class="card"><div class="caseart">${c.emoji}</div><h3>${c.name}</h3><div class="price">${c.price.toLocaleString("ru-RU")} BC</div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>`<span class="drop-chip">${catalog[d.id].emoji} ${d.weight}%</span>`).join("")}</div><button class="primary" onclick="openCase(${i})">ОТКРЫТЬ КЕЙС</button></div>`).join("");
+document.getElementById("caseGrid").innerHTML=cases.map((c,i)=>{const showcase=c.drops.slice().sort((a,b)=>b.weight-a.weight)[0];return `<div class="card case-card case-tone-${i%4}"><div class="case-card-top"><span class="case-index">CASE / ${String(i+1).padStart(2,"0")}</span><span class="case-mark">✦ DROP</span></div><div class="caseart">${itemArt(catalog[showcase.id])}<span class="case-emoji">${c.emoji}</span></div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>BC</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${catalog[d.id].emoji} ${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="openCase(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`}).join("");
 window.sellItem=i=>{if(upgradeRunning||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.7);state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
 function rollDrop(drops){const total=drops.reduce((sum,d)=>sum+d.weight,0);let roll=Math.random()*total;for(const drop of drops){roll-=drop.weight;if(roll<0)return drop.id}return drops[drops.length-1].id}
 let caseOpening=false;
