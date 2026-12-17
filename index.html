@@ -1619,6 +1619,24 @@ document.getElementById("soundToggle").onclick=()=>{
 };
 function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} BC</b></div>`;}async function playReelTicks(duration){let elapsed=0,delay=72;while(elapsed<duration){playCaseSound("tick");await sleep(delay);elapsed+=delay;delay=Math.min(340,delay*1.13)}}
 let pendingDrop=null;
+function playDropHaptic(item){
+ try{
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  const h=tg&&tg.HapticFeedback;
+  const rarity=item&&item.rarity;
+  const impact=rarity==="mythic"||rarity==="legend"||rarity==="legendary"?"heavy":rarity==="epic"?"medium":rarity==="rare"?"light":"soft";
+  if(h&&typeof h.impactOccurred==="function"){
+   h.impactOccurred(impact);
+   if(rarity==="mythic"||rarity==="legend"||rarity==="legendary")setTimeout(()=>{try{h.impactOccurred("heavy")}catch(e){}},110);
+   if(typeof h.notificationOccurred==="function"&&(rarity==="mythic"||rarity==="legend"||rarity==="legendary"))h.notificationOccurred("success");
+   return;
+  }
+  if(navigator.vibrate){
+   const pattern=rarity==="mythic"?[70,35,90,35,120]:rarity==="legend"||rarity==="legendary"?[60,30,80]:rarity==="epic"?[55,25,55]:rarity==="rare"?35:15;
+   navigator.vibrate(pattern);
+  }
+ }catch(e){}
+}
 function finishCaseModal(id,caseIndex){
  caseOpening=false;
  const item=catalog[id];pendingDrop={id,caseIndex};
@@ -1640,7 +1658,7 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseCloseBtn").onclick=closeCaseModal;
  document.getElementById("dropQuickOpenBtn").onclick=()=>{if(!pendingDrop||caseOpening)return;decideDrop("keep");if(state.balance>=cases[caseIndex].price){window.openCase(caseIndex,true)}else{document.getElementById("caseResultText").textContent="Дроп сохранён. Не хватает BC для следующего открытия."}};
  document.getElementById("dropResult").textContent="Новый дроп: "+item.emoji+" "+item.name+" • выбери действие";
- playCaseSound("win");
+ playCaseSound("win");playDropHaptic(item);
 }
 function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return;
