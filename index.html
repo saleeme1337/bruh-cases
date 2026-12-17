@@ -1051,6 +1051,88 @@ button:not(:disabled):active,.tabs button:active{transform:scale(.97);filter:bri
 #caseModal.cinematic-legend .reel-window.is-landed,#caseModal.cinematic-mythic .reel-window.is-landed{animation:rareLandingFlash .7s ease-out both}
 @keyframes rareLandingFlash{0%{box-shadow:inset 0 0 0 0 #f2c45c00}35%{box-shadow:inset 0 0 0 2px #f2c45c88,0 0 35px #f2c45c55}100%{box-shadow:inset 0 0 0 0 #f2c45c00}}
 @media(prefers-reduced-motion:reduce){#caseModal .reel-window.is-spinning:before,#caseModal .reel-item.is-winner:after{animation:none!important}#caseModal .reel-item.is-winner{transform:none}}
+
+/* BRUH FRIENDLY UI — unified visual system */
+:root{--bg:#0d1220;--panel:#172033;--panel2:#202b40;--red:#ff6b78;--muted:#a6b2c7;--gold:#ffd27a;--line:#35445f;--mint:#72e3c0;--blue:#8bbcff}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{background:radial-gradient(ellipse at 12% -8%,#29456a66 0,transparent 36%),radial-gradient(ellipse at 95% 12%,#67304744 0,transparent 30%),linear-gradient(180deg,#0d1220,#0a0f19 70%);color:#f4f7ff}
+.wrap{max-width:1220px;padding:22px 26px 48px}
+.top{border:0;padding:10px 0 18px;align-items:center}
+.logo{display:flex;align-items:center;font-size:23px;letter-spacing:1.6px}
+.logo:before{width:10px;height:10px;border-radius:4px;background:linear-gradient(135deg,var(--mint),var(--blue));box-shadow:0 0 18px #72e3c077}
+.logo span{color:var(--mint)}
+.balance{background:linear-gradient(135deg,#25334b,#1a2639);border:1px solid #ffd27a55;border-radius:14px;padding:11px 16px;box-shadow:0 8px 25px #0004}
+.sound-toggle{background:#1b2940;border:1px solid #405574;border-radius:12px}
+button{border:1px solid #ffffff0d;border-radius:12px;background:linear-gradient(180deg,#293750,#202c40);box-shadow:0 3px 0 #111a29;color:#f5f8ff;transition:transform .18s ease,border-color .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover:not(:disabled){filter:brightness(1.12);border-color:#8bbcff66;transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button.primary,.primary{background:linear-gradient(135deg,#ff7885,#e84f69);border-color:#ff9aa455;box-shadow:0 7px 20px #ed526633;color:white}
+.hero-banner{min-height:300px;margin:20px 0 26px;padding:34px 40px;border-radius:26px;border:1px solid #8bbcff2c;background:linear-gradient(115deg,#1b2b43 0%,#172238 52%,#342333 100%);box-shadow:0 22px 65px #0006}
+.hero-banner:before{background:radial-gradient(circle at 82% 50%,#72e3c018,transparent 28%),repeating-linear-gradient(135deg,transparent 0 32px,#ffffff04 33px 34px)}
+.hero-kicker,.eyebrow{color:#b5c5dc;letter-spacing:2px}
+.live-dot{background:var(--mint);box-shadow:0 0 12px #72e3c0}
+.hero-banner h1{letter-spacing:-1.6px;line-height:1.02}
+.hero-banner h1 em{color:var(--mint);text-shadow:0 0 28px #72e3c033}
+.hero-banner .sub{color:#bdc9dc;line-height:1.7}
+.hero-cta{border-radius:13px;padding:14px 20px}
+.hero-tags{color:#aab8cd;gap:12px}
+.hero-tags span{padding:7px 10px;border:1px solid #ffffff16;border-radius:30px;background:#ffffff08}
+.hero-float{border-radius:12px;background:#17243aee;border-color:#ffffff2b}
+.section-heading{margin:28px 0 12px}
+.section-heading h2{letter-spacing:.2px}
+.section-note{color:#91a1b9}
+.dashboard{gap:12px}
+.dashboard .card{min-height:104px;display:flex;flex-direction:column;justify-content:center;text-align:left;padding:17px 19px;border-radius:17px;background:linear-gradient(145deg,#1c2940,#151f31);border:1px solid #8bbcff20}
+.dashboard .card small{color:#9eacc2;letter-spacing:.7px}
+.dashboard .result{font-size:25px;color:#f4f7ff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 25px;padding:10px;border:1px solid #ffffff14;border-radius:18px;background:#111a2a;box-shadow:0 12px 35px #0003}
+.tabs button{flex:1 1 auto;min-width:100px;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 13px;border:1px solid transparent;border-radius:12px;background:transparent;box-shadow:none;color:#b5c2d7;font-size:13px;white-space:nowrap}
+.tabs button span{font-size:16px;opacity:.95}
+.tabs button.active{background:linear-gradient(135deg,#2c4960,#27364f);border-color:#72e3c055;color:#fff;box-shadow:inset 0 0 0 1px #72e3c018,0 5px 16px #0003}
+.tabs button.active span{color:var(--mint)}
+.card,.skin-card,.drop-preview-card{border-color:#ffffff18;background:linear-gradient(145deg,#1b2940,#141e2e);border-radius:17px;box-shadow:0 10px 28px #0002}
+.card h2,.card h3{color:#f4f7ff}
+.caseart,.skin-art{border:1px solid #ffffff12;background:radial-gradient(ellipse at 50% 35%,#3b5270,#182337 72%);border-radius:13px}
+.item{background:#1b2940;border:1px solid #ffffff12;border-radius:13px}
+.daily-task,.weekly-task{background:#172338;border-color:#ffffff16;border-radius:14px}
+.weekly-panel{background:linear-gradient(145deg,#27334a,#172236);border-color:#e8c87966;border-radius:18px}
+.weekly-grand{background:#ffd27a0b;border-color:#ffd27a77}
+input,select,textarea{background:#111c2e;border-color:#40516d;border-radius:11px;color:#f5f8ff}
+input::placeholder{color:#8190a8}
+.notice{background:#40252f;border:1px solid #ff879144;color:#ffd2d7;border-radius:13px}
+.inventory-empty{border-color:#536581;color:#aab8cd;background:#17233855}
+.case-details-box,.case-modal-box{background:linear-gradient(145deg,#202f47,#111b2b);border-color:#607797;border-radius:23px}
+.case-details-hero,.reel-window{border-color:#536783;border-radius:15px}
+.case-details-summary span{border-radius:11px;background:#111d30}
+.case-prize-reveal{border-radius:18px}
+footer{color:#8291a8}
+@media(max-width:700px){
+ .wrap{padding:calc(10px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}
+ .top{padding:7px 0 13px}
+ .logo{font-size:20px}
+ .hero-banner{grid-template-columns:1fr;min-height:0;padding:25px 20px;margin:15px 0 20px;border-radius:20px}
+ .hero-banner h1{font-size:clamp(34px,9vw,48px);margin:15px 0 10px}
+ .hero-visual{min-height:170px;margin-top:8px}
+ .hero-skin{height:160px;width:min(100%,290px)}
+ .hero-glow{width:180px;height:180px}
+ .orbit-one{width:220px;height:125px}.orbit-two{width:170px;height:200px}
+ .hero-float-top{top:8px;right:4%}.hero-float-bottom{bottom:4px;left:8%}
+ .dashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .dashboard .card{padding:11px 9px;min-height:86px;text-align:center}
+ .dashboard .card small{font-size:9px;line-height:1.35}
+ .dashboard .result{font-size:18px}
+ .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:17px -2px 20px;padding:8px;gap:7px;border-radius:14px}
+ .tabs::-webkit-scrollbar{display:none}
+ .tabs button{flex:0 0 auto;min-width:unset;padding:10px 13px;font-size:12px}
+ .section-heading{align-items:flex-start;gap:8px}
+ .section-note{font-size:10px;text-align:right}
+ .hero-tags{gap:7px;font-size:10px}
+ .hero-tags span{padding:6px 8px}
+}
+@media(max-width:380px){.dashboard .card small{font-size:8px}.dashboard .result{font-size:16px}.balance{padding:9px 10px;font-size:12px}.sound-toggle{font-size:11px;padding:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
