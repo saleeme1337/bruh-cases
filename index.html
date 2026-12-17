@@ -333,6 +333,23 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):hover{filter:
  .case-details-grid>.drop-preview-card{padding:9px!important}
  .case-details-grid>.drop-preview-card .skin-art{height:82px}
 }
+/* Inventory rarity filters must stay inside the inventory, not inherit the fixed mobile nav */
+.tabs.inventory-filters{
+ position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;z-index:auto!important;
+ display:flex;flex-wrap:wrap;gap:7px;overflow:visible;white-space:normal;
+ width:100%;padding:0;margin:8px 0 14px;border:0;border-radius:0;
+ background:transparent;box-shadow:none;backdrop-filter:none;
+}
+.tabs.inventory-filters button{
+ position:static;flex:0 0 auto;min-width:0;min-height:36px;padding:8px 12px;
+ display:inline-flex;flex-direction:row;gap:6px;font-size:12px;
+ border:1px solid #ffffff18;border-radius:8px;background:#151d29;color:#aeb8c8;
+}
+.tabs.inventory-filters button.active{background:#e83b4c22;color:#ff6b79;border-color:#e83b4c66;box-shadow:none}
+@media(max-width:650px){
+ .tabs.inventory-filters{position:static!important;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}
+ .tabs.inventory-filters button{flex:0 0 auto;min-height:34px;padding:7px 10px;font-size:11px}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
