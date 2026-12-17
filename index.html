@@ -517,12 +517,14 @@ function sellSelectedItems(){
  if(caseOpening||upgradeRunning)return;
  const indexes=[...inventorySelection].filter(i=>i>=0&&i<state.inventory.length).sort((a,b)=>b-a);
  if(!indexes.length)return;
+ const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value*.7),0);
+ if(!window.confirm("Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" BC?"))return;
  let payout=0;
  indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*.7);state.stats.sales++;});
  state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Массовая продажа: "+indexes.length+" предметов","+"+payout.toLocaleString("ru-RU")+" BC");
  inventorySelection.clear();document.getElementById("dropResult").textContent="Продано предметов: "+indexes.length+" • +"+payout.toLocaleString("ru-RU")+" BC";
- save();render();
+ save();
 }
 function runTradeUpContract(){
  if(caseOpening||upgradeRunning)return;
@@ -775,8 +777,6 @@ async function playUpgradeWheel(chance,won){
  machine.classList.add(won?"success":"fail");
  document.getElementById("upgradeStatus").textContent=won?"✨ Успех! Колесо остановилось в зелёной зоне":"💥 Неудача. Колесо остановилось в тёмной зоне";
 }
-document.getElementById("upgradeItem").addEventListener("change",()=>{updateChance();renderUpgradePanels()});
-document.getElementById("targetItem").addEventListener("change",()=>{updateChance();renderUpgradePanels()});
 document.getElementById("upgradeBtn").onclick=async()=>{
  if(upgradeRunning||caseOpening)return;
  let rawIndex=document.getElementById("upgradeItem").value,ix=Number(rawIndex),ti=Number(document.getElementById("targetItem").value);
@@ -806,7 +806,7 @@ document.getElementById("dailyBtn").onclick=()=>{if(state.lastDaily===new Date()
 document.getElementById("dailyTasksList").addEventListener("click",e=>{const btn=e.target.closest("[data-claim-task]");if(!btn)return;const id=btn.dataset.claimTask;const tasks={opens:{goal:2,reward:300},upgrades:{goal:1,reward:350},sells:{goal:1,reward:200}};const task=tasks[id];if(!task||state.dailyTasks.claimed[id]||(state.dailyTasks[id]||0)<task.goal)return;state.dailyTasks.claimed[id]=true;state.balance+=task.reward;save()});
 document.getElementById("copyRef").onclick=async()=>{const btn=document.getElementById("copyRef"),code=document.getElementById("refCode").textContent,link="https://t.me/BruhCasesBot?start="+encodeURIComponent(code);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(link);else{const field=document.createElement("textarea");field.value=link;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const ok=document.execCommand("copy");field.remove();if(!ok)throw new Error("copy unavailable")}btn.textContent="Ссылка скопирована";}catch(e){btn.textContent="Не удалось скопировать";console.warn("Clipboard unavailable",e)}setTimeout(()=>{btn.textContent="Скопировать ссылку"},2200)};
 document.getElementById("adminGive").onclick=()=>adminChange(1);document.getElementById("adminTake").onclick=()=>adminChange(-1);
-function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество BC больше нуля.";return}amount=Math.floor(amount);if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" BC для локального профиля.";save()}
+function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество BC больше нуля.";return}amount=Math.floor(amount);if(amount<1){document.getElementById("adminMsg").textContent="Минимальное количество — 1 BC.";return}if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" BC для локального профиля.";save()}
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
 render();renderInventory();
 </script></body></html>
