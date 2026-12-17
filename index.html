@@ -1323,7 +1323,7 @@ function updateChance(){
  const ti=Number(targetSelect.value),targetOption=targetSelect.options[targetSelect.selectedIndex],chances=targetOption&&!targetOption.disabled?selected.map(i=>getUpgradeChance(i,ti)).filter(x=>x!==null):[];
  const chance=chances.length?chances[0]:null;
  const low=chances.length?Math.min(...chances):0,high=chances.length?Math.max(...chances):0;
- chanceLine.textContent=chance===null?"Нет цели с таким коэффициентом и выбранной редкостью. Попробуй меньший множитель.":"Коэффициент ×"+upgradeMultiplier+" • шанс каждой попытки: +(low===high?low+"%":low+"–"+high+"%")+" • "+selected.length+" ставок";
+ chanceLine.textContent=chance===null?"Нет цели с таким коэффициентом и выбранной редкостью. Попробуй меньший множитель.":"Коэффициент ×"+upgradeMultiplier+" • шанс каждой попытки: "+(low===high?low+"%":low+"–"+high+"%")+" • "+selected.length+" ставок";
  document.getElementById("upgradeChanceBig").textContent=chance===null?"—%":(low===high?low+"%":low+"–"+high+"%");
  btn.disabled=chance===null||selected.length!==batch||upgradeRunning;
  renderUpgradePanels();
