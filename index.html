@@ -204,6 +204,7 @@ window.openCase=async i=>{
  const card=track.children[winnerIndex];
  const center=modal.querySelector(".reel-window").clientWidth/2;
  const cardCenter=card.offsetLeft+card.offsetWidth/2;
+ track.style.transition="transform 6.2s cubic-bezier(.08,.72,.08,1)";
  track.style.transform="translateX("+Math.round(center-cardCenter)+"px)";
  playCaseSound("tick");
  await new Promise(resolve=>setTimeout(resolve,6350));
