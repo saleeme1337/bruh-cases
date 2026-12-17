@@ -995,6 +995,41 @@ img,svg{max-width:100%}button,input,select{min-width:0;max-width:100%}
 
 /* BRUH progression, collection and limited event */
 .player-progression-card{margin:14px 0;padding:17px;background:linear-gradient(120deg,#17283a,#111923);border:1px solid #3b536d}.player-progression-head,.player-progression-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}.player-progression-head h3{margin:4px 0 0;font-size:20px}.player-progression-head>b{color:#f2ce7a;font-size:12px}.player-xp-track{height:10px;margin:13px 0 9px;border-radius:99px;background:#29374a;overflow:hidden}.player-xp-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4dc99b,#e8c36c);box-shadow:0 0 12px #4dc99b55}.player-progression-foot{font-size:10px;color:#aab8ca}.collection-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 14px;padding:18px;background:linear-gradient(120deg,#1b2b3b,#121a25)}.collection-hero h2{margin:5px 0}.collection-progress{text-align:right;display:flex;flex-direction:column}.collection-progress b{font-size:30px;color:#f2ce7a}.collection-progress small{font-size:10px;color:#9eacc0}.collection-rewards{margin-bottom:14px;padding:14px}.collection-owned{border-color:#4bc89566!important}.collection-locked{opacity:.72}.event-panel{margin:14px 0;padding:16px;border:1px solid #c69b4c55;background:linear-gradient(145deg,#262218,#121923)}.event-panel .weekly-kicker{color:#f0c66f}.event-panel .weekly-grand{margin-top:12px}.event-panel .weekly-reset{color:#f2cf7d}@media(max-width:480px){.collection-hero{align-items:flex-start}.player-progression-head h3{font-size:17px}.player-progression-foot{font-size:9px}}
+
+/* BRUH motion polish v2 — lightweight, touch-friendly and reduced-motion aware */
+:root{scroll-behavior:smooth;--motion-fast:150ms;--motion-mid:230ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+button,.tabs button,.sound-toggle,.inventory-filters button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform var(--motion-fast) var(--motion-ease),filter var(--motion-fast) ease,background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
+button:focus-visible,.tabs button:focus-visible{outline:2px solid #f2c45c;outline-offset:3px}
+.card,.skin-card,.drop-preview-card,.case-card,.upgrade-choice,.item,.daily-task,.weekly-task,.market-card{transition:transform var(--motion-mid) var(--motion-ease),border-color var(--motion-mid) ease,box-shadow var(--motion-mid) ease,background-color var(--motion-mid) ease}
+.skin-art,.caseart,.case-visual,.item-art img,.reel-item,.drop-chip,.balance,.player-xp-track i,.daily-task-progress span,.weekly-progress i{transition:transform var(--motion-mid) var(--motion-ease),filter var(--motion-mid) ease,box-shadow var(--motion-mid) ease}
+.balance{position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#ffffff12 48%,transparent 70%);transform:translateX(-130%);animation:bruhBalanceShine 7s ease-in-out infinite}
+@keyframes bruhBalanceShine{0%,68%,100%{transform:translateX(-130%)}82%{transform:translateX(130%)}}
+@media(hover:hover) and (pointer:fine){
+ .card:hover,.skin-card:hover,.drop-preview-card:hover,.market-card:hover{border-color:#64748b;box-shadow:0 12px 28px #0005}
+ .skin-card:hover .skin-art,.drop-preview-card:hover .skin-art{transform:translateY(-2px) scale(1.025)}
+ .item-art img:hover{filter:drop-shadow(0 12px 13px #000b) brightness(1.08)}
+ button:not(:disabled):hover{transform:translateY(-1px)}
+}
+button:not(:disabled):active,.tabs button:active{transform:scale(.97);filter:brightness(.96)}
+.tabs button.active{box-shadow:0 5px 16px #e43b4540}
+.player-xp-track i,.daily-task-progress span,.weekly-progress i{transition:width .55s cubic-bezier(.2,.75,.25,1)}
+.case-modal.show .case-modal-box,.case-details-modal.show .case-details-box{animation:bruhModalSettle .32s var(--motion-ease) both}
+@keyframes bruhModalSettle{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.case-prize-reveal.show{animation:bruhPrizePop .48s cubic-bezier(.16,1,.3,1) both}
+@keyframes bruhPrizePop{0%{opacity:0;transform:translateY(16px) scale(.94)}75%{opacity:1;transform:translateY(-2px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+#caseModal .reel-window{transition:border-color .25s ease,box-shadow .25s ease}
+#caseModal .reel-window:focus-within{border-color:#f2c45c;box-shadow:0 0 0 3px #f2c45c18,inset 0 0 24px #000a}
+@media(max-width:650px){
+ .card,.skin-card,.drop-preview-card,.case-card,.upgrade-choice,.item,.daily-task,.weekly-task,.market-card{transition:border-color .18s ease,box-shadow .18s ease}
+ button:not(:disabled):active{transform:scale(.985)}
+ .balance:after{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .balance:after{display:none}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
