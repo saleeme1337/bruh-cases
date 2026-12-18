@@ -2825,7 +2825,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     if(!base){unmatchedNames.push(item.name);continue;}
     const matches=rows.filter(x=>x.name===base||x.name.startsWith(base+" ("));
     const valid=matches.filter(x=>Number(x.price)>0);
-    if(!valid.length){missed++;continue}
+    if(!valid.length){missed++;unmatchedNames.push(item.name);continue}
     const cheapest=valid.reduce((a,b)=>a.price<=b.price?a:b);
     item.value=rub((cheapest.price/100)*rate);
     item.steamMarketName=cheapest.name;
