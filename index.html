@@ -1703,7 +1703,7 @@ function renderInventory(){
  inventorySelection=new Set([...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length));
  let rows=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(query));
  if(sort==="price-desc")rows.sort((a,b)=>b.item.value-a.item.value);else if(sort==="price-asc")rows.sort((a,b)=>a.item.value-b.item.value);else if(sort==="name")rows.sort((a,b)=>a.item.name.localeCompare(b.item.name,"ru"));else rows.sort((a,b)=>b.index-a.index);
- document.getElementById("inventoryList").innerHTML=rows.length?rows.map(({id,index,item})=>'<div class="item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="skin-art" style="width:82px;height:62px;flex:0 0 82px;margin:0">'+itemArt(item)+'</div><span>'+escapeHTML(item.name)+(item.seasonExclusive?' <small class="season-inventory-lock">✦ SEASON 01</small>':'')+'<br><small class="'+item.rarity+'">'+item.rarity.toUpperCase()+'</small><label class="inventory-select"><input type="checkbox" '+(item.seasonExclusive?"disabled":"")+' '+(inventorySelection.has(index)?"checked":"")+' onchange="toggleInventorySelection('+index+',this.checked)"> Выбрать</label></span></div><span style="text-align:right;white-space:nowrap"><b>'+item.value.toLocaleString("ru-RU")+' BC</b><br><button type="button" class="inventory-details-btn" onclick="openInventoryItem('+index+')">ПОДРОБНЕЕ</button><button class="sell-btn" '+(item.seasonExclusive?"disabled title=\"Сезонный эксклюзив нельзя продать\"":"")+' onclick="sellItem('+index+')">Продать за '+Math.floor(item.value*.70)+' BC</button></span></div>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+'</div>';
+ document.getElementById("inventoryList").innerHTML=rows.length?rows.map(({id,index,item})=>'<div class="item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="skin-art" style="width:82px;height:62px;flex:0 0 82px;margin:0">'+itemArt(item)+'</div><span>'+escapeHTML(item.name)+(item.seasonExclusive?' <small class="season-inventory-lock">✦ SEASON 01</small>':'')+'<br><small class="'+item.rarity+'">'+item.rarity.toUpperCase()+'</small><label class="inventory-select"><input type="checkbox" '+(item.seasonExclusive?"disabled":"")+' '+(inventorySelection.has(index)?"checked":"")+' onchange="toggleInventorySelection('+index+',this.checked)"> Выбрать</label></span></div><span style="text-align:right;white-space:nowrap"><b>'+item.value.toLocaleString("ru-RU")+' BC</b><br><button type="button" class="inventory-details-btn" onclick="openInventoryItem('+index+')">ПОДРОБНЕЕ</button><button class="sell-btn" '+(item.seasonExclusive?"disabled title=\"Сезонный эксклюзив нельзя продать\"":"")+' onclick="sellItem('+index+')">Продать за '+Math.floor(item.value*1)+' BC</button></span></div>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+'</div>';
  updateInventoryActions();
 }
 let inventoryModalOpener=null;
@@ -1715,9 +1715,9 @@ window.openInventoryItem=index=>{
  document.getElementById("inventoryItemTitle").textContent=item.name;
  const rarity=document.getElementById("inventoryItemRarity");rarity.textContent=item.rarity.toUpperCase();rarity.className="inventory-detail-rarity "+item.rarity;
  document.getElementById("inventoryItemValue").textContent=item.value.toLocaleString("ru-RU")+" BC";
- document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value*.70).toLocaleString("ru-RU")+" BC";
+ document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value*1).toLocaleString("ru-RU")+" BC";
  document.getElementById("inventoryItemNote").textContent=item.seasonExclusive?"Сезонный эксклюзив. Его нельзя продать или использовать в обмене.":"Быстрый выкуп ботом составляет 70% от базовой стоимости предмета.";
- const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value*.70).toLocaleString("ru-RU")+" BC";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
+ const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value*1).toLocaleString("ru-RU")+" BC";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
  inventoryModalOpener=document.activeElement;
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
  document.querySelector("#inventoryItemModal .case-details-close")?.focus();
@@ -1741,7 +1741,7 @@ document.addEventListener("keydown",e=>{
 function updateInventoryActions(){
  const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
  const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
- const selectedItems=selected.map(i=>catalog[state.inventory[i]]).filter(Boolean),selectedValue=selectedItems.reduce((sum,item)=>sum+item.value,0),selectedPayout=selectedItems.reduce((sum,item)=>sum+Math.floor(item.value*.70),0);if(info)info.textContent="Выбрано: "+count+" · оценка "+selectedValue.toLocaleString("ru-RU")+" BC · продажа "+selectedPayout.toLocaleString("ru-RU")+" BC";
+ const selectedItems=selected.map(i=>catalog[state.inventory[i]]).filter(Boolean),selectedValue=selectedItems.reduce((sum,item)=>sum+item.value,0),selectedPayout=selectedItems.reduce((sum,item)=>sum+Math.floor(item.value*1),0);if(info)info.textContent="Выбрано: "+count+" · оценка "+selectedValue.toLocaleString("ru-RU")+" BC · продажа "+selectedPayout.toLocaleString("ru-RU")+" BC";
  if(sell)sell.disabled=count===0||caseOpening||upgradeRunning;
  if(clear)clear.disabled=count===0;
  const allBtn=document.getElementById("inventorySelectAll");if(allBtn){const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));allBtn.textContent=allVisible?"СНЯТЬ ВЫБОР":"ВЫБРАТЬ ВСЁ";allBtn.disabled=visible.length===0||caseOpening||upgradeRunning;}
@@ -1765,13 +1765,13 @@ function sellSelectedItems(){
  if(caseOpening||upgradeRunning)return;
  const indexes=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&catalog[state.inventory[i]]&&!catalog[state.inventory[i]].seasonExclusive).sort((a,b)=>b-a);
  if(!indexes.length)return;
- const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value*.70),0);
+ const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value*1),0);
  const valuable=indexes.map(i=>catalog[state.inventory[i]]).filter(item=>item.value>=10000);
  let confirmText="Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" BC?";
  if(valuable.length)confirmText+="\\n\\nВНИМАНИЕ: среди них дорогие предметы:\\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" BC").join("\\n")+"\\n\\nПродажа необратима. Продолжить?";
  if(!window.confirm(confirmText))return;
  let payout=0;upgradeSourceSelection.clear();
- indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*.70);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
+ indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*1);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
  state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Массовая продажа: "+indexes.length+" предметов","+"+payout.toLocaleString("ru-RU")+" BC");
  inventorySelection.clear();document.getElementById("dropResult").textContent="Продано предметов: "+indexes.length+" • +"+payout.toLocaleString("ru-RU")+" BC";
@@ -1921,7 +1921,7 @@ function updateChance(){
  renderUpgradePanels();
 }
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" BC\\nВыплата: "+Math.floor(item.value*.70).toLocaleString("ru-RU")+" BC\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.70);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" BC");save()};
+window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" BC\\nВыплата: "+Math.floor(item.value*1).toLocaleString("ru-RU")+" BC\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*1);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" BC");save()};
 function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error("У кейса нет списка предметов");const valid=drops.filter(d=>d&&Number.isInteger(d.id)&&catalog[d.id]&&Number.isFinite(d.weight)&&d.weight>0);const total=valid.reduce((sum,d)=>sum+d.weight,0);if(!total)throw new Error("Некорректные веса дропа");let roll=Math.random()*total;for(const drop of valid){roll-=drop.weight;if(roll<0)return drop.id}return valid[valid.length-1].id}
 let caseOpening=false;
 let soundEnabled=true,vibrationEnabled=true,liteEffectsEnabled=false;
@@ -1994,7 +1994,7 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
- document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*.70).toLocaleString("ru-RU")+" BC";
+ document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*1).toLocaleString("ru-RU")+" BC";
  document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
@@ -2006,7 +2006,7 @@ function finishCaseModal(id,caseIndex){
 }
 function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return;
- const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value*.70);
+ const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value*1);
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
  keepBtn.disabled=true;sellBtn.disabled=true;
  state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
@@ -2039,13 +2039,13 @@ let selectedCaseIndex=null;
 window.closeCaseDetails=closeCaseModal;
 window.showCaseDetails=i=>{
  const c=cases[i];if(!c||caseOpening||upgradeRunning)return;selectedCaseIndex=i;
- const total=c.drops.reduce((sum,d)=>sum+d.weight,0);
+ const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
  const modal=document.getElementById("caseModal");
  modal.classList.remove("revealed","done");
  document.getElementById("caseModalTitle").textContent=c.name;
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
- document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' BC</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Шансы: <b>100%</b></span>';
+ document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' BC</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
  document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id],chance=d.weight/total*100;return '<div class="drop-preview-card"><div class="skin-art '+item.rarity+'">'+itemArt(item)+'</div><h3>'+item.name+'</h3><div class="drop-preview-rarity '+item.rarity+'">'+item.rarity.toUpperCase()+'</div><div class="drop-preview-price">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="drop-preview-chance"><small>ШАНС ВЫПАДЕНИЯ</small>'+Number(chance.toFixed(4)).toLocaleString("ru-RU")+'%</div></div>'}).join("");
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
