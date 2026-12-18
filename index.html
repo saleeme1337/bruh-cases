@@ -1157,7 +1157,53 @@ nav.tabs button.active span{background:#72e3c018;color:#9cebd4}
 #caseModal.cinematic-legendary .case-prize-reveal{box-shadow:0 0 42px #e7a94b99}
 @media(prefers-reduced-motion:reduce){#caseModal .reel-item.is-winner{filter:none;box-shadow:none}}
 
-\n/* Cinematic reel focus and suspense */\n.reel-window:before{transition:width .25s ease,box-shadow .25s ease,background .25s ease}\n.reel-window.is-tension:before{width:5px;background:#fff0b0;box-shadow:0 0 10px #f2c45c,0 0 28px #f2c45c,0 0 54px #f2c45c88}\n.reel-window.is-spinning .reel-item{opacity:.68;filter:saturate(.82);transform:scale(.94);transition:opacity .22s ease,transform .22s ease,filter .22s ease,box-shadow .22s ease}\n.reel-window.is-spinning .reel-item.is-focused{opacity:1;filter:saturate(1.15) brightness(1.12);transform:scale(1.045);border-color:#f2c45c;box-shadow:0 0 0 1px #f2c45c66,0 0 22px #f2c45c44,inset 0 0 20px #f2c45c22}\n.reel-window.is-landed .reel-item.is-winner{opacity:1;filter:brightness(1.18) saturate(1.2);transform:scale(1.07);box-shadow:0 0 0 2px #f2c45c,0 0 30px #f2c45c77}\n.case-modal.cinematic-rare .case-prize-reveal{box-shadow:0 0 28px #b77be855}\n.case-modal.cinematic-epic .case-prize-reveal{box-shadow:0 0 34px #4b9ee877}\n.case-modal.cinematic-legend .case-prize-reveal{box-shadow:0 0 42px #e7a94b99}\n.case-modal.cinematic-mythic .case-prize-reveal{box-shadow:0 0 54px #f06d9baa,0 0 100px #f06d9b44}\n@media(prefers-reduced-motion:reduce){.reel-window:before,.reel-window.is-spinning .reel-item{transition:none}.reel-window.is-spinning .reel-item.is-focused,.reel-window.is-landed .reel-item.is-winner{transform:none}}\n</style></head>
+\n/* Cinematic reel focus and suspense */\n.reel-window:before{transition:width .25s ease,box-shadow .25s ease,background .25s ease}\n.reel-window.is-tension:before{width:5px;background:#fff0b0;box-shadow:0 0 10px #f2c45c,0 0 28px #f2c45c,0 0 54px #f2c45c88}\n.reel-window.is-spinning .reel-item{opacity:.68;filter:saturate(.82);transform:scale(.94);transition:opacity .22s ease,transform .22s ease,filter .22s ease,box-shadow .22s ease}\n.reel-window.is-spinning .reel-item.is-focused{opacity:1;filter:saturate(1.15) brightness(1.12);transform:scale(1.045);border-color:#f2c45c;box-shadow:0 0 0 1px #f2c45c66,0 0 22px #f2c45c44,inset 0 0 20px #f2c45c22}\n.reel-window.is-landed .reel-item.is-winner{opacity:1;filter:brightness(1.18) saturate(1.2);transform:scale(1.07);box-shadow:0 0 0 2px #f2c45c,0 0 30px #f2c45c77}\n.case-modal.cinematic-rare .case-prize-reveal{box-shadow:0 0 28px #b77be855}\n.case-modal.cinematic-epic .case-prize-reveal{box-shadow:0 0 34px #4b9ee877}\n.case-modal.cinematic-legend .case-prize-reveal{box-shadow:0 0 42px #e7a94b99}\n.case-modal.cinematic-mythic .case-prize-reveal{box-shadow:0 0 54px #f06d9baa,0 0 100px #f06d9b44}\n@media(prefers-reduced-motion:reduce){.reel-window:before,.reel-window.is-spinning .reel-item{transition:none}.reel-window.is-spinning .reel-item.is-focused,.reel-window.is-landed .reel-item.is-winner{transform:none}}\n
+/* Mobile polish pass — safe areas, touch targets and compact layouts */
+@media (max-width: 700px){
+  html{min-width:320px;scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom));overflow-x:hidden;-webkit-text-size-adjust:100%}
+  .wrap{width:100%;max-width:100%;min-width:0;padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  .top{gap:9px;align-items:center}
+  .balance{font-size:13px;padding:9px 11px;white-space:nowrap}
+  .tabs,nav.tabs{position:fixed!important;inset:auto 0 0 0!important;z-index:9999!important;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:5px!important;width:100%;margin:0!important;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:rgba(10,14,22,.98)!important;border:0!important;border-top:1px solid #ffffff20!important;border-radius:14px 14px 0 0!important;box-shadow:0 -8px 26px #0009!important;touch-action:pan-x}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 66px!important;width:66px;min-width:66px!important;min-height:54px!important;padding:6px 4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border:1px solid transparent!important;border-radius:10px!important;font-size:10px!important;line-height:1.1;white-space:normal!important;touch-action:manipulation;scroll-snap-align:start}
+  nav.tabs button span{display:grid!important;place-items:center;width:25px;height:24px;font-size:15px!important;line-height:1}
+  nav.tabs button.active{background:#e43b4520!important;border-color:#e43b4555!important}
+  .wrap.tab-page-mode>section[id]{min-height:calc(100dvh - 118px);padding-bottom:20px}
+  .wrap>section[id]{scroll-margin-top:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card,.skin-card{min-width:0}
+  button,.tabs button{min-height:44px}
+  input,select,textarea{font-size:16px!important;min-height:44px}
+  .item{min-width:0;flex-wrap:wrap}
+  .case-modal,.case-details-modal{padding:8px!important;padding-top:calc(8px + env(safe-area-inset-top))!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain}
+  .case-modal-box,.case-details-box{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .case-details-actions{bottom:0!important}
+  .case-modal-actions button,.case-details-actions button{min-height:48px}
+  .daily-task,.weekly-task{min-width:0}
+  .daily-task-info,.weekly-task>div{min-width:0;overflow-wrap:anywhere}
+  .market-toolbar,.market-filters{display:flex;flex-wrap:wrap;gap:8px}
+  .market-toolbar>*,.market-filters>*{min-width:0;flex:1 1 140px}
+}
+@media (max-width: 390px){
+  .wrap{padding-left:8px;padding-right:8px}
+  .logo{font-size:19px;letter-spacing:1px}
+  .hero-banner{padding:18px 13px!important}
+  .hero-banner h1{font-size:clamp(29px,9vw,36px)!important}
+  .grid{gap:7px}
+  .card{padding:9px}
+  .skin-card{padding:7px}
+  nav.tabs button{flex-basis:60px!important;width:60px;min-width:60px!important;font-size:9px!important}
+  .case-modal-box{padding:14px 9px!important}
+  .reel-item{flex-basis:96px}
+}
+@media (prefers-reduced-motion: reduce){
+  nav.tabs button,button,.tabs button{transition:none!important}
+  .wrap.tab-page-mode>section[id]:not(.hidden){animation:none!important}
+}
+
+</style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
 <section class="hero-banner"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • DROP ZONE</div><div class="hero-greeting" id="heroGreeting">РАДЫ ТЕБЯ ВИДЕТЬ 👋</div><h1>ТВОЙ ДРОП.<br><em>ТВОИ ПРАВИЛА.</em></h1><p class="sub">Открывай кейсы, собирай редкие скины и крути апгрейд. Охота за дропом начинается здесь.</p><button class="primary hero-cta" onclick="window.switchTab('cases',true)">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 56 предметов</span><span>◈ 20 кейсов</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 BC</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 BC</div></div></div><div class="quick-actions" aria-label="Быстрые действия"><button onclick="window.switchTab('cases',true)"><span>▣</span><b>Открыть кейсы</b><small>Выбрать дроп</small></button><button onclick="window.switchTab('upgrade',true)"><span>↗</span><b>Апгрейд</b><small>Улучшить предмет</small></button><button onclick="window.switchTab('inventory',true)"><span>◈</span><b>Инвентарь</b><small>Твои предметы</small></button><button onclick="window.switchTab('daily',true)"><span>✦</span><b>Награды</b><small>Забрать бонус</small></button></div>
