@@ -1558,7 +1558,7 @@ const cases=[{"name":"Первый шаг","price":100,"emoji":"📦","drops":[{
 cases.forEach((box,caseIndex)=>{
  const signature=box.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,8);
  const signatureTotal=signature.reduce((sum,drop)=>sum+drop.weight,0)||1;
- const additions=Array.from({length:6},(_,slot)=>({
+ const additions=Array.from({length:14-signature.length},(_,slot)=>({
   id:56+((caseIndex*9+slot*5)%28),
   weight:1
  }));
