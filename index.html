@@ -1593,24 +1593,25 @@ function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error
 let caseOpening=false;
 let soundEnabled=true;
 let audioContext=null;
-function playCaseSound(kind="tick",speed=0){
+function playCaseSound(kind="tick",speed=0,rarity="common"){
  if(!soundEnabled)return;
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
   if(!AudioCtx)return;
   audioContext=audioContext||new AudioCtx();
   if(audioContext.state==="suspended")audioContext.resume();
-  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-  osc.connect(gain);gain.connect(audioContext.destination);
-  const now=audioContext.currentTime;
-  const fast=Math.max(0,Math.min(1,speed/2));
-  osc.type=kind==="tick"?"triangle":"sine";
-  const tones=kind==="win"?[520,780,1040]:kind==="open"?[180,260]:[210+fast*260,300+fast*300];
-  const duration=kind==="tick"?.055:.32;
+  const now=audioContext.currentTime,fast=Math.max(0,Math.min(1,speed/2));
+  const profiles={common:{tones:[440,554],type:"sine",duration:.24,volume:.085},rare:{tones:[523,659,784],type:"sine",duration:.34,volume:.095},epic:{tones:[587,740,880],type:"triangle",duration:.42,volume:.105},legend:{tones:[659,831,988,1318],type:"sine",duration:.58,volume:.12},mythic:{tones:[784,988,1175,1568],type:"sine",duration:.72,volume:.13}};
+  const profile=profiles[rarity]||profiles.common;
+  const tones=kind==="win"?profile.tones:kind==="open"?[180,260]:[210+fast*260,300+fast*300];
+  const duration=kind==="tick"?.055:kind==="win"?profile.duration:.32;
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);
+  osc.type=kind==="tick"?"triangle":kind==="win"?profile.type:"sine";
   osc.frequency.setValueAtTime(tones[0],now);
-  if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[1],now+duration*.65);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="tick"?.045+fast*.035:.11,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[tones.length-1],now+duration*.72);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="tick"?.045+fast*.035:kind==="win"?profile.volume:.11,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.start(now);osc.stop(now+duration+.01);
+  if(kind==="win"&&(rarity==="legend"||rarity==="mythic")){const sub=audioContext.createOscillator(),subGain=audioContext.createGain();sub.type="sine";sub.frequency.setValueAtTime(rarity==="mythic"?110:146.83,now);sub.connect(subGain);subGain.connect(audioContext.destination);subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(.055,now+.025);subGain.gain.exponentialRampToValueAtTime(.0001,now+.48);sub.start(now);sub.stop(now+.5)}
  }catch(e){}
 }
 document.getElementById("soundToggle").onclick=()=>{
@@ -1752,7 +1753,7 @@ window.openCase=async (i,quick=false)=>{
    const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
    track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
    track.style.transition="transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
-   await playReelTicks(track,reelWindow,8300);card.classList.add("is-winner");reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");playCaseSound("win");
+   await playReelTicks(track,reelWindow,8300);card.classList.add("is-winner");reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");playCaseSound("win",0,catalog[id].rarity);
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
