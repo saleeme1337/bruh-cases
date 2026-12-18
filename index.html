@@ -2715,4 +2715,110 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
 
 /* Original BRUH skin artwork */
 .bruh-original-art{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,hsl(var(--skin-hue) 58% 30% / .9),#0d1420 72%);border:1px solid hsl(var(--skin-hue) 70% 70% / .5);box-shadow:inset 0 0 24px #0008,0 0 16px hsl(var(--skin-hue) 70% 55% / .12)}.bruh-original-art:before{content:"";position:absolute;width:76%;height:76%;border:1px solid hsl(var(--skin-hue) 85% 78% / .4);transform:rotate(35deg);border-radius:22%;box-shadow:0 0 20px hsl(var(--skin-hue) 80% 60% / .2)}.bruh-original-art span{position:relative;z-index:1;font-size:clamp(34px,7vw,52px);filter:drop-shadow(0 7px 8px #000b)}.bruh-original-art i{position:absolute;width:110%;height:1px;background:linear-gradient(90deg,transparent,hsl(var(--skin-hue) 90% 82% / .75),transparent);transform:rotate(-28deg);box-shadow:0 0 12px hsl(var(--skin-hue) 90% 70% / .5)}.bruh-original-art b{position:absolute;right:5px;bottom:4px;font-size:7px;letter-spacing:1.6px;color:hsl(var(--skin-hue) 90% 82% / .8)}.skin-card:hover .bruh-original-art{filter:brightness(1.13);transform:translateY(-1px)}
-</style>\n</body></html>
+</style>\n
+<style>
+#steamPriceSync{margin:14px 0 18px;padding:14px;border:1px solid #d5ad5b55;border-radius:14px;background:linear-gradient(135deg,#252333,#111923);display:grid;gap:9px}
+#steamPriceSync .steam-sync-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#steamPriceSync .steam-sync-title{font-weight:900;color:#f3c66a}
+#steamPriceSync .steam-sync-meta{font-size:11px;color:#9aa8bc;line-height:1.45}
+#steamPriceSync button{background:#a77b32;color:#fff;min-height:42px}
+#steamPriceSync button:disabled{opacity:.55}
+#steamPriceSync .steam-sync-status{font-size:12px;color:#d9e2f0;line-height:1.45}
+</style>
+<script>
+(()=>{
+ const mappings={
+  "Glock-18 | Градиент":"Glock-18 | Fade",
+  "AK-47 | Красная линия":"AK-47 | Redline",
+  "AWP | Неонуар":"AWP | Neo-Noir",
+  "P250 | Азимов":"P250 | Asiimov",
+  "Desert Eagle | Пламя":"Desert Eagle | Blaze",
+  "AWP | Азимов":"AWP | Asiimov",
+  "AK-47 | Неоновый гонщик":"AK-47 | Neon Rider",
+  "M4A4 | Вой":"M4A4 | Howl",
+  "USP-S | Подтвержденное убийство":"USP-S | Kill Confirmed",
+  "MP9 | Витраж":"MP9 | Stained Glass",
+  "Five-SeveN | Обезьянье дело":"Five-SeveN | Monkey Business",
+  "Glock-18 | Мода":"Glock-18 | Vogue",
+  "★ Karambit | Doppler Ruby":"★ Karambit | Doppler Ruby",
+  "★ Butterfly Knife | Gamma Emerald":"★ Butterfly Knife | Gamma Doppler Emerald",
+  "★ M9 Bayonet | Sapphire":"★ M9 Bayonet | Doppler Sapphire",
+  "★ Sport Gloves | Pandora":"★ Sport Gloves | Pandora's Box",
+  "★ Karambit | Crimson Web":"★ Karambit | Crimson Web",
+  "★ Butterfly Knife | Ruby":"★ Butterfly Knife | Doppler Ruby",
+  "★ M9 Bayonet | Gamma Doppler":"★ M9 Bayonet | Gamma Doppler",
+  "★ Sport Gloves | Vice":"★ Sport Gloves | Vice",
+  "★ M9 Bayonet | Black Pearl":"★ M9 Bayonet | Doppler Black Pearl"
+ };
+ const cacheKey="bruhSteamMarketCache2026";
+ const fxKey="bruhUsdRubRateCache2026";
+ let panel;
+ function status(t){const e=document.getElementById("steamSyncStatus");if(e)e.textContent=t}
+ function rub(n){return Math.max(1,Math.round(n))}
+ function addPanel(){
+  if(document.getElementById("steamPriceSync"))return;
+  const market=document.getElementById("marketListings")?.closest("section");
+  if(!market)return;
+  panel=document.createElement("div");panel.id="steamPriceSync";
+  panel.innerHTML='<div class="steam-sync-head"><div><div class="steam-sync-title">🌐 ЦЕНЫ STEAM MARKET</div><div class="steam-sync-meta">Рыночные цены CS2 · пересчёт в ₽ · обновление по запросу</div></div><button id="steamSyncButton" type="button">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id="steamSyncStatus" class="steam-sync-status">Пока используются базовые цены игры. Синхронизация затронет только предметы, которые удалось точно сопоставить с рынком.</div><div class="steam-sync-meta">Источник: TastyRock (данные Steam Community Market). У предметов с разным износом берётся самый дешёвый доступный вариант. Эксклюзивы BRUH остаются по собственной оценке.</div>';
+  const anchor=market.querySelector(".market-create");
+  if(anchor)market.insertBefore(panel,anchor);else market.prepend(panel);
+  document.getElementById("steamSyncButton").addEventListener("click",sync);
+ }
+ async function getRate(){
+  const cached=JSON.parse(localStorage.getItem(fxKey)||"null");
+  if(cached&&Date.now()-cached.time<6*60*60*1000&&Number(cached.rate)>0)return cached.rate;
+  const res=await fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"});
+  if(!res.ok)throw new Error("Не удалось получить курс USD/RUB");
+  const data=await res.json(),rate=Number(data?.rates?.RUB);
+  if(!Number.isFinite(rate)||rate<=0)throw new Error("Курс USD/RUB не найден");
+  localStorage.setItem(fxKey,JSON.stringify({rate,time:Date.now()}));
+  return rate;
+ }
+ async function sync(){
+  const btn=document.getElementById("steamSyncButton");if(btn.disabled)return;
+  btn.disabled=true;btn.textContent="ЗАГРУЖАЮ...";
+  try{
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+   let rows,generatedAt;
+   if(cached&&Array.isArray(cached.rows)&&Date.now()-cached.time<10*60*1000){rows=cached.rows;generatedAt=cached.generatedAt}
+   else{
+    status("Получаю каталог Steam Market. Это может занять несколько секунд...");
+    const res=await fetch("https://tastyrock.com/api/public/prices/730",{cache:"no-store"});
+    if(!res.ok)throw new Error(res.status===429?"Лимит запросов источника. Попробуй позже.":"Источник цен ответил ошибкой "+res.status);
+    const data=await res.json();
+    if(!Array.isArray(data.items))throw new Error("Источник вернул неожиданный формат каталога");
+    rows=data.items;generatedAt=Number(data.generated_at)||0;
+    const compact=rows.filter(x=>x&&typeof x.market_hash_name==="string"&&Number(x.price_cents)>0).map(x=>({name:x.market_hash_name,price:Number(x.price_cents),updatedAt:Number(x.updated_at)||generatedAt}));
+    localStorage.setItem(cacheKey,JSON.stringify({rows:compact,generatedAt,time:Date.now()}));
+    rows=compact;
+   }
+   const rate=await getRate();
+   let updated=0,missed=0;
+   for(const item of catalog){
+    const base=mappings[item.name];
+    if(!base)continue;
+    const matches=rows.filter(x=>x.name===base||x.name.startsWith(base+" ("));
+    const valid=matches.filter(x=>Number(x.price)>0);
+    if(!valid.length){missed++;continue}
+    const cheapest=valid.reduce((a,b)=>a.price<=b.price?a:b);
+    item.value=rub((cheapest.price/100)*rate);
+    item.steamMarketName=cheapest.name;
+    item.steamPriceUpdatedAt=cheapest.updatedAt||generatedAt;
+    item.steamPriceSource="TastyRock / Steam";
+    updated++;
+   }
+   if(updated===0)throw new Error("Не нашёл совпадений. Базовые цены не изменены.");
+   if(typeof render==="function")render();
+   const stamp=generatedAt?new Date(generatedAt*1000).toLocaleString("ru-RU"):"время неизвестно";
+   status("Готово: обновлено "+updated+" предметов, без совпадений — "+missed+". Курс: 1 USD = "+rate.toFixed(2)+" ₽. Каталог Steam обновлён: "+stamp+". Цены сохранены в текущей сессии; повторный запрос будет доступен через 10 минут.");
+   btn.textContent="ОБНОВИТЬ ЦЕНЫ";
+  }catch(err){
+   status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Текущие цены игры сохранены.");
+   btn.textContent="ПОВТОРИТЬ СИНХРОНИЗАЦИЮ";
+  }finally{btn.disabled=false}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addPanel,{once:true});else addPanel();
+})();
+</script>
+</body></html>
