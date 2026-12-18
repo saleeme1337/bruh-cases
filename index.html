@@ -2767,9 +2767,16 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   localStorage.setItem(steamCacheKey,JSON.stringify({rows,generatedAt,time:Date.now()}));
   return {rows,generatedAt};
  }
- function findMatch(rows,base,field){
-  const matches=rows.filter(x=>x.name===base||x.name.startsWith(base+" ("));
-  if(!matches.length)return null;
+ function wearOf(x){
+  const raw=String(x.version||"")+" "+String(x.name||"");
+  if(/stattrak|souvenir/i.test(raw))return "";
+  const m=raw.match(/Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred/i);
+  if(!m)return "";
+  const names={"factory new":"Factory New","minimal wear":"Minimal Wear","field-tested":"Field-Tested","well-worn":"Well-Worn","battle-scarred":"Battle-Scarred"};
+  return names[m[0].toLowerCase()]||"";
+ }
+ function findMatch(rows,base,field,wear){
+  const matches=rows.filter(x=>(x.name===base||x.name.startsWith(base+" ("))&&wearOf(x)===wear);
   const valid=matches.filter(x=>Number(x[field])>0);
   if(!valid.length)return null;
   return valid.reduce((a,b)=>a[field]<=b[field]?a:b);
@@ -2785,28 +2792,30 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    const steam=steamResult?.rows||[];
    let rate=null;
    if(steam.length){try{rate=await getRate()}catch(e){status("Steam найден, но курс валют недоступен; использую Skinport там, где он нашёл предметы.")}}
-   const updatedNames=[],unmatchedNames=[],sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
-   const minimumPlausibleRub=Object.fromEntries(window.catalog.filter(item=>item.image&&item.name!=="★ BRUH Relic | One of One").map(item=>[item.name,Math.max(10,Math.round((Number(item.value)||0)*0.35))]));
-   const rejectedPriceNames=[];
+   const updatedNames=[],unmatchedNames=[],fallbackNames=[],sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
+   const wearOrder=["Factory New","Minimal Wear","Field-Tested","Well-Worn","Battle-Scarred"];
    for(const item of window.catalog){
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
-    const sp=findMatch(skinport,base,"price");
-    const st=rate?findMatch(steam,base,"price"):null;
+    let wear="",sp=null,st=null;
+    for(const candidateWear of wearOrder){
+     const candidateSP=findMatch(skinport,base,"price",candidateWear);
+     const candidateST=rate?findMatch(steam,base,"price",candidateWear):null;
+     if(candidateSP||candidateST){wear=candidateWear;sp=candidateSP;st=candidateST;break}
+    }
     const candidates=[];
     if(sp)candidates.push({price:sp.price,source:"Skinport",updatedAt:sp.updatedAt});
     if(st)candidates.push({price:(st.price/100)*rate,source:"Steam",updatedAt:st.updatedAt});
     if(!candidates.length){unmatchedNames.push(item.name);continue}
-    const minPlausible=minimumPlausibleRub[item.name]||0;
-    const plausible=candidates.filter(x=>x.price>=minPlausible);
-    if(!plausible.length){rejectedPriceNames.push(item.name+" (подозрительно низкая цена)");unmatchedNames.push(item.name);continue}
-    candidates.length=0;candidates.push(...plausible);
     candidates.sort((a,b)=>a.price-b.price);
+    if(candidates.length>1&&candidates[0].price<candidates[1].price*0.4)candidates.shift();
     const chosen=candidates[0];
     item.value=rub(chosen.price);
     item.marketPriceSource=chosen.source;
     item.marketPriceUpdatedAt=chosen.updatedAt||Date.now()/1000;
     item.marketPriceName=base;
+    item.marketPriceWear=wear;
+    if(wear!=="Factory New")fallbackNames.push(item.name+" ("+wear+")");
     if(sp&&st)sourceCounts["Оба источника"]++;else sourceCounts[chosen.source]++;
     updatedNames.push(item.name);
    }
