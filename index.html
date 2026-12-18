@@ -1556,20 +1556,49 @@ const cases=[{"name":"Первый шаг","price":100,"emoji":"📦","drops":[{
 // Keep six signature drops from each original case and add eight rotating catalog items.
 // All pool weights are normalized to exactly 100.
 cases.forEach((box,caseIndex)=>{
- const signature=box.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,6);
+ const signature=box.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,8);
  const signatureTotal=signature.reduce((sum,drop)=>sum+drop.weight,0)||1;
- const additions=Array.from({length:8},(_,slot)=>({
+ const additions=Array.from({length:6},(_,slot)=>({
   id:56+((caseIndex*9+slot*5)%28),
   weight:1
  }));
  box.drops=[
-  ...signature.map(drop=>({id:drop.id,weight:+(drop.weight/signatureTotal*92).toFixed(4)})),
+  ...signature.map(drop=>({id:drop.id,weight:+(drop.weight/signatureTotal*94).toFixed(4)})),
   ...additions
  ];
  const correction=100-box.drops.reduce((sum,drop)=>sum+drop.weight,0);
  box.drops[0].weight=+(box.drops[0].weight+correction).toFixed(4);
 });
 cases.sort((a,b)=>a.price-b.price);
+// Target a sustainable expected return while keeping every listed item obtainable.
+function balanceCaseOdds(box){
+ const values=box.drops.map(drop=>catalog[drop.id].value);
+ const floor=.04,remaining=100-floor*values.length;
+ const baseReturn=values.reduce((sum,value)=>sum+value*floor,0)/100;
+ const minReturn=baseReturn+remaining*Math.min(...values)/100;
+ const maxReturn=baseReturn+remaining*Math.max(...values)/100;
+ let target=box.price*.68;
+ target=Math.max(target,minReturn*1.015);
+ target=Math.min(target,maxReturn*.985);
+ const baseLog=Math.log(Math.min(...values));
+ const expectedAt=alpha=>{
+  const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
+  const total=scores.reduce((sum,value)=>sum+value,0)||1;
+  return values.reduce((sum,value,index)=>sum+value*(floor+remaining*scores[index]/total)/100,0);
+ };
+ let low=-8,high=8;
+ for(let iteration=0;iteration<72;iteration++){
+  const mid=(low+high)/2;
+  if(expectedAt(mid)>target)low=mid;else high=mid;
+ }
+ const alpha=(low+high)/2;
+ const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
+ const total=scores.reduce((sum,value)=>sum+value,0)||1;
+ box.drops.forEach((drop,index)=>drop.weight=+(floor+remaining*scores[index]/total).toFixed(4));
+ const correction=100-box.drops.reduce((sum,drop)=>sum+drop.weight,0);
+ box.drops[0].weight=+(box.drops[0].weight+correction).toFixed(4);
+}
+cases.forEach(balanceCaseOdds);
 const seasonExclusive={
  free:{2:{name:"MP9 | BRUH Genesis",value:3200,rarity:"rare",emoji:"🟢"},5:{name:"M4A1-S | Solar Flare",value:6800,rarity:"epic",emoji:"☀️"},7:{name:"AK-47 | Neon Crown",value:14500,rarity:"legend",emoji:"👑"}},
  premium:{2:{name:"USP-S | Golden Oath",value:12000,rarity:"epic",emoji:"✨"},5:{name:"AWP | Celestial Rift",value:38000,rarity:"legend",emoji:"🌌"},7:{name:"Butterfly Knife | BRUH Eclipse",value:95000,rarity:"mythic",emoji:"🦋"},9:{name:"BRUH Relic | Season One",value:250000,rarity:"mythic",emoji:"🏆"}}
