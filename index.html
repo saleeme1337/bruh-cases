@@ -2795,6 +2795,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    const updatedNames=[],unmatchedNames=[],fallbackNames=[],sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
    const wearOrder=["Factory New","Minimal Wear","Field-Tested","Well-Worn","Battle-Scarred"];
    for(const item of window.catalog){
+    if(window.catalog.indexOf(item)>=42){unmatchedNames.push(item.name+" (эксклюзив BRUH, не синхронизируется)");continue}
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
     let wear="",sp=null,st=null;
