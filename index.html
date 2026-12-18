@@ -1414,6 +1414,63 @@ body{background:radial-gradient(ellipse at 50% -18%,#1d5b8055 0,transparent 44%)
 @media(prefers-reduced-motion:reduce){.winter-snow{animation:none}}
 @media(max-width:650px){.winter-hero{background:linear-gradient(145deg,#10263a,#132033 58%,#351a2a)}.winter-hero:after{font-size:14px;letter-spacing:8px;right:3%}}
 
+
+/* BRUH mobile UX: thumb-friendly navigation and compact header */
+.mobile-dock{display:none}
+@media(max-width:650px){
+  html{scroll-padding-top:12px;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  body{font-size:14px}
+  .wrap{padding:calc(10px + env(safe-area-inset-top)) 11px calc(92px + env(safe-area-inset-bottom))}
+  .top{position:relative;align-items:center;gap:8px;padding:4px 0 12px}
+  .top>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px!important;max-width:72%}
+  .logo{font-size:19px;letter-spacing:1.2px;white-space:nowrap}
+  .balance{order:-1;padding:8px 10px;font-size:12px;white-space:nowrap}
+  .sound-toggle{padding:8px 9px;font-size:11px;min-height:36px}
+  #soundToggle,#vibrationToggle{font-size:0;min-width:38px}
+  #soundToggle:before{content:"🔊";font-size:16px}
+  #vibrationToggle:before{content:"📳";font-size:16px}
+  .motion-toggle{min-width:38px}
+  .hero-banner{grid-template-columns:1fr!important;min-height:0;margin:14px 0;padding:22px 18px;border-radius:17px}
+  .hero-visual{display:none!important}
+  .hero-copy h1{font-size:clamp(25px,7vw,34px);line-height:1.05}
+  .hero-copy .sub{font-size:13px;line-height:1.5}
+  .hero-tags{gap:6px}
+  .hero-tags span{font-size:10px;padding:6px 8px}
+  nav.tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:7px;margin:12px 0 16px;padding:2px 1px 8px;position:relative;top:auto}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;min-height:42px;padding:9px 12px;font-size:12px;white-space:nowrap}
+  .section-heading{gap:8px}
+  .section-heading h2{font-size:21px}
+  .case-grid,.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .case-card{padding:9px;border-radius:13px}
+  .case-card h3{font-size:13px;line-height:1.25}
+  .case-card .caseart{height:82px}
+  .case-open-btn{width:100%;min-height:42px;padding:9px 5px;font-size:11px}
+  .card,.skin-card{min-width:0}
+  button{min-height:40px}
+  .item{gap:8px;padding:10px;font-size:12px}
+  .daily-task{gap:9px}
+  .mobile-dock{position:fixed;z-index:10000;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px 5px;border:1px solid rgba(151,174,207,.24);border-radius:17px;background:rgba(13,19,29,.94);box-shadow:0 12px 36px #000b,inset 0 1px #ffffff12;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;padding:5px 2px;border:1px solid transparent;border-radius:11px;background:transparent;color:#9eabc0;font-size:9px;line-height:1.1;white-space:nowrap}
+  .mobile-dock button span{font-size:17px;line-height:1}
+  .mobile-dock button.active{color:#fff;background:linear-gradient(145deg,#8d2638,#501b2a);border-color:#ed526455;box-shadow:inset 0 1px #ffffff20}
+  .mobile-dock button:active{transform:scale(.96)}
+  .case-modal,.case-details-modal{align-items:flex-end;padding:6px}
+  .case-modal-box,.case-details-box{width:100%;max-height:calc(96dvh - env(safe-area-inset-bottom));overflow-y:auto;border-radius:18px 18px 12px 12px;padding:15px 11px calc(14px + env(safe-area-inset-bottom))}
+  .reel-window{height:118px}
+  .reel-item{flex-basis:94px;height:96px}
+  .case-modal-actions{display:grid;grid-template-columns:1fr 1fr}
+  .case-modal-actions button,.case-details-actions button{min-width:0;width:100%;min-height:46px}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px;min-height:46px}
+}
+@media(max-width:360px){
+  .logo{font-size:17px}
+  .top>div:last-child{max-width:68%}
+  .case-grid,.grid{gap:6px}
+  .case-card{padding:7px}
+  .mobile-dock button{font-size:8px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊 Звук: ВКЛ</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳 Вибрация: ВКЛ</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨ FX</button><div class="balance">🪙 <b id="balance">2500</b> ₽</div></div></header>
@@ -1460,6 +1517,13 @@ body{background:radial-gradient(ellipse at 50% -18%,#1d5b8055 0,transparent 44%)
 <section id="daily" class="hidden"><div class="card"><h2>🎁 Ежедневный бонус</h2><p>Забирай 100 ₽ раз в день.</p><button class="primary" id="dailyBtn">ЗАБРАТЬ 100 ₽</button><p id="dailyMsg" class="muted"></p></div><div class="card" style="margin-top:14px;text-align:left"><h2>📋 Задания дня</h2><p class="muted">Выполняй задания, получай ₽ и дополнительный XP для Battle Pass. Прогресс обновляется автоматически.</p><div id="dailyTasksList"></div><p class="muted" id="dailyTasksSummary"></p></div></section>
 <section id="admin" class="hidden"><div class="card"><h2>👑 Админ-панель (демо)</h2><div class="notice">В этой HTML-версии админка НЕ защищена. Не публикуй её с реальными монетами. Настоящие права администратора нужно проверять на сервере по Telegram ID.</div><label>Telegram ID игрока / метка</label><input id="adminPlayer" placeholder="Например, friend123"><label>Количество ₽</label><input id="adminAmount" type="number" value="10000"><div class="row"><button class="primary" id="adminGive">Начислить ₽</button><button id="adminTake">Списать ₽</button></div><p id="adminMsg" class="muted"></p><p class="muted">Демо-начисление меняет только баланс в этом браузере. Другому игроку монеты так не отправить.</p></div></section>
 <div class="case-modal inventory-item-modal" id="inventoryItemModal" role="dialog" aria-modal="true" aria-labelledby="inventoryItemTitle" aria-hidden="true"><div class="case-modal-box inventory-item-modal-box"><button type="button" class="case-details-close" onclick="closeInventoryItem()" aria-label="Закрыть">✕</button><div class="case-modal-kicker">BRUH INVENTORY • ITEM DETAILS</div><div class="inventory-detail-art" id="inventoryDetailArt"></div><h2 id="inventoryItemTitle">Предмет</h2><div class="inventory-detail-rarity" id="inventoryItemRarity"></div><div class="inventory-detail-values"><div><small>СТОИМОСТЬ</small><b id="inventoryItemValue">0 ₽</b></div><div><small>ВЫКУП БОТОМ</small><b id="inventoryItemPayout">0 ₽</b></div></div><p class="muted inventory-detail-note" id="inventoryItemNote"></p><div class="case-modal-actions"><button type="button" onclick="closeInventoryItem()">ЗАКРЫТЬ</button><button type="button" class="primary" id="inventoryDetailSell">ПРОДАТЬ</button></div></div></div><footer>BRUH CASES • учебная демоверсия • прогресс хранится локально в браузере</footer>
+<nav class="mobile-dock" aria-label="Быстрая навигация">
+<button class="active" data-mobile-tab="cases" onclick="window.switchTab('cases',true)"><span>▦</span>Кейсы</button>
+<button data-mobile-tab="inventory" onclick="window.switchTab('inventory',true)"><span>◈</span>Склад</button>
+<button data-mobile-tab="upgrade" onclick="window.switchTab('upgrade',true)"><span>⚡</span>Апгрейд</button>
+<button data-mobile-tab="market" onclick="window.switchTab('market',true)"><span>🛒</span>Рынок</button>
+<button data-mobile-tab="profile" onclick="window.switchTab('profile',true)"><span>♙</span>Профиль</button>
+</nav>
 </main>
 <script>
 const catalog=[
@@ -2309,6 +2373,7 @@ function switchTab(tab,scrollToPanel=true){
  const changed=currentTab!==tab;currentTab=tab;
  document.querySelector(".wrap").classList.toggle("tab-page-mode",tab!=="cases");
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ document.querySelectorAll(".mobile-dock [data-mobile-tab]").forEach(b=>b.classList.toggle("active",b.dataset.mobileTab===tab));
  allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive&&changed){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
  if(tab==="inventory")renderInventory();
  if(scrollToPanel){
