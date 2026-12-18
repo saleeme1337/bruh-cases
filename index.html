@@ -2230,4 +2230,13 @@ button:not(:disabled){touch-action:manipulation}
  .tab-enter,#caseDetailsModal.show .case-details-box,#caseModal.show .case-modal-box,#caseModal.revealed .case-prize-reveal.show,#caseModal.revealed .case-result-line{animation:none!important}
  #inventoryList>.item,.daily-task,.weekly-task,.pass-level,.jackpot-entry,#caseModal .reel-window.is-landed{transition:none!important}
 }
-\n</style>\n</body></html>
+\n
+/* BRUH finish: subtle selection and scrollbar details */
+::selection{background:rgba(242,196,92,.28);color:#fff}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.025);border-radius:99px}
+::-webkit-scrollbar-thumb{background:rgba(151,164,188,.24);border:2px solid transparent;border-radius:99px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(177,190,214,.42);background-clip:padding-box}
+*{scrollbar-color:rgba(151,164,188,.3) rgba(255,255,255,.025);scrollbar-width:thin}
+@media(max-width:650px){::-webkit-scrollbar{width:4px;height:4px}}
+</style>\n</body></html>
