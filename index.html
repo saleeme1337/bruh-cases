@@ -1558,7 +1558,7 @@ const catalog=[
 {"name":"M4A1-S | Поток","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwjFS4_ega6F_H_eAMWrEwL9JtORqRiSygRI1jDGMnYftb3iUb1dxW5ImFLNftxCxktflZLm2tgaP2otGyn_-hytOvy9q5elQV_A7uvqA6CRSoZY","value":900,"rarity":"epic","emoji":"💠"},
 {"name":"USP-S | Alpine Camo","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLkjYbf7itX6vytbbZSJ-OQBliS0-dxuPVWTCi-miIyoC26lob-KT-JaVIpXpRxFuIMtRe4x9PjYrni7wfejYpFnn3-jCNB6C4_5u4FU6It8rqX0V8gYmZtWA","value":70,"rarity":"rare","emoji":"🟣"},
 {"name":"P250 | Азимов","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiFO0OL8PfRSIeOaB2qf19F6ueZhW2fixx53tWqEm4ugeXuebQN0CZJyRrMJuxm4loCyPr_i51TfjtgXzi79kGoXuUXmUJzm","value":180,"rarity":"rare","emoji":"🟠"},
-{"name":"Desert Eagle | Пламя","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7vORbqhsLfWAMWuZxuZi_uI_TX6wxxkjsGXXnImsJ37COlUoWcByEOMOtxa5kdXmNu3htVPZjN1bjXKpkHLRfQU","value":1100,"rarity":"epic","emoji":"🔥"},
+{"name":"Desert Eagle | Пламя","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL1m5fn8Sdk7vORbqhsLfWAMWuZxuZi_uI_TX6wxxkjsGXXnImsJ37COlUoWcByEOMOtxa5kdXmNu3htVPZjN1bjXKpkHLRfQU","value":41000,"rarity":"epic","emoji":"🔥"},
 {"name":"AWP | Азимов","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk7uW-V6V-Kf2cGFidxOp_pewnF3nhxEt0sGnSzN76dH3GOg9xC8FyEORftRe-x9PuYurq71bW3d8UnjK-0H0YSTpMGQ","value":1800,"rarity":"epic","emoji":"🎯"},
 {"name":"AK-47 | Неоновый гонщик","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlV6poL_6sHG6UxPxJvOhuRz39xkQhsTnVzoygdy7Ea1UoCZQkRe9bs0brl9TvN-m0tVHYjY5CyS35jjQJsHhk4o5zcA","value":2200,"rarity":"legend","emoji":"🌈"},
 {"name":"M4A4 | Вой","image":"https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL8ypexwiFO0P_6afVSKP-EAm6extF6ueZhW2exwkl2tmTXwt39eCiUPQR2DMN4TOVetUK8xoLgM-K341eM2otDnC6okGoXufBz_TAB","value":7000,"rarity":"legend","emoji":"🐺"},
@@ -2844,6 +2844,8 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    let rate=null;
    if(steam.length){try{rate=await getRate()}catch(e){status("Steam найден, но курс валют недоступен; использую Skinport там, где он нашёл предметы.")}}
    const updatedNames=[],unmatchedNames=[],sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
+   const minimumPlausibleRub={"Desert Eagle | Пламя":25000};
+   const rejectedPriceNames=[];
    for(const item of window.catalog){
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
@@ -2853,6 +2855,10 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     if(sp)candidates.push({price:sp.price,source:"Skinport",updatedAt:sp.updatedAt});
     if(st)candidates.push({price:(st.price/100)*rate,source:"Steam",updatedAt:st.updatedAt});
     if(!candidates.length){unmatchedNames.push(item.name);continue}
+    const minPlausible=minimumPlausibleRub[item.name]||0;
+    const plausible=candidates.filter(x=>x.price>=minPlausible);
+    if(!plausible.length){rejectedPriceNames.push(item.name+" (подозрительно низкая цена)");unmatchedNames.push(item.name);continue}
+    candidates.length=0;candidates.push(...plausible);
     candidates.sort((a,b)=>a.price-b.price);
     const chosen=candidates[0];
     item.value=rub(chosen.price);
@@ -2876,7 +2882,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    const errors=[];
    if(results[0].status==="rejected")errors.push("Skinport недоступен ("+(results[0].reason?.message||"ошибка")+")");
    if(results[1].status==="rejected")errors.push("Steam недоступен ("+(results[1].reason?.message||"ошибка")+")");
-   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", цены найдены на обеих площадках — "+sourceCounts["Оба источника"]+". Без цены/сопоставления — "+unmatchedNames.length+". "+(errors.length?errors.join("; ")+". ":"")+"Не обновлены: "+unmatchedNames.join(", ")+". Цены применены к дропу кейсов, рулетке и среднему возврату. Шансы и цены открытия не менялись. Кэш источников — 6 минут.");
+   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", цены найдены на обеих площадках — "+sourceCounts["Оба источника"]+". Без цены/сопоставления — "+unmatchedNames.length+". "+(errors.length?errors.join("; ")+". ":"")+"Не обновлены: "+unmatchedNames.join(", ")+". Отклонены подозрительные цены: "+(rejectedPriceNames.join(", ")||"нет")+". Цены применены к дропу кейсов, рулетке и среднему возврату. Шансы и цены открытия не менялись. Кэш источников — 6 минут.");
    btn.textContent="ОБНОВИТЬ ЦЕНЫ";
   }catch(err){
    status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Текущие цены игры сохранены.");
