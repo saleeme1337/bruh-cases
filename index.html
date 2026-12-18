@@ -1724,7 +1724,20 @@ window.openInventoryItem=index=>{
 };
 window.closeInventoryItem=()=>{const modal=document.getElementById("inventoryItemModal");if(modal){modal.classList.remove("show");modal.setAttribute("aria-hidden","true");if(inventoryModalOpener&&typeof inventoryModalOpener.focus==="function")inventoryModalOpener.focus();inventoryModalOpener=null}};
 document.getElementById("inventoryItemModal").addEventListener("click",e=>{if(e.target===e.currentTarget)window.closeInventoryItem()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("inventoryItemModal").classList.contains("show"))window.closeInventoryItem()});
+document.addEventListener("keydown",e=>{
+ const inventoryModal=document.getElementById("inventoryItemModal"),caseModal=document.getElementById("caseModal");
+ if(e.key==="Escape"){
+  if(inventoryModal?.classList.contains("show")){e.preventDefault();window.closeInventoryItem();return}
+  if(caseModal?.classList.contains("show")&&!caseOpening&&!pendingDrop){e.preventDefault();closeCaseModal();return}
+ }
+ if(e.key==="Tab"&&inventoryModal?.classList.contains("show")){
+  const focusable=[...inventoryModal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+  if(!focusable.length){e.preventDefault();return}
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&(document.activeElement===first||!inventoryModal.contains(document.activeElement))){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&(document.activeElement===last||!inventoryModal.contains(document.activeElement))){e.preventDefault();first.focus()}
+ }
+});
 function updateInventoryActions(){
  const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
  const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
