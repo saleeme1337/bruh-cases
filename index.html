@@ -2071,7 +2071,7 @@ function switchTab(tab,scrollToPanel=true){
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive&&changed){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
  if(tab==="inventory")renderInventory();
- if(scrollToPanel&&changed){
+ if(scrollToPanel){
   const panel=document.getElementById(tab);
   if(panel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
  }
