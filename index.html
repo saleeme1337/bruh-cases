@@ -1442,7 +1442,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#1d5b8055 0,transparent 44%)
   <div class="card"><small class="muted">ПОБЕДЫ</small><div class="result" id="profileWins">0</div></div>
   <div class="card"><small class="muted">ПРОДАЖИ</small><div class="result" id="profileSales">0</div></div>
  </div>
- <div class="card player-progression-card"><div class="player-progression-head"><div><span class="eyebrow">BRUH PLAYER LEVEL</span><h3 id="playerLevelName">Уровень 1</h3></div><b id="playerLevelXp">0 / 500 XP</b></div><div class="player-xp-track"><i id="playerLevelBar"></i></div><div class="player-progression-foot"><span id="playerLeague">Лига: Бронза</span><span id="playerNextReward">Следующая награда: 5 уровень</span></div></div><div class="grid profile-columns">
+ <div class="card player-progression-card"><div class="player-progression-head"><div><span class="eyebrow">BRUH PLAYER LEVEL</span><h3 id="playerLevelName">Уровень 1</h3></div><b id="playerLevelXp">0 / 500 XP</b></div><div class="player-xp-track"><i id="playerLevelBar"></i></div><div class="player-progression-foot"><span id="playerLeague">Лига: Бронза</span><span id="playerNextReward">Следующая награда: 5 уровень</span></div></div><div class="card profile-showcase"><div class="profile-section-title"><div><span class="eyebrow">PERSONAL COLLECTION</span><h3>✨ Витрина лучших предметов</h3></div><span class="muted" id="profileShowcaseCount">0 предметов</span></div><div class="profile-showcase-grid" id="profileShowcaseGrid"><div class="inventory-empty">Открой кейс, чтобы добавить первый предмет в коллекцию.</div></div></div><div class="grid profile-columns">
   <div class="card"><div class="profile-section-title"><h3>🏆 Достижения</h3><span class="muted" id="achievementCount">Твой прогресс</span></div><div class="achievement-overview"><div class="achievement-overview-head"><span>ПРОГРЕСС КОЛЛЕКЦИИ</span><b id="achievementPercent">0%</b></div><div class="achievement-progress"><i id="achievementProgressBar"></i></div></div><div class="achievement-filters" id="achievementFilters"><button type="button" class="active" data-ach-filter="all">Все</button><button type="button" data-ach-filter="common">Обычные</button><button type="button" data-ach-filter="rare">Редкие</button><button type="button" data-ach-filter="epic">Эпические</button><button type="button" data-ach-filter="legendary">Легендарные</button></div><div id="profileAchievements"></div><div class="achievement-tools"><label>Титул игрока<select id="profileTitleSelect"><option value="">Без титула</option></select></label><label>Рамка аватара<select id="profileFrameSelect"><option value="">Стандартная</option></select></label></div></div>
   <div class="card"><div class="profile-section-title"><h3>📊 Статистика</h3></div><div id="profileBreakdown"></div></div>
  </div>
@@ -1551,6 +1551,10 @@ function renderProfile(){
  document.getElementById("profileHandle").textContent=handle+(tg?.id?" • Telegram":" • данные только в этом браузере");
  const avatar=document.getElementById("profileAvatar");avatar.textContent=(tg?.first_name||"B").trim().charAt(0).toUpperCase();
  document.getElementById("profileScore").textContent=bruhScore().toLocaleString("ru-RU");renderPlayerProgression();
+ const showcase=state.inventory.map(id=>catalog[id]).filter(Boolean).sort((a,b)=>b.value-a.value).slice(0,3);
+ const showcaseGrid=document.getElementById("profileShowcaseGrid");
+ document.getElementById("profileShowcaseCount").textContent=state.inventory.length+" в инвентаре";
+ showcaseGrid.innerHTML=showcase.length?showcase.map((item,i)=>'<article class="profile-showcase-item"><div class="profile-showcase-art">'+itemArt(item)+'</div><div class="profile-showcase-info"><small>ТОП '+(i+1)+' · '+escapeHTML(item.rarity.toUpperCase())+'</small><b>'+escapeHTML(item.name)+'</b><strong>'+item.value.toLocaleString("ru-RU")+' BC</strong></div></article>').join(""):'<div class="inventory-empty">Витрина пока пуста. Открой кейс и найди свой первый предмет!</div>';
  document.getElementById("profileCases").textContent=state.stats.cases;
  document.getElementById("profileUpgrades").textContent=state.stats.upgrades;
  document.getElementById("profileWins").textContent=state.stats.wins;
@@ -2316,4 +2320,18 @@ button:not(:disabled){touch-action:manipulation}
 ::-webkit-scrollbar-thumb:hover{background:rgba(177,190,214,.42);background-clip:padding-box}
 *{scrollbar-color:rgba(151,164,188,.3) rgba(255,255,255,.025);scrollbar-width:thin}
 @media(max-width:650px){::-webkit-scrollbar{width:4px;height:4px}}
+
+/* Profile showcase: best items */
+.profile-showcase{margin:14px 0;background:linear-gradient(145deg,#192638,#101722);border:1px solid #ffffff16}
+.profile-showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.profile-showcase-item{min-width:0;overflow:hidden;border:1px solid #ffffff14;border-radius:13px;background:linear-gradient(155deg,#202c3e,#101722)}
+.profile-showcase-art{height:118px;display:grid;place-items:center;padding:8px;background:radial-gradient(ellipse at 50% 45%,#42516a66,transparent 72%)}
+.profile-showcase-art .item-art{max-width:100%;height:100%}
+.profile-showcase-art .item-art img{padding:0;filter:drop-shadow(0 8px 10px #0009)}
+.profile-showcase-info{display:grid;gap:5px;padding:10px 11px}
+.profile-showcase-info small{color:#91a2ba;font-size:9px;font-weight:900;letter-spacing:.08em}
+.profile-showcase-info b{font-size:11px;line-height:1.35;min-height:30px;overflow-wrap:anywhere}
+.profile-showcase-info strong{color:var(--gold);font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.profile-showcase-grid{gap:8px}.profile-showcase-art{height:92px;padding:5px}.profile-showcase-info{padding:8px}.profile-showcase-info b{font-size:10px;min-height:40px}.profile-showcase-info strong{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.profile-showcase-item{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}.profile-showcase-item:hover{transform:translateY(-2px);border-color:#d6ad5b66;box-shadow:0 10px 24px #0004}}
 </style>\n</body></html>
