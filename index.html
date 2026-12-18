@@ -2740,6 +2740,31 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   "MP9 | Витраж":"MP9 | Stained Glass",
   "Five-SeveN | Обезьянье дело":"Five-SeveN | Monkey Business",
   "Glock-18 | Мода":"Glock-18 | Vogue",
+  "M4A1-S | Поток жемчуга":"M4A1-S | Pearl Flow",
+  "AK-47 | Ice Coaled":"AK-47 | Ice Coaled",
+  "AWP | Atheris":"AWP | Atheris",
+  "M4A4 | Desolate Space":"M4A4 | Desolate Space",
+  "USP-S | Ticket to Hell":"USP-S | Ticket to Hell",
+  "Desert Eagle | Code Red":"Desert Eagle | Code Red",
+  "AK-47 | The Empress":"AK-47 | The Empress",
+  "AWP | Wildfire":"AWP | Wildfire",
+  "M4A1-S | Black Lotus":"M4A1-S | Black Lotus",
+  "Glock-18 | Bullet Queen":"Glock-18 | Bullet Queen",
+  "P250 | Visions":"P250 | Visions",
+  "MAC-10 | Disco Tech":"MAC-10 | Disco Tech",
+  "MP7 | Bloodsport":"MP7 | Bloodsport",
+  "FAMAS | Mecha Industries":"FAMAS | Mecha Industries",
+  "Galil AR | Eco":"Galil AR | Eco",
+  "SSG 08 | Blood in the Water":"SSG 08 | Blood in the Water",
+  "XM1014 | Incinegator":"XM1014 | Incinegator",
+  "AK-47 | Wasteland Rebel":"AK-47 | Wasteland Rebel",
+  "M4A1-S | Nightmare":"M4A1-S | Nightmare",
+  "★ Bayonet | Tiger Tooth":"★ Bayonet | Tiger Tooth",
+  "★ Butterfly Knife | Marble Fade":"★ Butterfly Knife | Marble Fade",
+  "★ Karambit | Case Hardened":"★ Karambit | Case Hardened",
+  "★ Sport Gloves | Omega":"★ Sport Gloves | Omega",
+  "★ Hydra Gloves | Emerald":"★ Hydra Gloves | Emerald",
+  "★ M9 Bayonet | Marble Fade":"★ M9 Bayonet | Marble Fade",
   "★ Karambit | Doppler Ruby":"★ Karambit | Doppler Ruby",
   "★ Butterfly Knife | Gamma Emerald":"★ Butterfly Knife | Gamma Doppler Emerald",
   "★ M9 Bayonet | Sapphire":"★ M9 Bayonet | Doppler Sapphire",
@@ -2794,10 +2819,10 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     rows=compact;
    }
    const rate=await getRate();
-   let updated=0,missed=0;
+   let updated=0,missed=0;const updatedNames=[],unmatchedNames=[];
    for(const item of catalog){
     const base=mappings[item.name];
-    if(!base)continue;
+    if(!base){unmatchedNames.push(item.name);continue;}
     const matches=rows.filter(x=>x.name===base||x.name.startsWith(base+" ("));
     const valid=matches.filter(x=>Number(x.price)>0);
     if(!valid.length){missed++;continue}
@@ -2806,6 +2831,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     item.steamMarketName=cheapest.name;
     item.steamPriceUpdatedAt=cheapest.updatedAt||generatedAt;
     item.steamPriceSource="TastyRock / Steam";
+    updatedNames.push(item.name);
     updated++;
    }
    if(updated===0)throw new Error("Не нашёл совпадений. Базовые цены не изменены.");
@@ -2815,7 +2841,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     if(selectedCaseIndex!==null&&modal?.classList.contains("show"))window.showCaseDetails(selectedCaseIndex);
    }
    const stamp=generatedAt?new Date(generatedAt*1000).toLocaleString("ru-RU"):"время неизвестно";
-   status("Готово: обновлено "+updated+" предметов, без совпадений — "+missed+". Цены автоматически применены и к дропу всех кейсов: карточкам предметов, рулетке и среднему возврату. Шансы выпадения и цены открытия не менялись. Курс: 1 USD = "+rate.toFixed(2)+" ₽. Данные каталога: "+stamp+". Цены сохранены в текущей сессии; повторный запрос будет доступен через 10 минут.");
+   status("Готово: обновлено "+updated+" предметов; без совпадений/сопоставления — "+unmatchedNames.length+". Обновлены: "+updatedNames.join(", ")+". Не обновлены: "+unmatchedNames.join(", ")+". Цены применены к дропу кейсов, рулетке и среднему возврату. Шансы и цены открытия не менялись. Курс: 1 USD = "+rate.toFixed(2)+" ₽. Каталог: "+stamp+". Повторная загрузка через 10 минут.");
    btn.textContent="ОБНОВИТЬ ЦЕНЫ";
   }catch(err){
    status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Текущие цены игры сохранены.");
