@@ -1421,12 +1421,14 @@ function updateInventoryActions(){
  if(clear)clear.disabled=count===0;
  const allBtn=document.getElementById("inventorySelectAll");if(allBtn){const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));allBtn.textContent=allVisible?"СНЯТЬ ВЫБОР":"ВЫБРАТЬ ВСЁ";allBtn.disabled=visible.length===0||caseOpening||upgradeRunning;}
  const ids=selected.map(i=>state.inventory[i]),rarities=ids.map(id=>catalog[id]?.rarity),same=rarities.length>0&&rarities.every(r=>r===rarities[0]);
- const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]];
- const eligible= same&&count===5&&!!next&&catalog.some(x=>x.rarity===next);
+ const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]],stake=ids.reduce((sum,id)=>sum+(catalog[id]?.value||0),0),cap=Math.floor(stake*.95);
+ const pool=next?catalog.filter(x=>x.rarity===next&&!x.seasonExclusive&&x.value<=cap):[];
+ const eligible=same&&count===5&&!!next&&pool.length>0;
+ const minimum=next?Math.min(...catalog.filter(x=>x.rarity===next&&!x.seasonExclusive).map(x=>x.value)):0;
  const countEl=document.getElementById("contractCount"),fill=document.getElementById("contractProgressFill"),infoEl=document.getElementById("contractInfo"),btn=document.getElementById("contractBtn");
  if(countEl)countEl.textContent=count+" / 5";
  if(fill)fill.style.width=Math.min(100,count/5*100)+"%";
- if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":"Готово! Будет случайный предмет редкости "+next.toUpperCase()+".";
+ if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Суммарная стоимость слишком мала. Нужно минимум "+Math.ceil(minimum/.95).toLocaleString("ru-RU")+" BC.": "Готово! Пул результата ограничен "+cap.toLocaleString("ru-RU")+" BC (95% стоимости ставки).";
  if(btn)btn.disabled=!eligible||caseOpening||upgradeRunning;
 }
 window.toggleInventorySelection=(index,checked)=>{
@@ -1449,18 +1451,20 @@ function sellSelectedItems(){
 }
 function runTradeUpContract(){
  if(caseOpening||upgradeRunning)return;
- const indexes=[...inventorySelection].sort((a,b)=>a-b);
- if(indexes.length!==5||indexes.some(i=>i<0||i>=state.inventory.length))return;
- const ids=indexes.map(i=>state.inventory[i]);if(ids.some(id=>catalog[id]?.seasonExclusive)){alert("Сезонные эксклюзивы защищены от контрактов обмена.");return}const rarity=catalog[ids[0]].rarity;
- if(!ids.every(id=>catalog[id].rarity===rarity))return;
- const next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item.rarity===next&&!x.item.seasonExclusive);
- if(!pool.length)return;
+ const indexes=[...new Set([...inventorySelection])].sort((a,b)=>a-b);
+ if(indexes.length!==5||indexes.some(i=>!Number.isInteger(i)||i<0||i>=state.inventory.length))return;
+ const ids=indexes.map(i=>state.inventory[i]),items=ids.map(id=>catalog[id]);
+ if(items.some(item=>!item||item.seasonExclusive)){alert("Сезонные эксклюзивы защищены от контрактов обмена.");return}
+ const rarity=items[0].rarity,next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
+ if(!next||!items.every(item=>item.rarity===rarity))return;
+ const stake=items.reduce((sum,item)=>sum+item.value,0),cap=Math.floor(stake*.95);
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item.rarity===next&&!x.item.seasonExclusive&&x.item.value<=cap);
+ if(!pool.length){alert("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.");return}
  const chosen=pool[Math.floor(Math.random()*pool.length)];
  upgradeSourceSelection.clear();
- indexes.sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
+ indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
- addHistory("contract","Контракт обмена: "+rarity.toUpperCase()+" → "+next.toUpperCase(),chosen.item.name+" • "+chosen.item.value.toLocaleString("ru-RU")+" BC",next);
+ addHistory("contract","Контракт обмена: "+rarity.toUpperCase()+" → "+next.toUpperCase(),chosen.item.name+" • "+chosen.item.value.toLocaleString("ru-RU")+" BC (ставка "+stake.toLocaleString("ru-RU")+" BC)",next);
  inventorySelection.clear();save();
  document.getElementById("dropResult").textContent="Контракт успешен! Получен "+chosen.item.name+" • "+chosen.item.value.toLocaleString("ru-RU")+" BC";
  const panel=document.querySelector(".contract-panel");if(panel){panel.scrollIntoView({behavior:"smooth",block:"center"});}
