@@ -1545,7 +1545,9 @@ const catalog=[
 {"name":"★ Skeleton Knife | Белый фантом","image":"","value":28500,"rarity":"mythic","emoji":"👻"},
 {"name":"★ Stiletto Knife | Солнечный осколок","image":"","value":32000,"rarity":"exclusive","emoji":"☀️"}
 
-];
+]; 
+// Dedicated visual treatment for the 28 original BRUH skins.
+catalog.slice(56,84).forEach(item=>item.bruhOriginal=true);
 // Премиальные предметы используют реальные изображения ножей и перчаток из каталога.
 const premiumImageSources=[11,12,3,15,11,12,3,15,11,12,11,12,3,12];
 for(let i=42;i<56;i++){catalog[i].image=catalog[premiumImageSources[i-42]].image}
@@ -1689,7 +1691,7 @@ function seasonSkinArt(item){
 }
 const rarityLabels={common:"ОБЫЧНЫЙ",uncommon:"НЕОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legend:"ЛЕГЕНДАРНЫЙ",mythic:"МИФИЧЕСКИЙ",exclusive:"ЭКСКЛЮЗИВНЫЙ"};
 function rarityName(value){return rarityLabels[value]||String(value||"").toUpperCase()}
-function itemArt(item){if(item.seasonExclusive)return seasonSkinArt(item);return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+item.name+'" loading="lazy" decoding="async" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
+function itemArt(item){if(item.seasonExclusive)return seasonSkinArt(item);if(item.bruhOriginal){const hue=Array.from(item.name).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%360;return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'"><span>'+item.emoji+'</span><i></i><b>BRUH</b></div>'}return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+item.name+'" loading="lazy" decoding="async" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
 
 const caseThemes=[
  {a:"#e84b5b",b:"#631e32",kind:"crate",tag:"SUPPLY"},
@@ -2467,4 +2469,4 @@ body.bruh-lite-fx .season-exclusive-reveal:after{animation:none!important;transf
 body.bruh-lite-fx .season-reveal-aura,body.bruh-lite-fx .season-reveal-ring,body.bruh-lite-fx .season-relic-reveal,body.bruh-lite-fx .high-value-reveal{animation:none!important}
 body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-lite-fx .market-card:hover{transform:none!important}
 @media(max-width:520px){.motion-toggle{min-width:38px;padding:9px 8px!important;font-size:12px}}
-\n/* Seven clear skin rarity tiers */\n.uncommon{color:#65d6b1!important}.exclusive{color:#ffe28a!important;text-shadow:0 0 12px #f4c96855}.reel-item.uncommon{border-color:#65d6b1;box-shadow:inset 0 0 18px #65d6b122}.reel-item.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96844}.case-prize-reveal.uncommon{border-color:#65d6b1;box-shadow:0 0 26px #65d6b155}.case-prize-reveal.exclusive{border-color:#ffe28a;box-shadow:0 0 42px #f4c96888}.drop-preview-card .skin-art.uncommon{border-color:#65d6b177}.drop-preview-card .skin-art.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96833}.inventory-item.uncommon,.skin-card.uncommon{border-color:#65d6b177}.inventory-item.exclusive,.skin-card.exclusive{border-color:#ffe28a}\n</style>\n</body></html>
+\n/* Seven clear skin rarity tiers */\n.uncommon{color:#65d6b1!important}.exclusive{color:#ffe28a!important;text-shadow:0 0 12px #f4c96855}.reel-item.uncommon{border-color:#65d6b1;box-shadow:inset 0 0 18px #65d6b122}.reel-item.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96844}.case-prize-reveal.uncommon{border-color:#65d6b1;box-shadow:0 0 26px #65d6b155}.case-prize-reveal.exclusive{border-color:#ffe28a;box-shadow:0 0 42px #f4c96888}.drop-preview-card .skin-art.uncommon{border-color:#65d6b177}.drop-preview-card .skin-art.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96833}.inventory-item.uncommon,.skin-card.uncommon{border-color:#65d6b177}.inventory-item.exclusive,.skin-card.exclusive{border-color:#ffe28a}\n\n/* Original BRUH skin artwork */\n.bruh-original-art{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,hsl(var(--skin-hue) 58% 30% / .9),#0d1420 72%);border:1px solid hsl(var(--skin-hue) 70% 70% / .5);box-shadow:inset 0 0 24px #0008,0 0 16px hsl(var(--skin-hue) 70% 55% / .12)}.bruh-original-art:before{content:"";position:absolute;width:76%;height:76%;border:1px solid hsl(var(--skin-hue) 85% 78% / .4);transform:rotate(35deg);border-radius:22%;box-shadow:0 0 20px hsl(var(--skin-hue) 80% 60% / .2)}.bruh-original-art span{position:relative;z-index:1;font-size:clamp(34px,7vw,52px);filter:drop-shadow(0 7px 8px #000b)}.bruh-original-art i{position:absolute;width:110%;height:1px;background:linear-gradient(90deg,transparent,hsl(var(--skin-hue) 90% 82% / .75),transparent);transform:rotate(-28deg);box-shadow:0 0 12px hsl(var(--skin-hue) 90% 70% / .5)}.bruh-original-art b{position:absolute;right:5px;bottom:4px;font-size:7px;letter-spacing:1.6px;color:hsl(var(--skin-hue) 90% 82% / .8)}.skin-card:hover .bruh-original-art{filter:brightness(1.13);transform:translateY(-1px)}\n</style>\n</body></html>
