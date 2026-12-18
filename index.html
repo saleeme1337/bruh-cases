@@ -2809,9 +2809,13 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     updated++;
    }
    if(updated===0)throw new Error("Не нашёл совпадений. Базовые цены не изменены.");
-   if(typeof render==="function")render();
+   if(typeof render==="function"){
+    render();
+    const modal=document.getElementById("caseModal");
+    if(selectedCaseIndex!==null&&modal?.classList.contains("show"))window.showCaseDetails(selectedCaseIndex);
+   }
    const stamp=generatedAt?new Date(generatedAt*1000).toLocaleString("ru-RU"):"время неизвестно";
-   status("Готово: обновлено "+updated+" предметов, без совпадений — "+missed+". Курс: 1 USD = "+rate.toFixed(2)+" ₽. Каталог Steam обновлён: "+stamp+". Цены сохранены в текущей сессии; повторный запрос будет доступен через 10 минут.");
+   status("Готово: обновлено "+updated+" предметов, без совпадений — "+missed+". Цены автоматически применены и к дропу всех кейсов: карточкам предметов, рулетке и среднему возврату. Шансы выпадения и цены открытия не менялись. Курс: 1 USD = "+rate.toFixed(2)+" ₽. Данные каталога: "+stamp+". Цены сохранены в текущей сессии; повторный запрос будет доступен через 10 минут.");
    btn.textContent="ОБНОВИТЬ ЦЕНЫ";
   }catch(err){
    status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Текущие цены игры сохранены.");
