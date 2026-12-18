@@ -1471,6 +1471,30 @@ body{background:radial-gradient(ellipse at 50% -18%,#1d5b8055 0,transparent 44%)
   .mobile-dock button{font-size:8px}
 }
 
+
+/* BRUH mobile usability pass 2: inventory and market */
+@media(max-width:650px){
+  #inventoryList>.item{align-items:stretch;flex-direction:column;gap:10px;padding:11px}
+  #inventoryList>.item>div:first-child{width:100%;align-items:center}
+  #inventoryList>.item>span:last-child{display:grid!important;grid-template-columns:1fr 1fr;align-items:center;gap:7px;text-align:left!important;white-space:normal!important}
+  #inventoryList>.item>span:last-child>b{grid-column:1/-1;font-size:15px;color:var(--gold)}
+  #inventoryList .inventory-details-btn,#inventoryList .sell-btn{width:100%;min-height:42px;margin:0;font-size:10px}
+  #marketListings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #marketListings .market-card{padding:9px;min-width:0}
+  #marketListings .market-card .skin-art{height:82px}
+  #marketListings .market-card h3{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+  #marketListings .market-card button{width:100%;min-height:42px;padding:8px 4px;font-size:10px}
+  #marketOwnListings .market-own-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  #marketOwnListings .market-own-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #marketOwnListings .market-own-actions button{min-width:0;padding:9px 5px;font-size:10px}
+  .mobile-dock{padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  #marketListings{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #inventoryList>.item>span:last-child{grid-template-columns:1fr}
+  #inventoryList>.item>span:last-child>b{grid-column:auto}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊 Звук: ВКЛ</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳 Вибрация: ВКЛ</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨ FX</button><div class="balance">🪙 <b id="balance">2500</b> ₽</div></div></header>
@@ -2065,7 +2089,7 @@ document.getElementById("inventoryClearSelected").onclick=()=>{inventorySelectio
 document.getElementById("contractBtn").onclick=runTradeUpContract;
 
 
-function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor((Number(ask)||0)*.95),Math.floor(item.value*.55)))}
+function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor((Number(ask)||0)*.95),Math.floor(item.value*.8)))}
 function updateMarketPriceLimit(){const select=document.getElementById("marketItem"),input=document.getElementById("marketPrice");if(!select||!input)return;const raw=select.value,index=raw===""?-1:Number(raw);if(!Number.isInteger(index)||index<0||index>=state.inventory.length){input.removeAttribute("max");input.placeholder=state.inventory.length?"Сначала выбери предмет":"Нет предметов";input.title=input.placeholder;input.disabled=true;return}const itemId=state.inventory[index],item=catalog[itemId];if(!item){input.removeAttribute("max");input.placeholder="Предмет недоступен";input.title=input.placeholder;input.disabled=true;return}const max=Math.floor(item.value*1.2);input.disabled=false;input.max=String(max);input.placeholder="Максимум: "+max.toLocaleString("ru-RU")+" ₽";input.title="Максимальная цена: "+max.toLocaleString("ru-RU")+" ₽"}
 function renderMarket(){
  const listings=state.market.listings,sort=document.getElementById("marketSort")?.value||"new",rarity=document.getElementById("marketRarity")?.value||"all";
@@ -2083,7 +2107,7 @@ function renderMarket(){
  document.getElementById("marketOwnListings").innerHTML=mine.length?mine.map(l=>{const item=catalog[l.itemId],offer=marketBotOffer(item,l.price);return '<div class="market-own-row"><span><b>'+escapeHTML(item.name)+'</b><small>Цена лота: '+l.price.toLocaleString("ru-RU")+' ₽ · выплата бота: '+offer.toLocaleString("ru-RU")+' ₽ (комиссия 5%)</small></span><div class="market-own-actions"><button class="primary" onclick="sellMarketListingToBot('+l.id+')">🤖 ПРОДАТЬ БОТУ</button><button onclick="cancelMarketListing('+l.id+')">СНЯТЬ ЛОТ</button></div></div>'}).join(""):'<p class="muted">У тебя пока нет активных объявлений.</p>';
 }
 window.buyMarketListing=id=>{const l=state.market.listings.find(x=>x.id===id);if(!l||l.owner==="player"||!catalog[l.itemId]||catalog[l.itemId].seasonExclusive||!Number.isSafeInteger(l.price)||l.price<1)return;if(state.balance<l.price){alert("Не хватает ₽ для покупки.");return}state.balance-=l.price;upgradeSourceSelection.clear();state.inventory.push(l.itemId);markCollectionItem(l.itemId);state.market.listings=state.market.listings.filter(x=>x.id!==id);addHistory("buy","Покупка на рынке",catalog[l.itemId].name+" · -"+l.price+" ₽",catalog[l.itemId].rarity);save()};
-window.sellMarketListingToBot=id=>{const i=state.market.listings.findIndex(x=>x.id===id&&x.owner==="player");if(i<0)return;const l=state.market.listings[i],item=catalog[l.itemId];if(item?.seasonExclusive){alert("Сезонные эксклюзивы нельзя продавать.");return}const maxPrice=Math.floor(item.value*1.2),payout=marketBotOffer(item,l.price);if(!Number.isSafeInteger(l.price)||l.price<1||l.price>maxPrice){alert("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.");return}if(payout<1){alert("Цена лота слишком мала для выкупа.");return}if(!window.confirm("Бот выкупит "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ после комиссии 5%. Максимальная выплата — 55% базовой стоимости. Подтвердить?"))return;state.market.listings.splice(i,1);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);addHistory("sell","Продажа скина боту",item.name+" · +"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);document.getElementById("dropResult").textContent="Бот купил "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ (комиссия учтена)";save()};
+window.sellMarketListingToBot=id=>{const i=state.market.listings.findIndex(x=>x.id===id&&x.owner==="player");if(i<0)return;const l=state.market.listings[i],item=catalog[l.itemId];if(item?.seasonExclusive){alert("Сезонные эксклюзивы нельзя продавать.");return}const maxPrice=Math.floor(item.value*1.2),payout=marketBotOffer(item,l.price);if(!Number.isSafeInteger(l.price)||l.price<1||l.price>maxPrice){alert("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.");return}if(payout<1){alert("Цена лота слишком мала для выкупа.");return}if(!window.confirm("Бот выкупит "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ после комиссии 5%. Максимальная выплата — 80% базовой стоимости. Подтвердить?"))return;state.market.listings.splice(i,1);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);addHistory("sell","Продажа скина боту",item.name+" · +"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);document.getElementById("dropResult").textContent="Бот купил "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ (комиссия учтена)";save()};
 window.cancelMarketListing=id=>{const i=state.market.listings.findIndex(x=>x.id===id&&x.owner==="player");if(i<0)return;const l=state.market.listings[i];upgradeSourceSelection.clear();state.inventory.push(l.itemId);state.market.listings.splice(i,1);addHistory("market","Лот снят с продажи",catalog[l.itemId].name);save()};
 document.getElementById("marketItem").onchange=updateMarketPriceLimit;
 document.getElementById("marketListBtn").onclick=()=>{const rawIndex=document.getElementById("marketItem").value,index=rawIndex===""?-1:Number(rawIndex),price=Math.floor(Number(document.getElementById("marketPrice").value));if(!Number.isInteger(index)||index<0||index>=state.inventory.length||!Number.isFinite(price)||price<1){alert("Выбери предмет и укажи корректную цену.");return}const itemId=state.inventory[index],maxPrice=Math.floor(catalog[itemId].value*1.2);if(catalog[itemId].seasonExclusive){alert("Сезонные эксклюзивы нельзя выставлять на рынок.");return}if(price>maxPrice){alert("Слишком высокая цена. Максимум за этот скин: "+maxPrice.toLocaleString("ru-RU")+" ₽ (120% от базовой стоимости).");document.getElementById("marketPrice").value=String(maxPrice);return}inventorySelection.clear();upgradeSourceSelection.clear();state.inventory.splice(index,1);document.getElementById("marketItem").value="";const tg=window.Telegram?.WebApp?.initDataUnsafe?.user,seller=tg?.username?"@"+tg.username:tg?.first_name||"Ты";state.market.listings.push({id:state.market.nextId++,itemId,price,seller,owner:"player"});document.getElementById("marketPrice").value="";addHistory("market","Предмет выставлен на рынок",catalog[itemId].name+" · "+price+" ₽",catalog[itemId].rarity);save()};
