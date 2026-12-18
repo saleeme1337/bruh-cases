@@ -2725,7 +2725,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   const market=document.getElementById("marketListings")?.closest("section");
   if(!market)return;
   const panel=document.createElement("div");panel.id="steamPriceSync";
-  panel.innerHTML='<div class="steam-sync-head"><div><div class="steam-sync-title">🌐 РЫНОЧНЫЕ ЦЕНЫ CS2</div><div class="steam-sync-meta">Steam Market + Skinport · цены в рублях · резервные источники</div></div><button id="steamSyncButton" type="button">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id="steamSyncStatus" class="steam-sync-status">Нажми синхронизацию: игра попробует получить цены Steam и Skinport. Если один источник недоступен, будет использован другой.</div><div class="steam-sync-meta">Skinport: публичный каталог в RUB. Steam: каталог TastyRock с пересчётом USD/RUB. Для каждого предмета выбирается самая низкая найденная рыночная цена. Эксклюзивы BRUH остаются по собственной оценке.</div>';
+  panel.innerHTML='<div class="steam-sync-head"><div><div class="steam-sync-title">🌐 РЫНОЧНЫЕ ЦЕНЫ CS2</div><div class="steam-sync-meta">Factory New · цены в рублях · Steam Market + Skinport</div></div><button id="steamSyncButton" type="button">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id="steamSyncStatus" class="steam-sync-status">Нажми синхронизацию: игра ищет Factory New. Если такой износ невозможен, берёт ближайшее доступное качество и указывает его в статусе.</div><div class="steam-sync-meta">Цены берутся из доступных листингов Skinport и Steam. Приоритет: Factory New, затем Minimal Wear и далее. StatTrak и Souvenir не подмешиваются. Эксклюзивы BRUH остаются по собственной оценке.</div>';
   const anchor=market.querySelector(".market-create");
   if(anchor)market.insertBefore(panel,anchor);else market.prepend(panel);
   document.getElementById("steamSyncButton").addEventListener("click",sync);
@@ -2833,7 +2833,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    const errors=[];
    if(results[0].status==="rejected")errors.push("Skinport недоступен ("+(results[0].reason?.message||"ошибка")+")");
    if(results[1].status==="rejected")errors.push("Steam недоступен ("+(results[1].reason?.message||"ошибка")+")");
-   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", цены найдены на обеих площадках — "+sourceCounts["Оба источника"]+". Без цены/сопоставления — "+unmatchedNames.length+". "+(errors.length?errors.join("; ")+". ":"")+"Не обновлены: "+unmatchedNames.join(", ")+". Отклонены подозрительные цены: "+(rejectedPriceNames.join(", ")||"нет")+". Цены применены к дропу кейсов, рулетке и среднему возврату. Шансы и цены открытия не менялись. Кэш источников — 6 минут.");
+   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", обе площадки — "+sourceCounts["Оба источника"]+". Без цены/сопоставления — "+unmatchedNames.length+". "+(fallbackNames.length?"Factory New недоступно, использовано другое качество: "+fallbackNames.join(", ")+". ":"")+(errors.length?errors.join("; ")+". ":"")+"Не обновлены: "+unmatchedNames.join(", ")+". Цены применены к дропу кейсов, рулетке и среднему возврату. Шансы и цены открытия не менялись. Кэш источников — 6 минут.");
    btn.textContent="ОБНОВИТЬ ЦЕНЫ";
   }catch(err){
    status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Текущие цены игры сохранены.");
