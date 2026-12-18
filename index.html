@@ -2085,7 +2085,7 @@ window.openCase=async (i,quick=false)=>{
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
    await new Promise(resolve=>setTimeout(resolve,180));const quickWinner=track.firstElementChild;if(quickWinner)quickWinner.classList.add("is-winner","winner-"+catalog[id].rarity);
   }else{
-   const pool=selected.drops.map(drop=>drop.id),sequence=Array.from({length:56},()=>pool[Math.floor(Math.random()*pool.length)]),winnerIndex=49;
+   const sequence=Array.from({length:56},()=>rollDrop(selected.drops)),winnerIndex=49;
    sequence[winnerIndex]=id;track.style.justifyContent="flex-start";track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    const card=track.children[winnerIndex],reelWindow=modal.querySelector(".reel-window");
