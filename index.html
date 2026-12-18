@@ -1515,39 +1515,10 @@ const catalog=[
 {"name":"★ Karambit | Emerald Sovereign","image":"","value":550000,"rarity":"mythic","emoji":"🐉"},
 {"name":"★ Butterfly Knife | Sapphire Crown","image":"","value":850000,"rarity":"mythic","emoji":"💙"},
 {"name":"★ M9 Bayonet | Black Pearl","image":"","value":1200000,"rarity":"mythic","emoji":"🫧"},
-{"name":"★ BRUH Relic | One of One","image":"","value":1800000,"rarity":"mythic","emoji":"🏆"},
-{"name":"AK-47 | Полярный фронт","image":"","value":720,"rarity":"epic","emoji":"🧊"},
-{"name":"M4A4 | Красный импульс","image":"","value":640,"rarity":"epic","emoji":"🔴"},
-{"name":"AWP | Лунная пыль","image":"","value":1850,"rarity":"legend","emoji":"🌙"},
-{"name":"USP-S | Тихий шторм","image":"","value":260,"rarity":"common","emoji":"🌪️"},
-{"name":"Glock-18 | Киберцвет","image":"","value":390,"rarity":"uncommon","emoji":"🟣"},
-{"name":"Desert Eagle | Золотой клык","image":"","value":2100,"rarity":"legend","emoji":"🦷"},
-{"name":"FAMAS | Неоновый разлом","image":"","value":580,"rarity":"epic","emoji":"💜"},
-{"name":"P90 | Турбина","image":"","value":430,"rarity":"uncommon","emoji":"⚙️"},
-{"name":"MP7 | Хромовый зверь","image":"","value":950,"rarity":"epic","emoji":"🐺"},
-{"name":"MAC-10 | Пиксельный дождь","image":"","value":310,"rarity":"uncommon","emoji":"🌧️"},
-{"name":"M4A1-S | Снежная буря","image":"","value":1250,"rarity":"epic","emoji":"❄️"},
-{"name":"AK-47 | Пепельный дракон","image":"","value":3400,"rarity":"legend","emoji":"🐉"},
-{"name":"AWP | Звёздный охотник","image":"","value":4600,"rarity":"legend","emoji":"✨"},
-{"name":"USP-S | Морозный узор","image":"","value":520,"rarity":"common","emoji":"💠"},
-{"name":"P250 | Кислотный сад","image":"","value":280,"rarity":"uncommon","emoji":"🧪"},
-{"name":"Five-SeveN | Медный закат","image":"","value":690,"rarity":"epic","emoji":"🌅"},
-{"name":"Galil AR | Пыльный рейд","image":"","value":220,"rarity":"common","emoji":"🏜️"},
-{"name":"M4A4 | Глубокий космос","image":"","value":1550,"rarity":"epic","emoji":"🌌"},
-{"name":"AK-47 | Императорский лёд","image":"","value":5800,"rarity":"legend","emoji":"👑"},
-{"name":"Desert Eagle | Чёрный спектр","image":"","value":3900,"rarity":"legend","emoji":"🖤"},
-{"name":"★ Shadow Daggers | Ледяной след","image":"","value":10500,"rarity":"mythic","emoji":"❄️"},
-{"name":"★ Bowie Knife | Рубиновая комета","image":"","value":13800,"rarity":"mythic","emoji":"☄️"},
-{"name":"★ Talon Knife | Золотая спираль","image":"","value":19500,"rarity":"mythic","emoji":"🌀"},
-{"name":"★ Ursus Knife | Северное сияние","image":"","value":11800,"rarity":"mythic","emoji":"🌌"},
-{"name":"★ Specialist Gloves | Полночь","image":"","value":16500,"rarity":"mythic","emoji":"🌑"},
-{"name":"★ Moto Gloves | Красный шторм","image":"","value":22500,"rarity":"mythic","emoji":"🌩️"},
-{"name":"★ Skeleton Knife | Белый фантом","image":"","value":28500,"rarity":"mythic","emoji":"👻"},
-{"name":"★ Stiletto Knife | Солнечный осколок","image":"","value":32000,"rarity":"exclusive","emoji":"☀️"}
+{"name":"★ BRUH Relic | One of One","image":"","value":1800000,"rarity":"mythic","emoji":"🏆"}
 
 ]; 
 // Dedicated visual treatment for the 28 original BRUH skins.
-catalog.slice(56,84).forEach(item=>item.bruhOriginal=true);
 // Премиальные предметы используют реальные изображения ножей и перчаток из каталога.
 const premiumImageSources=[11,12,3,15,11,12,3,15,11,12,11,12,3,12];
 for(let i=42;i<56;i++){catalog[i].image=catalog[premiumImageSources[i-42]].image}
@@ -1559,7 +1530,7 @@ cases.forEach((box,caseIndex)=>{
  const signature=box.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,8);
  const signatureTotal=signature.reduce((sum,drop)=>sum+drop.weight,0)||1;
  const additions=Array.from({length:14-signature.length},(_,slot)=>({
-  id:56+((caseIndex*9+slot*5)%28),
+  id:64+((caseIndex*9+slot*5)%28),
   weight:1
  }));
  box.drops=[
@@ -1605,6 +1576,37 @@ const seasonExclusive={
 };
 const seasonExclusiveIds={free:{},premium:{}};
 Object.entries(seasonExclusive).forEach(([track,rewards])=>Object.entries(rewards).forEach(([level,item])=>{seasonExclusiveIds[track][level]=catalog.length;catalog.push({...item,image:"",seasonExclusive:true,season:"S01"})}));
+catalog.push(
+{"name":"AK-47 | Полярный фронт","image":"","value":720,"rarity":"epic","emoji":"🧊"},
+{"name":"M4A4 | Красный импульс","image":"","value":640,"rarity":"epic","emoji":"🔴"},
+{"name":"AWP | Лунная пыль","image":"","value":1850,"rarity":"legend","emoji":"🌙"},
+{"name":"USP-S | Тихий шторм","image":"","value":260,"rarity":"common","emoji":"🌪️"},
+{"name":"Glock-18 | Киберцвет","image":"","value":390,"rarity":"uncommon","emoji":"🟣"},
+{"name":"Desert Eagle | Золотой клык","image":"","value":2100,"rarity":"legend","emoji":"🦷"},
+{"name":"FAMAS | Неоновый разлом","image":"","value":580,"rarity":"epic","emoji":"💜"},
+{"name":"P90 | Турбина","image":"","value":430,"rarity":"uncommon","emoji":"⚙️"},
+{"name":"MP7 | Хромовый зверь","image":"","value":950,"rarity":"epic","emoji":"🐺"},
+{"name":"MAC-10 | Пиксельный дождь","image":"","value":310,"rarity":"uncommon","emoji":"🌧️"},
+{"name":"M4A1-S | Снежная буря","image":"","value":1250,"rarity":"epic","emoji":"❄️"},
+{"name":"AK-47 | Пепельный дракон","image":"","value":3400,"rarity":"legend","emoji":"🐉"},
+{"name":"AWP | Звёздный охотник","image":"","value":4600,"rarity":"legend","emoji":"✨"},
+{"name":"USP-S | Морозный узор","image":"","value":520,"rarity":"common","emoji":"💠"},
+{"name":"P250 | Кислотный сад","image":"","value":280,"rarity":"uncommon","emoji":"🧪"},
+{"name":"Five-SeveN | Медный закат","image":"","value":690,"rarity":"epic","emoji":"🌅"},
+{"name":"Galil AR | Пыльный рейд","image":"","value":220,"rarity":"common","emoji":"🏜️"},
+{"name":"M4A4 | Глубокий космос","image":"","value":1550,"rarity":"epic","emoji":"🌌"},
+{"name":"AK-47 | Императорский лёд","image":"","value":5800,"rarity":"legend","emoji":"👑"},
+{"name":"Desert Eagle | Чёрный спектр","image":"","value":3900,"rarity":"legend","emoji":"🖤"},
+{"name":"★ Shadow Daggers | Ледяной след","image":"","value":10500,"rarity":"mythic","emoji":"❄️"},
+{"name":"★ Bowie Knife | Рубиновая комета","image":"","value":13800,"rarity":"mythic","emoji":"☄️"},
+{"name":"★ Talon Knife | Золотая спираль","image":"","value":19500,"rarity":"mythic","emoji":"🌀"},
+{"name":"★ Ursus Knife | Северное сияние","image":"","value":11800,"rarity":"mythic","emoji":"🌌"},
+{"name":"★ Specialist Gloves | Полночь","image":"","value":16500,"rarity":"mythic","emoji":"🌑"},
+{"name":"★ Moto Gloves | Красный шторм","image":"","value":22500,"rarity":"mythic","emoji":"🌩️"},
+{"name":"★ Skeleton Knife | Белый фантом","image":"","value":28500,"rarity":"mythic","emoji":"👻"},
+{"name":"★ Stiletto Knife | Солнечный осколок","image":"","value":32000,"rarity":"exclusive","emoji":"☀️"}
+);
+catalog.slice(64,92).forEach(item=>item.bruhOriginal=true);
 const PASS_PREMIUM_PRICE=50000;
  const defaultState=()=>({schemaVersion:2,balance:2500,inventory:[],lastDaily:"",stats:{cases:0,upgrades:0,wins:0,losses:0,sales:0,mythicDrops:0},achievements:{unlocked:[],title:"",frame:""},progression:{xp:0,claimedLevels:[]},collectionSeen:[],collectionRewards:[],seasonEvent:{endsAt:Date.now()+12096e5,cases:0,upgrades:0,sales:0,claimed:[],grandClaimed:false},history:[],battlePass:{xp:0,claimedFree:[],claimedPremium:[],premium:false},jackpot:{entries:[],lastResult:"",botRatios:null,difficulty:"normal",history:[]},market:{listings:[],nextId:1},dailyTasks:{date:"",opens:0,upgrades:0,sells:0,claimed:{}},weeklyTasks:{week:"",cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false}});
 let state;
