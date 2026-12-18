@@ -1962,10 +1962,11 @@ function finishCaseModal(id,caseIndex){
  const item=catalog[id];pendingDrop={id,caseIndex};
  const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
  const prize=document.getElementById("casePrizeReveal");
- const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One";
- prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"");
+ const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One",isHighValue=item.value>=10000;
+ prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"")+(isHighValue?" high-value-reveal":"");
+ const highValueFX=isHighValue?'<div class="high-value-aura"></div><div class="high-value-ring ring-one"></div><div class="high-value-ring ring-two"></div><div class="high-value-stamp">✦ HIGH VALUE DROP ✦</div>':'';
  const seasonFX=isSeason?'<div class="season-reveal-aura"></div><div class="season-reveal-ring ring-one"></div><div class="season-reveal-ring ring-two"></div><div class="season-reveal-sparks">'+Array.from({length:isRelic?34:18},(_,n)=>'<i style="--sx:'+Math.random()*100+'%;--sy:'+Math.random()*100+'%;--sd:'+Math.random()*.8+'s;--sr:'+Math.floor(Math.random()*360)+'deg"></i>').join("")+'</div><div class="season-reveal-stamp">'+(isRelic?"✦ ONE OF ONE ✦":"✦ SEASON 01 EXCLUSIVE ✦")+'</div>':'';
- prize.innerHTML=seasonFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":item.rarity.toUpperCase()+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:isRelic?46:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
+ prize.innerHTML=seasonFX+highValueFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":item.rarity.toUpperCase()+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:isRelic?46:isHighValue?40:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
  prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+item.rarity);const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed","winner-"+item.rarity);}modal.classList.add("rarity-impact-"+item.rarity);
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
@@ -2365,4 +2366,16 @@ button:not(:disabled){touch-action:manipulation}
 .inventory-detail-values b{color:var(--gold);font-size:17px}
 .inventory-detail-note{font-size:11px;line-height:1.5}
 @media(max-width:520px){.inventory-item-modal{padding:10px}.inventory-item-modal-box{padding:20px 14px;max-height:88dvh}.inventory-detail-art{height:145px}}
+
+/* High-value drop reveal */
+.high-value-reveal{isolation:isolate;overflow:hidden;border-color:#ffe19a!important;background:radial-gradient(ellipse at 50% 30%,#71572c 0%,#282316 48%,#101722 100%)!important;box-shadow:0 0 0 1px #f8d98b66,0 0 34px #f4c96877,0 0 76px #e8ad3d33,inset 0 0 42px #f5d58b22!important}
+.high-value-reveal>.item-art,.high-value-reveal>.case-prize-rarity,.high-value-reveal>h3,.high-value-reveal>.prize-value{position:relative;z-index:3}
+.high-value-reveal>.item-art{height:138px!important}
+.high-value-aura{position:absolute;z-index:0;left:50%;top:100px;width:250px;height:170px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#ffe5a477 0%,#e6aa3b33 44%,transparent 72%);filter:blur(8px);animation:highValueAura 1.8s ease-in-out infinite alternate}
+.high-value-ring{position:absolute;z-index:1;left:50%;top:100px;border:1px solid #ffe6a5aa;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.35);opacity:0}
+.high-value-ring.ring-one{width:145px;height:145px;animation:seasonRing 1.1s .1s ease-out forwards}
+.high-value-ring.ring-two{width:205px;height:205px;border-color:#f4c96888;animation:seasonRing 1.35s .35s ease-out forwards}
+.high-value-stamp{position:relative;z-index:4;display:table;margin:0 auto 5px;padding:5px 11px;border:1px solid #f4d58caa;border-radius:99px;background:#211a0fe8;color:#ffe7aa;font-size:9px;font-weight:1000;letter-spacing:1.7px;box-shadow:0 0 18px #f2c45c44}
+@keyframes highValueAura{from{opacity:.55;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.high-value-aura,.high-value-ring{animation:none!important;opacity:1;transform:translate(-50%,-50%) scale(1)}}
 </style>\n</body></html>
