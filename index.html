@@ -1577,7 +1577,7 @@ function balanceCaseOdds(box){
  const baseReturn=values.reduce((sum,value)=>sum+value*floor,0)/100;
  const minReturn=baseReturn+remaining*Math.min(...values)/100;
  const maxReturn=baseReturn+remaining*Math.max(...values)/100;
- let target=box.price*.68;
+ let target=box.price*.90;
  target=Math.max(target,minReturn*1.015);
  target=Math.min(target,maxReturn*.985);
  const baseLog=Math.log(Math.min(...values));
