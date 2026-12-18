@@ -1203,6 +1203,72 @@ nav.tabs button.active span{background:#72e3c018;color:#9cebd4}
   .wrap.tab-page-mode>section[id]:not(.hidden){animation:none!important}
 }
 
+
+/* Mobile case-opening finish pass */
+@media(max-width:700px){
+  #caseModal .case-modal-box{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:calc(12px + env(safe-area-inset-top)) 11px calc(12px + env(safe-area-inset-bottom))!important;
+    border-radius:17px;
+  }
+  #caseModal .case-page-head{gap:8px;align-items:center}
+  #caseModal .case-page-head h2{font-size:clamp(18px,5vw,23px);line-height:1.15}
+  #caseModal .case-details-close{flex:0 0 42px;width:42px;height:42px;min-height:42px}
+  #caseModal .case-details-hero{min-height:92px;margin:0}
+  #caseModal .case-details-hero .case-visual{width:150px;height:105px}
+  #caseModal .case-details-summary{gap:6px;margin:0}
+  #caseModal .case-details-summary span{padding:7px 9px;font-size:10px}
+  #caseModal .case-open-actions{gap:7px!important}
+  #caseModal .case-open-actions>button{height:auto!important;min-height:50px!important;max-height:none!important;padding:10px 8px!important;font-size:12px!important;white-space:normal!important}
+  #caseModal .case-open-actions>#caseQuickOpenBtn{flex:0 0 104px!important;width:104px!important;min-width:104px!important}
+  #caseModal .reel-window{height:142px;margin:0}
+  #caseModal .reel-item{flex-basis:102px;height:120px;padding:7px 5px}
+  #caseModal .reel-art{height:57px}
+  #caseModal .reel-art span{font-size:29px}
+  #caseModal .reel-item small{font-size:8px;min-height:22px}
+  #caseModal .reel-price{font-size:9px}
+  #caseModal .case-result-line{margin:0;min-height:22px;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+  #caseModal.revealed .case-modal-box{gap:8px}
+  #caseModal.revealed .case-open-actions,
+  #caseModal.revealed .case-details-hero,
+  #caseModal.revealed .case-details-summary,
+  #caseModal.revealed .case-possible-drops{display:none!important}
+  #caseModal.revealed .reel-window{height:76px;opacity:.72}
+  #caseModal.revealed .reel-item{height:62px;flex-basis:74px;padding:3px}
+  #caseModal.revealed .reel-art{height:32px}
+  #caseModal.revealed .reel-art span{font-size:19px}
+  #caseModal.revealed .reel-item small{font-size:7px;min-height:12px}
+  #caseModal.revealed .reel-price{display:none}
+  #caseModal.revealed .case-result-line{font-size:12px;text-align:center}
+  #caseModal.revealed .case-prize-reveal{
+    width:100%;max-width:330px;margin:0 auto;padding:10px 12px;
+    min-height:0;border-radius:15px;
+  }
+  #caseModal.revealed .case-prize-reveal .item-art{height:clamp(92px,17vh,132px);margin-bottom:4px}
+  #caseModal.revealed .case-prize-reveal h3{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+  #caseModal.revealed .case-prize-reveal .prize-value{font-size:19px;margin-top:3px}
+  #caseModal.revealed .case-prize-rarity{font-size:9px}
+  #caseModal.revealed .drop-decision{width:100%;max-width:420px;margin:0 auto;padding:10px}
+  #caseModal.revealed .drop-decision>p{margin:0 0 8px;font-size:12px;text-align:center}
+  #caseModal.revealed .drop-decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #caseModal.revealed .drop-decision-actions button{width:100%;min-width:0;min-height:48px;padding:9px 6px;font-size:10px;line-height:1.25}
+  #caseModal.revealed #dropQuickOpenBtn{grid-column:1/-1;min-height:48px;font-size:11px}
+  #caseModal.revealed .case-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:0}
+  #caseModal.revealed .case-modal-actions button{min-width:0;min-height:46px;padding:9px 6px;font-size:11px}
+}
+@media(max-width:380px){
+  #caseModal .case-open-actions>#caseQuickOpenBtn{flex-basis:92px!important;width:92px!important;min-width:92px!important;font-size:11px!important}
+  #caseModal.revealed .case-prize-reveal .item-art{height:88px}
+  #caseModal.revealed .drop-decision-actions button{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #caseModal .case-prize-reveal.show{animation:none!important;opacity:1;transform:none}
+  #caseModal .case-confetti{display:none!important}
+  #caseModal .reel-track{transition:none!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
