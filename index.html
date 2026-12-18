@@ -1593,7 +1593,7 @@ function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error
 let caseOpening=false;
 let soundEnabled=true;
 let audioContext=null;
-function playCaseSound(kind="tick"){
+function playCaseSound(kind="tick",speed=0){
  if(!soundEnabled)return;
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -1603,12 +1603,14 @@ function playCaseSound(kind="tick"){
   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
   osc.connect(gain);gain.connect(audioContext.destination);
   const now=audioContext.currentTime;
-  osc.type="sine";
-  const tones=kind==="win"?[520,780,1040]:kind==="open"?[180,260]:[300,420];
+  const fast=Math.max(0,Math.min(1,speed/2));
+  osc.type=kind==="tick"?"triangle":"sine";
+  const tones=kind==="win"?[520,780,1040]:kind==="open"?[180,260]:[210+fast*260,300+fast*300];
+  const duration=kind==="tick"?.055:.32;
   osc.frequency.setValueAtTime(tones[0],now);
-  if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[tones.length-1],now+.22);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.11,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.32);
-  osc.start(now);osc.stop(now+.34);
+  if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[1],now+duration*.65);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="tick"?.045+fast*.035:.11,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.start(now);osc.stop(now+duration+.01);
  }catch(e){}
 }
 document.getElementById("soundToggle").onclick=()=>{
@@ -1617,7 +1619,7 @@ document.getElementById("soundToggle").onclick=()=>{
  document.getElementById("soundToggle").title=soundEnabled?"Звук включён":"Звук выключен";
  if(soundEnabled)playCaseSound("tick");
 };
-function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} BC</b></div>`;}async function playReelTicks(duration){let elapsed=0,delay=72;while(elapsed<duration){playCaseSound("tick");await sleep(delay);elapsed+=delay;delay=Math.min(340,delay*1.13)}}
+function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} BC</b></div>`;}function playReelTicks(track,reelWindow,duration){return new Promise(resolve=>{const first=track.children[0],second=track.children[1];if(!first||!second){resolve();return}const step=second.offsetLeft-first.offsetLeft,base=first.offsetLeft+first.offsetWidth/2,center=reelWindow.clientWidth/2,last={x:0,time:0,index:-1};let start=0,raf=0;const frame=time=>{if(!start)start=time;const elapsed=time-start,transform=getComputedStyle(track).transform;let x=0;try{x=transform&&transform!=="none"?new DOMMatrixReadOnly(transform).m41:0}catch(e){const m=transform&&transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,([^,]+),/);if(m)x=Number(m[1])||0}const dt=last.time?Math.max(1,time-last.time):16,speed=Math.abs(x-last.x)/dt,index=Math.max(0,Math.min(track.children.length-1,Math.round((center-(base+x))/step)));if(index!==last.index&&last.index!==-1)playCaseSound("tick",speed);last.x=x;last.time=time;last.index=index;if(elapsed<duration)raf=requestAnimationFrame(frame);else{if(raf)cancelAnimationFrame(raf);resolve()}};raf=requestAnimationFrame(frame)})}
 let pendingDrop=null;
 function playDropHaptic(item){
  try{
@@ -1750,7 +1752,7 @@ window.openCase=async (i,quick=false)=>{
    const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
    track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
    track.style.transition="transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
-   const tickSequence=playReelTicks(8200);await Promise.all([sleep(8300),tickSequence]);card.classList.add("is-winner");reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");playCaseSound("win");
+   await playReelTicks(track,reelWindow,8300);card.classList.add("is-winner");reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");playCaseSound("win");
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
