@@ -1803,7 +1803,7 @@ document.getElementById("inventoryClearSelected").onclick=()=>{inventorySelectio
 document.getElementById("contractBtn").onclick=runTradeUpContract;
 
 
-function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor((Number(ask)||0)*.95),Math.floor(item.value*.70)))}
+function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor((Number(ask)||0)*.95),Math.floor(item.value*.55)))}
 function updateMarketPriceLimit(){const select=document.getElementById("marketItem"),input=document.getElementById("marketPrice");if(!select||!input)return;const raw=select.value,index=raw===""?-1:Number(raw);if(!Number.isInteger(index)||index<0||index>=state.inventory.length){input.removeAttribute("max");input.placeholder=state.inventory.length?"Сначала выбери предмет":"Нет предметов";input.title=input.placeholder;input.disabled=true;return}const itemId=state.inventory[index],item=catalog[itemId];if(!item){input.removeAttribute("max");input.placeholder="Предмет недоступен";input.title=input.placeholder;input.disabled=true;return}const max=Math.floor(item.value*1.2);input.disabled=false;input.max=String(max);input.placeholder="Максимум: "+max.toLocaleString("ru-RU")+" BC";input.title="Максимальная цена: "+max.toLocaleString("ru-RU")+" BC"}
 function renderMarket(){
  const listings=state.market.listings,sort=document.getElementById("marketSort")?.value||"new",rarity=document.getElementById("marketRarity")?.value||"all";
