@@ -1706,6 +1706,7 @@ function renderInventory(){
  document.getElementById("inventoryList").innerHTML=rows.length?rows.map(({id,index,item})=>'<div class="item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="skin-art" style="width:82px;height:62px;flex:0 0 82px;margin:0">'+itemArt(item)+'</div><span>'+escapeHTML(item.name)+(item.seasonExclusive?' <small class="season-inventory-lock">✦ SEASON 01</small>':'')+'<br><small class="'+item.rarity+'">'+item.rarity.toUpperCase()+'</small><label class="inventory-select"><input type="checkbox" '+(item.seasonExclusive?"disabled":"")+' '+(inventorySelection.has(index)?"checked":"")+' onchange="toggleInventorySelection('+index+',this.checked)"> Выбрать</label></span></div><span style="text-align:right;white-space:nowrap"><b>'+item.value.toLocaleString("ru-RU")+' BC</b><br><button type="button" class="inventory-details-btn" onclick="openInventoryItem('+index+')">ПОДРОБНЕЕ</button><button class="sell-btn" '+(item.seasonExclusive?"disabled title=\"Сезонный эксклюзив нельзя продать\"":"")+' onclick="sellItem('+index+')">Продать за '+Math.floor(item.value*.55)+' BC</button></span></div>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+'</div>';
  updateInventoryActions();
 }
+let inventoryModalOpener=null;
 window.openInventoryItem=index=>{
  if(!Number.isInteger(index)||index<0||index>=state.inventory.length)return;
  const item=catalog[state.inventory[index]],modal=document.getElementById("inventoryItemModal");
@@ -1717,9 +1718,13 @@ window.openInventoryItem=index=>{
  document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value*.55).toLocaleString("ru-RU")+" BC";
  document.getElementById("inventoryItemNote").textContent=item.seasonExclusive?"Сезонный эксклюзив. Его нельзя продать или использовать в обмене.":"Быстрый выкуп ботом составляет 55% от базовой стоимости предмета.";
  const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value*.55).toLocaleString("ru-RU")+" BC";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
+ inventoryModalOpener=document.activeElement;
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
+ document.querySelector("#inventoryItemModal .case-details-close")?.focus();
 };
-window.closeInventoryItem=()=>{const modal=document.getElementById("inventoryItemModal");if(modal){modal.classList.remove("show");modal.setAttribute("aria-hidden","true")}};
+window.closeInventoryItem=()=>{const modal=document.getElementById("inventoryItemModal");if(modal){modal.classList.remove("show");modal.setAttribute("aria-hidden","true");if(inventoryModalOpener&&typeof inventoryModalOpener.focus==="function")inventoryModalOpener.focus();inventoryModalOpener=null}};
+document.getElementById("inventoryItemModal").addEventListener("click",e=>{if(e.target===e.currentTarget)window.closeInventoryItem()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("inventoryItemModal").classList.contains("show"))window.closeInventoryItem()});
 function updateInventoryActions(){
  const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
  const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
