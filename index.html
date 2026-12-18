@@ -2100,7 +2100,7 @@ syncAchievements();syncPlayerLevelRewards();try{localStorage.setItem("bruhDemo",
 </script>
 
 
-/* BRUH unified interface finish — shared surfaces, dialogs and controls */
+<style>\n/* BRUH unified interface finish — shared surfaces, dialogs and controls */
 :root{
   --bruh-border:rgba(151,174,207,.16);
   --bruh-border-strong:rgba(151,174,207,.27);
@@ -2209,4 +2209,25 @@ input:not([type="checkbox"]):not([type="radio"]),select,textarea{
   .case-card,.skin-card{transition:none!important}
 }
 
-</body></html>
+
+/* BRUH motion polish — calm, consistent and responsive */
+@keyframes bruhSoftEnter{from{opacity:0;transform:translate3d(0,8px,0) scale(.997)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes bruhDropSettle{0%{opacity:0;transform:translate3d(0,12px,0) scale(.97)}68%{opacity:1;transform:translate3d(0,-2px,0) scale(1.008)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.tab-enter{animation:bruhSoftEnter .26s cubic-bezier(.2,.75,.25,1) both}
+#caseDetailsModal.show .case-details-box,#caseModal.show .case-modal-box{animation:bruhSoftEnter .3s cubic-bezier(.2,.75,.25,1) both}
+#caseModal.revealed .case-prize-reveal.show{animation:bruhDropSettle .48s cubic-bezier(.16,1,.3,1) both}
+#caseModal.revealed .case-result-line{animation:bruhSoftEnter .28s ease both}
+#caseModal .reel-window.is-spinning{box-shadow:0 0 0 1px rgba(242,198,106,.2),0 0 24px rgba(242,198,106,.08)}
+#caseModal .reel-window.is-landed{transition:border-color .25s ease,box-shadow .25s ease}
+#inventoryList>.item,.daily-task,.weekly-task,.pass-level,.jackpot-entry{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s ease,box-shadow .2s ease,background .2s ease}
+button:not(:disabled){touch-action:manipulation}
+@media(hover:hover) and (pointer:fine){
+ .case-card:hover .caseart{transform:translateY(-3px) scale(1.025);filter:brightness(1.08)}
+ #inventoryList>.item:hover,.daily-task:hover,.weekly-task:hover,.pass-level:hover,.jackpot-entry:hover{transform:translateY(-2px);border-color:rgba(151,174,207,.3)}
+ .case-open-btn:hover{box-shadow:0 8px 24px rgba(232,59,76,.2)}
+}
+@media(prefers-reduced-motion:reduce){
+ .tab-enter,#caseDetailsModal.show .case-details-box,#caseModal.show .case-modal-box,#caseModal.revealed .case-prize-reveal.show,#caseModal.revealed .case-result-line{animation:none!important}
+ #inventoryList>.item,.daily-task,.weekly-task,.pass-level,.jackpot-entry,#caseModal .reel-window.is-landed{transition:none!important}
+}
+\n</style>\n</body></html>
