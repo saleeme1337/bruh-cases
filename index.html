@@ -1709,17 +1709,30 @@ function renderJackpot(){const es=state.jackpot.entries,pool=jackpotPool(),total
 
 function seasonSkinArt(item){
  const designs={
- "MP9 | BRUH Genesis":{a:"#35d49a",b:"#102d39",glow:"#73ffd0",path:"M28 66 L50 54 L126 54 L151 42 L172 47 L158 63 L125 69 L102 82 L88 78 L92 67 L55 73 L38 82 Z M83 78 L104 78 L112 111 L98 113 Z M145 49 L166 35 L174 40 L158 55 Z"},
- "M4A1-S | Solar Flare":{a:"#f4a63c",b:"#53251d",glow:"#ffe19a",path:"M24 64 L47 52 L120 54 L147 42 L174 47 L159 62 L126 67 L103 80 L89 76 L93 66 L54 72 L37 81 Z M82 77 L104 77 L112 111 L98 113 Z M145 48 L177 45 L181 51 L158 57 Z"},
- "AK-47 | Neon Crown":{a:"#a98bff",b:"#241b48",glow:"#e1d3ff",path:"M20 61 L44 50 L111 54 L132 44 L161 48 L178 57 L160 66 L126 66 L104 80 L88 76 L92 66 L49 72 L33 83 Z M82 77 L104 77 L111 111 L96 113 Z M135 47 L148 29 L156 33 L151 51 Z"},
- "USP-S | Golden Oath":{a:"#e5bd60",b:"#42301a",glow:"#fff0b0",path:"M34 59 L54 48 L125 48 L147 55 L140 68 L84 68 L73 78 L60 75 L64 65 L38 69 Z M65 75 L83 75 L88 107 L72 109 Z M141 55 L176 55 L178 61 L143 63 Z"},
- "AWP | Celestial Rift":{a:"#6d9cff",b:"#19234f",glow:"#b9d7ff",path:"M17 60 L42 53 L123 53 L145 44 L174 47 L183 54 L157 64 L125 65 L102 76 L88 73 L92 64 L45 70 L27 79 Z M81 74 L102 74 L109 110 L94 112 Z M75 50 L84 39 L119 39 L127 50 Z"},
- "Butterfly Knife | BRUH Eclipse":{a:"#b28bff",b:"#281947",glow:"#ead7ff",path:"M100 62 L47 34 L34 39 L75 67 L34 94 L47 100 L100 70 L153 100 L166 94 L125 67 L166 39 L153 34 Z M96 55 L104 55 L104 78 L96 78 Z"},
- "BRUH Relic | Season One":{a:"#f1d17a",b:"#3d2c19",glow:"#fff2bd",path:"M100 24 L116 49 L147 54 L125 76 L130 108 L100 93 L70 108 L75 76 L53 54 L84 49 Z M96 39 L104 39 L104 81 L96 81 Z"}
+ "MP9 | BRUH Genesis":{a:"#35e5a0",b:"#102d39",glow:"#73ffd0",kind:"smg"},
+ "M4A1-S | Solar Flare":{a:"#ffad42",b:"#53251d",glow:"#ffe19a",kind:"rifle"},
+ "AK-47 | Neon Crown":{a:"#b28bff",b:"#241b48",glow:"#e1d3ff",kind:"ak"},
+ "USP-S | Golden Oath":{a:"#f0ca69",b:"#42301a",glow:"#fff0b0",kind:"pistol"},
+ "AWP | Celestial Rift":{a:"#65baff",b:"#19234f",glow:"#b9d7ff",kind:"sniper"},
+ "Butterfly Knife | BRUH Eclipse":{a:"#bd8cff",b:"#281947",glow:"#ead7ff",kind:"knife"},
+ "BRUH Relic | Season One":{a:"#f1d17a",b:"#3d2c19",glow:"#fff2bd",kind:"relic"}
  };
  const d=designs[item.name];if(!d)return '<div class="item-art season-art-fallback"><span>'+item.emoji+'</span></div>';
- const id="season"+Math.abs(item.name.split("").reduce((a,c)=>a+c.charCodeAt(0),0));
- return '<div class="item-art season-skin-art" style="--skin-a:'+d.a+';--skin-b:'+d.b+';--skin-glow:'+d.glow+'"><svg viewBox="0 0 200 130" role="img" aria-label="'+item.name+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+d.a+'"/><stop offset="1" stop-color="'+d.b+'"/></linearGradient><filter id="'+id+'g"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="100" cy="68" rx="72" ry="25" fill="'+d.glow+'" opacity=".22" filter="url(#'+id+'g)"/><path d="'+d.path+'" fill="url(#'+id+')" stroke="'+d.glow+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M25 19 H175 M25 111 H175" stroke="'+d.glow+'" opacity=".35" stroke-width="1"/><circle cx="100" cy="16" r="3" fill="'+d.glow+'"/><text x="100" y="124" text-anchor="middle" fill="#fff" opacity=".8" font-size="7" font-weight="900" letter-spacing="2">BRUH • SEASON 01</text></svg><span class="season-art-rarity">SEASON EXCLUSIVE</span></div>';
+ const id="sx"+Math.abs(item.name.split("").reduce((a,c)=>a+c.charCodeAt(0),0));
+ const defs='<defs><linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+d.a+'"/><stop offset="1" stop-color="'+d.b+'"/></linearGradient><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="0"><stop stop-color="'+d.glow+'" stop-opacity=".05"/><stop offset=".5" stop-color="'+d.glow+'" stop-opacity=".9"/><stop offset="1" stop-color="'+d.glow+'" stop-opacity=".05"/></linearGradient><filter id="'+id+'b"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+ const weapon='<g stroke="'+d.glow+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 62 L42 52 L119 52 L143 43 L171 48 L184 57 L163 68 L130 68 L111 80 L91 77 L94 67 L51 73 L35 83 Z" fill="url(#'+id+'m)"/><path d="M88 76 L108 77 L116 116 L99 117 Z" fill="url(#'+id+'m)"/><path d="M145 48 L171 42 L178 48 L158 58 Z" fill="url(#'+id+'m)"/><path d="M43 57 L118 57 M53 66 L91 65 M121 58 L151 55" fill="none" stroke="#fff" opacity=".65"/><path d="M63 53 L74 43 L104 43 L112 53" fill="none" stroke="'+d.glow+'" stroke-width="3"/><path d="M31 60 L22 55 M174 63 L187 68" fill="none" stroke="'+d.glow+'" stroke-width="3"/><path d="M101 57 L101 72" stroke="#fff" stroke-width="3"/></g>';
+ const variants={
+ smg:'<path d="M44 76 L52 88 L48 112 L61 114 L72 84 M75 50 L82 39 L112 39 L121 52" fill="none" stroke="'+d.glow+'" stroke-width="5"/>',
+ rifle:'<path d="M28 61 L15 55 L14 66 L29 72 M63 72 L65 91 L78 93 L80 75 M130 54 L137 37 L146 39 L143 56" fill="none" stroke="'+d.glow+'" stroke-width="4"/>',
+ ak:'<path d="M35 69 L24 89 L35 97 L53 75 M76 75 L87 91 L101 88 M123 55 L136 39 L145 44 L137 59" fill="none" stroke="'+d.glow+'" stroke-width="4"/><path d="M104 35 L112 23 L120 35 L132 38 L121 46 L124 58 L112 51 L100 58 L103 45 L93 38 Z" fill="'+d.a+'" stroke="'+d.glow+'" stroke-width="2"/>',
+ pistol:'<path d="M44 64 L56 75 L52 105 L67 107 L76 74 M144 53 L177 53 L181 59 L147 62" fill="none" stroke="'+d.glow+'" stroke-width="4"/><path d="M85 50 L92 42 L119 42 L126 51" fill="none" stroke="'+d.glow+'" stroke-width="3"/>',
+ sniper:'<path d="M78 49 L82 28 L124 28 L130 50 M87 28 L87 20 L119 20 L119 28 M46 62 L46 85 L61 88" fill="none" stroke="'+d.glow+'" stroke-width="4"/><circle cx="103" cy="24" r="13" fill="none" stroke="'+d.glow+'" stroke-width="3"/>',
+ knife:'<path d="M100 65 L38 28 Q25 23 30 39 L82 69 L30 99 Q25 114 39 108 L100 74 L161 108 Q175 114 170 99 L118 69 L170 39 Q175 23 161 28 Z" fill="url(#'+id+'m)" stroke="'+d.glow+'" stroke-width="2.5"/><path d="M94 58 L106 58 L106 82 L94 82 Z" fill="#171323" stroke="'+d.glow+'" stroke-width="2"/><circle cx="100" cy="69" r="4" fill="'+d.glow+'"/>',
+ relic:'<path d="M100 13 L119 42 L153 48 L128 74 L134 111 L100 94 L66 111 L72 74 L47 48 L81 42 Z" fill="url(#'+id+'m)" stroke="'+d.glow+'" stroke-width="3"/><path d="M100 31 L112 55 L100 79 L88 55 Z" fill="'+d.glow+'" opacity=".9"/><circle cx="100" cy="64" r="37" fill="none" stroke="'+d.glow+'" stroke-width="2" opacity=".7"/><path d="M75 100 Q100 119 125 100" fill="none" stroke="'+d.glow+'" stroke-width="4"/>'
+ };
+ const body=d.kind==="knife"||d.kind==="relic"?variants[d.kind]:weapon+variants[d.kind];
+ const label=d.kind==="relic"?"ONE OF ONE":"SEASON 01 • EXCLUSIVE";
+ return '<div class="item-art season-skin-art season-skin-'+d.kind+'" style="--skin-a:'+d.a+';--skin-b:'+d.b+';--skin-glow:'+d.glow+'"><svg viewBox="0 0 200 130" role="img" aria-label="'+item.name+'">'+defs+'<ellipse cx="100" cy="69" rx="76" ry="31" fill="'+d.glow+'" opacity=".18" filter="url(#'+id+'b)"/>'+body+'<path d="M18 15 H182 M18 116 H182" stroke="url(#'+id+'g)" stroke-width="1.5"/><text x="100" y="126" text-anchor="middle" fill="#fff" opacity=".8" font-size="7" font-weight="900" letter-spacing="2">BRUH • '+label+'</text></svg><span class="season-art-rarity">✦ '+(d.kind==="relic"?"ONE OF ONE":"SEASON EXCLUSIVE")+' ✦</span></div>';
 }
 const rarityLabels={common:"ОБЫЧНЫЙ",uncommon:"НЕОБЫЧНЫЙ",rare:"РЕДКИЙ",epic:"ЭПИЧЕСКИЙ",legend:"ЛЕГЕНДАРНЫЙ",mythic:"МИФИЧЕСКИЙ",exclusive:"ЭКСКЛЮЗИВНЫЙ"};
 function rarityName(value){return rarityLabels[value]||String(value||"").toUpperCase()}
