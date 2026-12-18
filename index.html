@@ -1376,6 +1376,16 @@ button:active{transform:translateY(1px)}
  button:active{transform:none}
 }
 
+
+/* BRUH five-stage polish: rare-drop impact, action feedback and calm navigation */
+@keyframes bruhLandPop{0%{transform:scale(.97);filter:brightness(1)}45%{transform:scale(1.055);filter:brightness(1.2)}100%{transform:scale(1);filter:brightness(1)}}
+#caseModal .reel-window.landed-rare{border-color:#5b9cff;box-shadow:0 0 28px #5b9cff55,inset 0 0 24px #5b9cff22}#caseModal .reel-window.landed-epic{border-color:#9b63e6;box-shadow:0 0 36px #9b63e677,inset 0 0 28px #9b63e622}#caseModal .reel-window.landed-legend{border-color:#e45bbd;box-shadow:0 0 44px #e45bbd88,inset 0 0 30px #e45bbd22}#caseModal .reel-window.landed-mythic{border-color:#eb4b4b;box-shadow:0 0 54px #eb4b4baa,inset 0 0 34px #eb4b4b33}
+#caseModal .reel-item.is-winner{z-index:2;animation:bruhLandPop .5s cubic-bezier(.16,1,.3,1) both}
+#caseModal .case-prize-reveal.rare{box-shadow:0 0 30px #5b9cff66}#caseModal .case-prize-reveal.epic{box-shadow:0 0 38px #9b63e677}#caseModal .case-prize-reveal.legend{box-shadow:0 0 48px #e45bbd88}#caseModal .case-prize-reveal.mythic{box-shadow:0 0 58px #eb4b4baa}
+.bruh-action-toast{position:fixed;z-index:9999;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));max-width:90vw;padding:11px 16px;border:1px solid #6fc99a66;border-radius:13px;background:rgba(15,29,25,.96);color:#d9ffe9;font-size:13px;font-weight:850;box-shadow:0 12px 34px #0008;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s ease,transform .2s ease}.bruh-action-toast.visible{opacity:1;transform:translate(-50%,0)}.bruh-action-toast[data-kind=neutral]{border-color:#8290a866;background:rgba(20,27,39,.96);color:#e2e8f2}
+nav.tabs [data-tab]{transition:color .18s ease,background .18s ease,border-color .18s ease,transform .18s ease}nav.tabs [data-tab].active{transform:translateY(-1px)}
+@media(max-width:650px){.bruh-action-toast{bottom:calc(82px + env(safe-area-inset-bottom));font-size:12px}}
+@media(prefers-reduced-motion:reduce){#caseModal .reel-item.is-winner{animation:none!important}.bruh-action-toast,nav.tabs [data-tab]{transition:none!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
@@ -1812,11 +1822,12 @@ function updateChance(){
  renderUpgradePanels();
 }
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;if(catalog[state.inventory[i]]?.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.55);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";save()};
+window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;if(catalog[state.inventory[i]]?.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.55);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" BC",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" BC";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" BC");save()};
 function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error("У кейса нет списка предметов");const valid=drops.filter(d=>d&&Number.isInteger(d.id)&&catalog[d.id]&&Number.isFinite(d.weight)&&d.weight>0);const total=valid.reduce((sum,d)=>sum+d.weight,0);if(!total)throw new Error("Некорректные веса дропа");let roll=Math.random()*total;for(const drop of valid){roll-=drop.weight;if(roll<0)return drop.id}return valid[valid.length-1].id}
 let caseOpening=false;
 let soundEnabled=true;
 let audioContext=null;
+function bruhFeedback(message,kind="success"){let el=document.getElementById("bruhActionToast");if(!el){el=document.createElement("div");el.id="bruhActionToast";el.className="bruh-action-toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}el.textContent=message;el.dataset.kind=kind;el.classList.remove("visible");void el.offsetWidth;el.classList.add("visible");clearTimeout(window.__bruhToastTimer);window.__bruhToastTimer=setTimeout(()=>el.classList.remove("visible"),2100)}
 function playCaseSound(kind="tick",speed=0,rarity="common"){
  if(!soundEnabled)return;
  try{
@@ -1827,15 +1838,15 @@ function playCaseSound(kind="tick",speed=0,rarity="common"){
   const now=audioContext.currentTime,fast=Math.max(0,Math.min(1,speed/2));
   const profiles={common:{tones:[440,554],type:"sine",duration:.24,volume:.085},rare:{tones:[523,659,784],type:"sine",duration:.34,volume:.095},epic:{tones:[587,740,880],type:"triangle",duration:.42,volume:.105},legend:{tones:[659,831,988,1318],type:"sine",duration:.58,volume:.12},mythic:{tones:[784,988,1175,1568],type:"sine",duration:.72,volume:.13}};
   const profile=profiles[rarity]||profiles.common;
-  const tones=kind==="win"?profile.tones:kind==="open"?[180,260]:[210+fast*260,300+fast*300];
-  const duration=kind==="tick"?.055:kind==="win"?profile.duration:.32;
+  const tones=kind==="win"?profile.tones:kind==="land"?[rarity==="mythic"?196:rarity==="legend"?220:rarity==="epic"?247:294,rarity==="mythic"?392:rarity==="legend"?440:rarity==="epic"?494:587]:kind==="open"?[180,260]:[210+fast*260,300+fast*300];
+  const duration=kind==="tick"?.045:kind==="land"?.42:kind==="win"?profile.duration:.32;
   const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);
   osc.type=kind==="tick"?"triangle":kind==="win"?profile.type:"sine";
   osc.frequency.setValueAtTime(tones[0],now);
   if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[tones.length-1],now+duration*.72);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="tick"?.045+fast*.035:kind==="win"?profile.volume:.11,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="tick"?.025+fast*.025:kind==="land"?.085:kind==="win"?profile.volume:.11,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   osc.start(now);osc.stop(now+duration+.01);
-  if(kind==="win"&&(rarity==="legend"||rarity==="mythic")){const sub=audioContext.createOscillator(),subGain=audioContext.createGain();sub.type="sine";sub.frequency.setValueAtTime(rarity==="mythic"?110:146.83,now);sub.connect(subGain);subGain.connect(audioContext.destination);subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(.055,now+.025);subGain.gain.exponentialRampToValueAtTime(.0001,now+.48);sub.start(now);sub.stop(now+.5)}
+  if((kind==="win"||kind==="land")&&(rarity==="legend"||rarity==="mythic")){const sub=audioContext.createOscillator(),subGain=audioContext.createGain();sub.type="sine";sub.frequency.setValueAtTime(rarity==="mythic"?110:146.83,now);sub.connect(subGain);subGain.connect(audioContext.destination);subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(.055,now+.025);subGain.gain.exponentialRampToValueAtTime(.0001,now+.48);sub.start(now);sub.stop(now+.5)}
  }catch(e){}
 }
 document.getElementById("soundToggle").onclick=()=>{
@@ -1873,7 +1884,7 @@ function finishCaseModal(id,caseIndex){
  prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"");
  const seasonFX=isSeason?'<div class="season-reveal-aura"></div><div class="season-reveal-ring ring-one"></div><div class="season-reveal-ring ring-two"></div><div class="season-reveal-sparks">'+Array.from({length:isRelic?34:18},(_,n)=>'<i style="--sx:'+Math.random()*100+'%;--sy:'+Math.random()*100+'%;--sd:'+Math.random()*.8+'s;--sr:'+Math.floor(Math.random()*360)+'deg"></i>').join("")+'</div><div class="season-reveal-stamp">'+(isRelic?"✦ ONE OF ONE ✦":"✦ SEASON 01 EXCLUSIVE ✦")+'</div>':'';
  prize.innerHTML=seasonFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":item.rarity.toUpperCase()+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' BC</div><div class="case-confetti">'+Array.from({length:isRelic?46:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
- prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed","winner-"+item.rarity);}
+ prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+item.rarity);const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed","winner-"+item.rarity);}modal.classList.add("rarity-impact-"+item.rarity);
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
@@ -1885,7 +1896,7 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseCloseBtn").onclick=closeCaseModal;
  document.getElementById("dropQuickOpenBtn").onclick=()=>{if(!pendingDrop||caseOpening)return;decideDrop("keep");if(state.balance>=cases[caseIndex].price){window.openCase(caseIndex,true)}else{document.getElementById("caseResultText").textContent="Дроп сохранён. Не хватает BC для следующего открытия."}};
  document.getElementById("dropResult").textContent="Новый дроп: "+item.emoji+" "+item.name+" • выбери действие";
- playCaseSound("win");playDropHaptic(item);
+ playCaseSound("land",0,item.rarity);setTimeout(()=>playCaseSound("win",0,item.rarity),90);playDropHaptic(item);
 }
 function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return;
@@ -1902,7 +1913,7 @@ function decideDrop(action){
   addHistory("case","Дроп продан: "+item.name,"+"+payout.toLocaleString("ru-RU")+" BC",item.rarity);
   document.getElementById("dropResult").textContent="Продано: "+item.name+" • +"+payout.toLocaleString("ru-RU")+" BC";
  }
- pendingDrop=null;save();
+ pendingDrop=null;save();bruhFeedback(action==="keep"?"Предмет добавлен в инвентарь":"Предмет продан · +"+payout.toLocaleString("ru-RU")+" BC");
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseModal").classList.add("done");
  const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
@@ -1977,7 +1988,7 @@ window.openCase=async (i,quick=false)=>{
    const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
    track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
    track.style.transition="transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
-   await playReelTicks(track,reelWindow,8300);card.classList.add("is-winner");reelWindow.classList.remove("is-spinning");reelWindow.classList.add("is-landed");playCaseSound("win",0,catalog[id].rarity);
+   await playReelTicks(track,reelWindow,8300);card.classList.add("is-winner","landed","winner-"+catalog[id].rarity);reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+catalog[id].rarity);playCaseSound("land",0,catalog[id].rarity);
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
@@ -1987,14 +1998,16 @@ window.openCase=async (i,quick=false)=>{
   const modal=document.getElementById("caseModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.disabled=state.balance<selected.price}}
 };
+let currentTab="cases";
 function switchTab(tab,scrollToPanel=true){
  const allowed=["cases","profile","upgrade","inventory","collection","ref","pass","jackpot","market","daily","admin"];
  if(!allowed.includes(tab))return;
+ const changed=currentTab!==tab;currentTab=tab;
  document.querySelector(".wrap").classList.toggle("tab-page-mode",tab!=="cases");
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
+ allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive&&changed){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
  if(tab==="inventory")renderInventory();
- if(scrollToPanel){
+ if(scrollToPanel&&changed){
   const panel=document.getElementById(tab);
   if(panel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
  }
@@ -2070,7 +2083,7 @@ document.getElementById("upgradeBtn").onclick=async()=>{
    save();
   }
   document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(insuranceFee?" Страховка: −"+insuranceFee.toLocaleString("ru-RU")+" BC.":"");
-  upgradeSourceSelection.clear();render();
+  upgradeSourceSelection.clear();render();bruhFeedback("Апгрейд завершён · "+wins+" побед · "+losses+" поражений",wins?"success":"neutral");
  }catch(error){console.error("Ошибка мультиапгрейда:",error);document.getElementById("upgradeResult").textContent="Ошибка во время серии. Уже завершённые попытки сохранены."}
  finally{
   upgradeRunning=false;btn.disabled=false;sourceSelect.disabled=false;targetSelect.disabled=false;document.getElementById("upgradeBatchSize").disabled=false;document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.disabled=false);document.getElementById("upgradeCustomMultiplier").disabled=false;document.getElementById("upgradeTargetRarity").disabled=false;document.getElementById("upgradeTargetSearch").disabled=false;document.getElementById("upgradeInsurance").disabled=false;updateChance();
