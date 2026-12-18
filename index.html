@@ -1609,6 +1609,7 @@ const catalog=[
 {"name":"★ BRUH Relic | One of One","image":"","value":1800000,"rarity":"mythic","emoji":"🏆"}
 
 ]; 
+window.catalog=catalog;
 // Dedicated visual treatment for the 28 original BRUH skins.
 // Премиальные предметы используют реальные изображения ножей и перчаток из каталога.
 const premiumImageSources=[11,12,3,15,11,12,3,15,11,12,11,12,3,12];
@@ -2324,7 +2325,7 @@ function closeCaseModal(){
 let selectedCaseIndex=null;
 window.closeCaseDetails=closeCaseModal;
 window.showCaseDetails=i=>{
- const c=cases[i];if(!c||caseOpening||upgradeRunning)return;selectedCaseIndex=i;
+ const c=cases[i];if(!c||caseOpening||upgradeRunning)return;selectedCaseIndex=i;window.selectedCaseIndex=i;
  const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
  const modal=document.getElementById("caseModal");
  modal.classList.remove("revealed","done");
@@ -2843,7 +2844,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    let rate=null;
    if(steam.length){try{rate=await getRate()}catch(e){status("Steam найден, но курс валют недоступен; использую Skinport там, где он нашёл предметы.")}}
    const updatedNames=[],unmatchedNames=[],sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
-   for(const item of catalog){
+   for(const item of window.catalog){
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
     const sp=findMatch(skinport,base,"price");
@@ -2870,7 +2871,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    if(typeof render==="function"){
     render();
     const modal=document.getElementById("caseModal");
-    if(selectedCaseIndex!==null&&modal?.classList.contains("show"))window.showCaseDetails(selectedCaseIndex);
+    if(window.selectedCaseIndex!==null&&window.selectedCaseIndex!==undefined&&modal?.classList.contains("show"))window.showCaseDetails(window.selectedCaseIndex);
    }
    const errors=[];
    if(results[0].status==="rejected")errors.push("Skinport недоступен ("+(results[0].reason?.message||"ошибка")+")");
