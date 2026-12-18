@@ -1797,7 +1797,7 @@ window.openInventoryItem=index=>{
  const rarity=document.getElementById("inventoryItemRarity");rarity.textContent=rarityName(item.rarity);rarity.className="inventory-detail-rarity "+item.rarity;
  document.getElementById("inventoryItemValue").textContent=item.value.toLocaleString("ru-RU")+" BC";
  document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value*1).toLocaleString("ru-RU")+" BC";
- document.getElementById("inventoryItemNote").textContent=item.seasonExclusive?"Сезонный эксклюзив. Его нельзя продать или использовать в обмене.":"Быстрый выкуп ботом составляет 70% от базовой стоимости предмета.";
+ document.getElementById("inventoryItemNote").textContent=item.seasonExclusive?"Сезонный эксклюзив. Его нельзя продать или использовать в обмене.":"Продажа из инвентаря приносит 100% базовой стоимости. Выкуп лота ботом на рынке рассчитывается отдельно.";
  const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value*1).toLocaleString("ru-RU")+" BC";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
  inventoryModalOpener=document.activeElement;
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
@@ -2300,7 +2300,8 @@ syncAchievements();syncPlayerLevelRewards();try{localStorage.setItem("bruhDemo",
 </script>
 
 
-<style>\n/* BRUH unified interface finish — shared surfaces, dialogs and controls */
+<style>
+/* BRUH unified interface finish — shared surfaces, dialogs and controls */
 :root{
   --bruh-border:rgba(151,174,207,.16);
   --bruh-border-strong:rgba(151,174,207,.27);
@@ -2430,7 +2431,8 @@ button:not(:disabled){touch-action:manipulation}
  .tab-enter,#caseDetailsModal.show .case-details-box,#caseModal.show .case-modal-box,#caseModal.revealed .case-prize-reveal.show,#caseModal.revealed .case-result-line{animation:none!important}
  #inventoryList>.item,.daily-task,.weekly-task,.pass-level,.jackpot-entry,#caseModal .reel-window.is-landed{transition:none!important}
 }
-\n
+
+
 /* BRUH finish: subtle selection and scrollbar details */
 ::selection{background:rgba(242,196,92,.28);color:#fff}
 ::-webkit-scrollbar{width:9px;height:9px}
@@ -2503,6 +2505,8 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
 @media(max-width:520px){.motion-toggle{min-width:38px;padding:9px 8px!important;font-size:12px}}
 
 /* Seven clear skin rarity tiers */
-.uncommon{color:#65d6b1!important}.exclusive{color:#ffe28a!important;text-shadow:0 0 12px #f4c96855}.reel-item.uncommon{border-color:#65d6b1;box-shadow:inset 0 0 18px #65d6b122}.reel-item.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96844}.case-prize-reveal.uncommon{border-color:#65d6b1;box-shadow:0 0 26px #65d6b155}.case-prize-reveal.exclusive{border-color:#ffe28a;box-shadow:0 0 42px #f4c96888}.drop-preview-card .skin-art.uncommon{border-color:#65d6b177}.drop-preview-card .skin-art.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96833}.inventory-item.uncommon,.skin-card.uncommon{border-color:#65d6b177}.inventory-item.exclusive,.skin-card.exclusive{border-color:#ffe28a}\n
+.uncommon{color:#65d6b1!important}.exclusive{color:#ffe28a!important;text-shadow:0 0 12px #f4c96855}.reel-item.uncommon{border-color:#65d6b1;box-shadow:inset 0 0 18px #65d6b122}.reel-item.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96844}.case-prize-reveal.uncommon{border-color:#65d6b1;box-shadow:0 0 26px #65d6b155}.case-prize-reveal.exclusive{border-color:#ffe28a;box-shadow:0 0 42px #f4c96888}.drop-preview-card .skin-art.uncommon{border-color:#65d6b177}.drop-preview-card .skin-art.exclusive{border-color:#ffe28a;box-shadow:inset 0 0 24px #f4c96833}.inventory-item.uncommon,.skin-card.uncommon{border-color:#65d6b177}.inventory-item.exclusive,.skin-card.exclusive{border-color:#ffe28a}
+
 /* Original BRUH skin artwork */
-.bruh-original-art{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,hsl(var(--skin-hue) 58% 30% / .9),#0d1420 72%);border:1px solid hsl(var(--skin-hue) 70% 70% / .5);box-shadow:inset 0 0 24px #0008,0 0 16px hsl(var(--skin-hue) 70% 55% / .12)}.bruh-original-art:before{content:"";position:absolute;width:76%;height:76%;border:1px solid hsl(var(--skin-hue) 85% 78% / .4);transform:rotate(35deg);border-radius:22%;box-shadow:0 0 20px hsl(var(--skin-hue) 80% 60% / .2)}.bruh-original-art span{position:relative;z-index:1;font-size:clamp(34px,7vw,52px);filter:drop-shadow(0 7px 8px #000b)}.bruh-original-art i{position:absolute;width:110%;height:1px;background:linear-gradient(90deg,transparent,hsl(var(--skin-hue) 90% 82% / .75),transparent);transform:rotate(-28deg);box-shadow:0 0 12px hsl(var(--skin-hue) 90% 70% / .5)}.bruh-original-art b{position:absolute;right:5px;bottom:4px;font-size:7px;letter-spacing:1.6px;color:hsl(var(--skin-hue) 90% 82% / .8)}.skin-card:hover .bruh-original-art{filter:brightness(1.13);transform:translateY(-1px)}\n</style>\n</body></html>
+.bruh-original-art{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,hsl(var(--skin-hue) 58% 30% / .9),#0d1420 72%);border:1px solid hsl(var(--skin-hue) 70% 70% / .5);box-shadow:inset 0 0 24px #0008,0 0 16px hsl(var(--skin-hue) 70% 55% / .12)}.bruh-original-art:before{content:"";position:absolute;width:76%;height:76%;border:1px solid hsl(var(--skin-hue) 85% 78% / .4);transform:rotate(35deg);border-radius:22%;box-shadow:0 0 20px hsl(var(--skin-hue) 80% 60% / .2)}.bruh-original-art span{position:relative;z-index:1;font-size:clamp(34px,7vw,52px);filter:drop-shadow(0 7px 8px #000b)}.bruh-original-art i{position:absolute;width:110%;height:1px;background:linear-gradient(90deg,transparent,hsl(var(--skin-hue) 90% 82% / .75),transparent);transform:rotate(-28deg);box-shadow:0 0 12px hsl(var(--skin-hue) 90% 70% / .5)}.bruh-original-art b{position:absolute;right:5px;bottom:4px;font-size:7px;letter-spacing:1.6px;color:hsl(var(--skin-hue) 90% 82% / .8)}.skin-card:hover .bruh-original-art{filter:brightness(1.13);transform:translateY(-1px)}
+</style>\n</body></html>
