@@ -1269,6 +1269,52 @@ nav.tabs button.active span{background:#72e3c018;color:#9cebd4}
   #caseModal .reel-track{transition:none!important}
 }
 
+
+/* BRUH inventory polish — compact cards and thumb-first controls */
+#inventoryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+#inventoryList>.item{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:12px;min-width:0;padding:12px;border:1px solid #ffffff16;border-radius:14px;background:linear-gradient(145deg,#1b293a,#101823);box-shadow:0 8px 20px #0002}
+#inventoryList>.item>div:first-child{display:flex!important;flex-direction:column;align-items:stretch!important;gap:9px!important;min-width:0}
+#inventoryList>.item>div:first-child>.skin-art{width:100%!important;height:auto!important;aspect-ratio:16/9;flex:0 0 auto!important;margin:0!important;overflow:hidden}
+#inventoryList>.item>div:first-child>.skin-art svg{width:100%;height:100%;object-fit:contain}
+#inventoryList>.item>div:first-child>span{display:block;min-width:0;font-size:12px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+#inventoryList>.item>span:last-child{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left!important;white-space:normal!important;padding-top:10px;border-top:1px solid #ffffff12}
+#inventoryList>.item>span:last-child>b{font-size:14px;color:#f2ce7a}
+#inventoryList>.item .inventory-select{min-height:36px;margin-top:8px;padding:5px 8px;border:1px solid #ffffff12;border-radius:8px;background:#0d1520;font-size:11px}
+#inventoryList>.item .inventory-select input{width:20px;height:20px;flex:0 0 20px}
+#inventoryList>.item .sell-btn{width:100%;min-height:42px;padding:9px 7px;font-size:11px;white-space:normal;line-height:1.25}
+#inventoryList>.inventory-empty{grid-column:1/-1;padding:26px 16px;border:1px dashed #536581;border-radius:14px;text-align:center}
+@media(max-width:700px){
+ #inventoryList{gap:9px}
+ #inventoryList>.item{padding:9px;gap:9px;border-radius:12px}
+ #inventoryList>.item>div:first-child{gap:7px!important}
+ #inventoryList>.item>div:first-child>span{font-size:11px}
+ #inventoryList>.item>span:last-child{gap:7px;padding-top:8px}
+ #inventoryList>.item>span:last-child>b{font-size:13px}
+ #inventoryList>.item .sell-btn{min-height:44px;font-size:10px}
+ .inventory-head h2{font-size:22px}
+ .inventory-head #inventorySummary{font-size:11px}
+ .inventory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .inventory-tools>*{width:100%;min-width:0}
+ .inventory-bulkbar{padding:11px;gap:9px}
+ .inventory-bulkbar>span{line-height:1.45}
+ .inventory-bulk-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}
+ .inventory-bulk-actions button{min-width:0;min-height:44px;padding:8px 6px;font-size:10px}
+ .inventory-bulk-actions #inventorySellSelected{grid-column:1/-1;grid-row:1}
+ .contract-panel{margin-top:16px}
+}
+@media(max-width:360px){
+ #inventoryList{gap:7px}
+ #inventoryList>.item{padding:7px}
+ #inventoryList>.item>div:first-child>span{font-size:10px}
+ #inventoryList>.item>span:last-child>b{font-size:12px}
+ .inventory-tools{grid-template-columns:1fr}
+ .tabs.inventory-filters{gap:5px}
+ .tabs.inventory-filters button{padding:7px 8px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ #inventoryList>.item{transition:none}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён">🔊 Звук</button><div class="balance">🪙 <b id="balance">2500</b> BC</div></div></header>
