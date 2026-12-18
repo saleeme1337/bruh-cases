@@ -2093,8 +2093,8 @@ window.openCase=async (i,quick=false)=>{
    const reelRect=reelWindow.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
    const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
    track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
-   track.style.transition="transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
-   await playReelTicks(track,reelWindow,8300);card.classList.add("is-winner","landed","winner-"+catalog[id].rarity);reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+catalog[id].rarity);playCaseSound("land",0,catalog[id].rarity);
+   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;track.style.transition=reduceMotion?"none":"transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
+   await playReelTicks(track,reelWindow,reduceMotion?0:8300);card.classList.add("is-winner","landed","winner-"+catalog[id].rarity);reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+catalog[id].rarity);playCaseSound("land",0,catalog[id].rarity);
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
