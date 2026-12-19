@@ -1822,6 +1822,35 @@ nav.tabs.app-sidebar::-webkit-scrollbar{display:none}nav.tabs.app-sidebar:before
   .wrap.tab-page-mode>section[id]{min-height:calc(100dvh - 118px)!important;padding-bottom:20px!important}
 }
 @media(min-width:651px){.mobile-dock{display:none!important}}
+</style><style id="bruh-game-window-navigation">
+@media(max-width:760px){
+ body.game-window-open{overflow:hidden!important}
+ body.game-window-open .mobile-dock{display:none!important}
+ .wrap.tab-page-mode>section[id]:not(#cases):not(.hidden){
+  position:fixed!important;inset:0!important;z-index:25000!important;display:block!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% -10%,#183b3a 0,#0a121b 48%,#080d14 100%)!important;
+  width:100%!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;
+  padding:calc(16px + env(safe-area-inset-top)) 13px calc(22px + env(safe-area-inset-bottom))!important;
+  border-radius:0!important;box-sizing:border-box!important;animation:bruhWindowIn .22s ease both;
+ }
+ .wrap.tab-page-mode>section[id]:not(#cases):not(.hidden)>.page-intro{
+  position:relative;display:flex;align-items:flex-start;min-height:76px;margin:0 0 16px;
+  padding:8px 48px 12px 0;border-bottom:1px solid #ffffff18;
+ }
+ .page-window-close{position:absolute;right:0;top:3px;display:grid;place-items:center;width:42px;height:42px;
+  border:1px solid #ffffff24;border-radius:13px;background:#1b2a35;color:#fff;font-size:20px;font-weight:800;box-shadow:0 6px 20px #0005}
+ .wrap.tab-page-mode>section[id]:not(#cases):not(.hidden) .page-intro-mark{display:none}
+ .wrap.tab-page-mode>section[id]:not(#cases):not(.hidden) .page-intro h1{font-size:25px;line-height:1.15}
+ .wrap.tab-page-mode>section[id]:not(#cases):not(.hidden) .page-intro p{font-size:11px}
+ #caseModal.show{position:fixed!important;inset:0!important;z-index:30000!important;display:flex!important;width:100%!important;
+  height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;background:rgba(4,8,13,.98)!important;backdrop-filter:blur(16px)!important}
+ #caseModal.show .case-modal-box{width:100%;max-height:none;min-height:calc(100dvh - 16px);overflow:visible;border-radius:18px;padding:14px 11px calc(20px + env(safe-area-inset-bottom))}
+ .drop-preview-chance{display:none!important}
+}
+@keyframes bruhWindowIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){@keyframes bruhWindowIn{from{opacity:1}to{opacity:1}}}
 </style></head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
@@ -2706,7 +2735,7 @@ window.showCaseDetails=i=>{
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
  document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
- document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id],chance=d.weight/total*100;return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'<div class="drop-preview-chance"><small>ШАНС ВЫПАДЕНИЯ</small>'+Number(chance.toFixed(4)).toLocaleString("ru-RU")+'%</div></article>'}).join("");
+ document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
  track.innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>makeReelItem(d.id)).join("");
@@ -2769,13 +2798,13 @@ window.openCase=async (i,quick=false)=>{
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.disabled=state.balance<selected.price}}
 };
 const pageMeta={profile:["PLAYER HUB","Профиль игрока","Твоя статистика, достижения и личная витрина предметов."],modes:["GAME MODES","Игровые режимы","Выбирай режим и переходи к любимым игровым активностям."],upgrade:["UPGRADE LAB","Апгрейд предметов","Выбери предметы, настрой шанс и попробуй собрать более дорогой дроп."],inventory:["MY INVENTORY","Твой инвентарь","Управляй предметами, отбирай лучшие и продавай ненужное."],collection:["COLLECTOR ARMORY","Коллекция","Отслеживай собранные предметы и открывай награды коллекционера."],ref:["INVITE PROGRAM","Реферальная программа","Приглашай друзей и получай игровые награды за приглашения."],pass:["SEASON 01 • PROGRESSION","Боевой пропуск","Зарабатывай опыт, выполняй задания и открывай сезонные награды."],jackpot:["COMMUNITY POT","Джекпот","Внеси ставку в демо-раунд и следи за шансами участников."],market:["COMMUNITY MARKET","Торговая площадка","Выставляй предметы и изучай предложения внутриигрового рынка."],daily:["DAILY REWARDS","Ежедневные награды","Забирай ежедневный бонус и закрывай задания."],admin:["SYSTEM CONTROL","Панель управления","Инструменты тестирования демо-экономики и локального баланса."]};
-function ensurePageIntros(){Object.entries(pageMeta).forEach(([id,meta])=>{const panel=document.getElementById(id);if(!panel||panel.querySelector(":scope > .page-intro"))return;const intro=document.createElement("header");intro.className="page-intro";intro.innerHTML='<div><span class="page-kicker">'+meta[0]+'</span><h1>'+meta[1]+'</h1><p>'+meta[2]+'</p></div><div class="page-intro-mark"><span>BRUH</span><b>✦</b></div>';panel.insertBefore(intro,panel.firstChild);});}
+function ensurePageIntros(){Object.entries(pageMeta).forEach(([id,meta])=>{const panel=document.getElementById(id);if(!panel||panel.querySelector(":scope > .page-intro"))return;const intro=document.createElement("header");intro.className="page-intro";intro.innerHTML='<div><span class="page-kicker">'+meta[0]+'</span><h1>'+meta[1]+'</h1><p>'+meta[2]+'</p></div><div class="page-intro-mark"><span>BRUH</span><b>✦</b></div>'+(id!=="cases"?'<button type="button" class="page-window-close" aria-label="Закрыть раздел" onclick="window.closeGameWindow()">✕</button>':'');panel.insertBefore(intro,panel.firstChild);});}
 let currentTab="cases";
 function switchTab(tab,scrollToPanel=true){
  const allowed=["cases","profile","modes","upgrade","inventory","collection","ref","pass","jackpot","market","daily","admin"];
  if(!allowed.includes(tab))return;
  const changed=currentTab!==tab;currentTab=tab;ensurePageIntros();const pageTitles={cases:["ГЛАВНАЯ / КЕЙСЫ","Выбери свой дроп"],profile:["ЛИЧНЫЙ КАБИНЕТ","Профиль игрока"],modes:["ИГРОВОЙ ЦЕНТР","Выбери режим"],upgrade:["МАСТЕРСКАЯ","Апгрейд предметов"],inventory:["ТВОИ ПРЕДМЕТЫ","Инвентарь"],collection:["КОЛЛЕКЦИОНЕР","Коллекция"],ref:["СООБЩЕСТВО","Реферальная программа"],pass:["СЕЗОН 01","Battle Pass"],jackpot:["СООБЩЕСТВО","Джекпот"],market:["ТОРГОВАЯ ПЛОЩАДКА","Рынок"],daily:["НАГРАДЫ","Ежедневный бонус"],admin:["СИСТЕМА","Админ-панель"]};const pageLabel=document.getElementById("currentPageLabel"),pageTitle=document.getElementById("currentPageTitle");if(pageLabel&&pageTitle){pageLabel.textContent=pageTitles[tab][0];pageTitle.textContent=pageTitles[tab][1];}
- document.querySelector(".wrap").classList.toggle("tab-page-mode",tab!=="cases");
+ document.querySelector(".wrap").classList.toggle("tab-page-mode",tab!=="cases");document.body.classList.toggle("game-window-open",tab!=="cases");
  const mobileNavTab=["upgrade","jackpot","pass"].includes(tab)?"modes":["collection","ref","daily","admin"].includes(tab)?"profile":tab;
  const useMobileNav=window.matchMedia("(max-width:760px)").matches;
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===(useMobileNav?mobileNavTab:tab)));
@@ -2787,6 +2816,7 @@ function switchTab(tab,scrollToPanel=true){
   if(panel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
  }
 }
+window.closeGameWindow=()=>switchTab("cases",true);
 window.switchTab=switchTab;
 window.openContractMode=()=>{switchTab("inventory",false);requestAnimationFrame(()=>{const target=document.getElementById("contractPanel");if(target)target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});};
 document.querySelector("nav.tabs").addEventListener("click",e=>{
