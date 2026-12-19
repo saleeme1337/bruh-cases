@@ -2867,14 +2867,11 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
     updatedNames.push(item.name);
    }
    if(!updatedNames.length){
-    const issues=[];
-    if(results[0].status==="rejected")issues.push("Skinport: "+(results[0].reason?.message||"ошибка"));
-    if(results[1].status==="rejected")issues.push("Steam: "+(results[1].reason?.message||"ошибка"));
-    throw new Error("Нет подтверждённых совпадений Minimal Wear. "+issues.join("; "));
+    throw new Error("Skinport не вернул ни одной точной котировки Minimal Wear. Проверь подключение и повтори синхронизацию.");
    }
    let previous={};
    try{previous=JSON.parse(localStorage.getItem(priceSnapshotKey)||"null")?.items||{}}catch(e){}
-   const merged={...snapshot};
+   const merged={...previous,...snapshot};
    const savedAt=Date.now();
    localStorage.setItem(priceSnapshotKey,JSON.stringify({schema:3,time:savedAt,items:merged}));
    renderSkinRegistry();
