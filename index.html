@@ -1814,6 +1814,14 @@ nav.tabs.app-sidebar::-webkit-scrollbar{display:none}nav.tabs.app-sidebar:before
  .mode-copy b{font-size:15px}.mode-copy em{font-size:9px}
  .modes-foot{margin-top:11px}
 }
+</style><style id="bruh-mobile-single-navigation">
+@media(max-width:650px){
+  nav.tabs.app-sidebar{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  .mobile-dock{display:grid!important}
+  .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+  .wrap.tab-page-mode>section[id]{min-height:calc(100dvh - 118px)!important;padding-bottom:20px!important}
+}
+@media(min-width:651px){.mobile-dock{display:none!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
@@ -1875,7 +1883,7 @@ nav.tabs.app-sidebar::-webkit-scrollbar{display:none}nav.tabs.app-sidebar:before
 <nav class="mobile-dock" aria-label="Быстрая навигация">
 <button class="active" data-mobile-tab="cases" onclick="window.switchTab('cases',true)"><span>▦</span>Кейсы</button>
 <button data-mobile-tab="inventory" onclick="window.switchTab('inventory',true)"><span>◈</span>Склад</button>
-<button data-mobile-tab="upgrade" onclick="window.switchTab('upgrade',true)"><span>⚡</span>Апгрейд</button>
+<button data-mobile-tab="modes" onclick="window.switchTab('modes',true)"><span>🎮</span>Режимы</button>
 <button data-mobile-tab="market" onclick="window.switchTab('market',true)"><span>🛒</span>Рынок</button>
 <button data-mobile-tab="profile" onclick="window.switchTab('profile',true)"><span>♙</span>Профиль</button>
 </nav>
@@ -2771,7 +2779,7 @@ function switchTab(tab,scrollToPanel=true){
  const mobileNavTab=["upgrade","jackpot","pass"].includes(tab)?"modes":["collection","ref","daily","admin"].includes(tab)?"profile":tab;
  const useMobileNav=window.matchMedia("(max-width:760px)").matches;
  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===(useMobileNav?mobileNavTab:tab)));
- document.querySelectorAll(".mobile-dock [data-mobile-tab]").forEach(b=>b.classList.toggle("active",b.dataset.mobileTab===tab));
+ const mobileDockTab=["upgrade","jackpot","pass"].includes(tab)?"modes":["collection","ref","daily","admin"].includes(tab)?"profile":tab;document.querySelectorAll(".mobile-dock [data-mobile-tab]").forEach(b=>b.classList.toggle("active",b.dataset.mobileTab===mobileDockTab));
  allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive&&changed){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
  if(tab==="inventory")renderInventory();
  if(scrollToPanel){
