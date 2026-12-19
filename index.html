@@ -1495,11 +1495,104 @@ body{background:radial-gradient(ellipse at 50% -18%,#1d5b8055 0,transparent 44%)
   #inventoryList>.item>span:last-child>b{grid-column:auto}
 }
 
+
+/* BRUH unified premium skin cards */
+:root{--skin-card-radius:16px;--skin-card-line:#34445b;--skin-card-text:#f2f5fb}
+.bruh-skin-card{--rarity-accent:#9aa8bb;position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:11px;border:1px solid var(--skin-card-line);border-radius:var(--skin-card-radius);background:linear-gradient(155deg,#1b293b 0%,#111a27 58%,#0d141e 100%);color:var(--skin-card-text);text-align:left;box-shadow:0 10px 25px #0004,inset 0 1px #ffffff0a;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.bruh-skin-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--rarity-accent),transparent);pointer-events:none}
+.bruh-skin-card:after{content:"";position:absolute;z-index:-1;right:-55px;top:20px;width:130px;height:130px;border-radius:50%;background:var(--rarity-accent);opacity:.055;filter:blur(35px);pointer-events:none}
+.bruh-skin-card.rarity-common{--rarity-accent:#aeb8c7}.bruh-skin-card.rarity-uncommon{--rarity-accent:#61d9aa}.bruh-skin-card.rarity-rare{--rarity-accent:#70aaff}.bruh-skin-card.rarity-epic{--rarity-accent:#b58aff}.bruh-skin-card.rarity-legend{--rarity-accent:#f0bb62}.bruh-skin-card.rarity-mythic{--rarity-accent:#f17fa8}.bruh-skin-card.rarity-exclusive{--rarity-accent:#ffe28a}
+.bruh-skin-body{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0}
+.bruh-skin-topline{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}
+.bruh-skin-topline>span{font-size:8px;line-height:1.2;font-weight:950;letter-spacing:1.25px;color:#9eacc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bruh-skin-rarity{flex:0 0 auto;font-size:8px;line-height:1;padding:5px 7px;border:1px solid currentColor;border-radius:6px;background:#080e18b8;font-weight:950;letter-spacing:.45px}
+.bruh-skin-stage{height:126px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff12;border-radius:11px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--rarity-accent) 24%,#1a2636),#0b121d 74%);isolation:isolate}
+.bruh-skin-stage:after{content:"";position:absolute;inset:12% 18%;border:1px solid color-mix(in srgb,var(--rarity-accent) 25%,transparent);border-radius:50%;transform:rotate(-25deg) scaleX(1.25);pointer-events:none}
+.bruh-skin-stage>.item-art{position:relative;z-index:1;width:100%;height:100%;padding:6px}
+.bruh-skin-stage>.item-art img{width:100%;height:100%;max-width:100%;max-height:100%;padding:0;object-fit:contain;filter:drop-shadow(0 9px 10px #000b)}
+.bruh-skin-stage>.item-art span{font-size:clamp(34px,5vw,52px)}
+.bruh-skin-name-wrap{display:grid;gap:3px;min-width:0}
+.bruh-skin-name-wrap>small{font-size:9px;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;font-weight:850;color:#9aa9bd}
+.bruh-skin-name-wrap>strong{display:-webkit-box;min-height:34px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;font-size:12px;line-height:1.35;font-weight:900;color:#f0f4fb}
+.bruh-skin-badges{display:flex;flex-wrap:wrap;gap:5px;min-height:22px;align-items:center}
+.bruh-skin-wear,.bruh-skin-status{display:inline-flex;align-items:center;min-height:20px;padding:4px 6px;border:1px solid #ffffff18;border-radius:6px;background:#080e18a8;color:#adbacb;font-size:8px;font-weight:900;letter-spacing:.045em}
+.bruh-skin-status{border-color:color-mix(in srgb,var(--rarity-accent) 38%,transparent);color:var(--rarity-accent)}
+.bruh-skin-value{display:grid;gap:3px;margin-top:auto;padding-top:7px;border-top:1px solid #ffffff12}
+.bruh-skin-value>small{font-size:8px;letter-spacing:1px;font-weight:900;color:#8796ab}
+.bruh-skin-value>strong{font-size:16px;line-height:1.2;font-weight:950;color:#f4cd79;font-variant-numeric:tabular-nums}
+.bruh-skin-value>strong i{font-size:11px;font-style:normal;color:#d9b866}
+.bruh-skin-extra{padding-top:5px;color:#aebbd0;font-size:9px;font-weight:850;letter-spacing:.07em}
+.bruh-skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;align-items:stretch}
+.inventory-skin-card{min-height:290px}
+.bruh-skin-actions{display:grid;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff12}
+.bruh-skin-select{display:flex;align-items:center;gap:7px;min-height:26px;color:#aebbd0;font-size:10px;font-weight:900;letter-spacing:.06em}
+.bruh-skin-select input{width:16px;height:16px;margin:0;accent-color:#e4b85e}
+.bruh-skin-action-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bruh-skin-action-buttons button{width:100%;min-width:0;min-height:37px;margin:0;padding:7px 5px;border-radius:8px;font-size:9px;font-weight:950;letter-spacing:.04em}
+.bruh-skin-card.market-card{padding:11px}
+.market-card .market-seller{margin-top:8px;font-size:9px;color:#98a7bc;overflow-wrap:anywhere}
+.bruh-skin-market-action{width:100%;min-height:42px;margin-top:9px;padding:9px;border:1px solid #ffffff12;border-radius:9px;background:#26344a;font-size:10px;font-weight:950;letter-spacing:.08em}
+.bruh-skin-market-action.primary{background:linear-gradient(110deg,#df394e,#a91f39);border-color:#f15b6a66}
+#collectionGrid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
+.collection-skin-card{min-height:280px}
+.collection-skin-card.collection-locked{filter:saturate(.62);opacity:.8}
+.collection-skin-card.collection-owned{border-color:#6ccda566}
+#marketListings{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+#caseDetailsGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.drop-preview-card{padding:10px}
+.drop-preview-card .bruh-skin-stage{height:100px}
+.drop-preview-card .bruh-skin-name-wrap>strong{font-size:11px}
+.drop-preview-card .bruh-skin-value>strong{font-size:13px}
+.drop-preview-chance{position:relative;z-index:1;display:grid;gap:3px;margin-top:8px;padding:8px 5px;text-align:center;border:1px solid #ffffff16;border-radius:8px;background:#080e18;color:#fff;font-size:14px;font-weight:950;font-variant-numeric:tabular-nums}
+.drop-preview-chance small{font-size:8px;letter-spacing:1px;color:#91a1b7}
+.upgrade-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:560px}
+button.bruh-skin-card.upgrade-choice{width:100%;padding:8px;cursor:pointer;text-align:left}
+.upgrade-choice .bruh-skin-stage{height:78px}
+.upgrade-choice .bruh-skin-topline>span{font-size:7px}
+.upgrade-choice .bruh-skin-rarity{font-size:7px;padding:4px}
+.upgrade-choice .bruh-skin-name-wrap>small{font-size:8px}
+.upgrade-choice .bruh-skin-name-wrap>strong{font-size:10px;min-height:28px}
+.upgrade-choice .bruh-skin-wear{font-size:7px}
+.upgrade-choice .bruh-skin-value>small{font-size:7px}
+.upgrade-choice .bruh-skin-value>strong{font-size:12px}
+button.bruh-skin-card.upgrade-choice.selected{border-color:#f2c66e;box-shadow:0 0 0 1px #f2c66e55,0 12px 30px #0006,inset 0 0 22px #f2c66e0c}
+button.bruh-skin-card.upgrade-choice:disabled{opacity:.55;cursor:not-allowed}
+.profile-showcase-item.bruh-skin-card{padding:10px}
+.profile-showcase-item .bruh-skin-stage{height:104px}
+.profile-showcase-item .bruh-skin-name-wrap>strong{font-size:11px}
+@media(hover:hover) and (pointer:fine){.bruh-skin-card:hover{transform:translateY(-3px);border-color:var(--rarity-accent);box-shadow:0 17px 34px #0008,0 0 19px color-mix(in srgb,var(--rarity-accent) 13%,transparent),inset 0 1px #ffffff12}.bruh-skin-card:hover .bruh-skin-stage>.item-art img{filter:drop-shadow(0 12px 12px #000c) brightness(1.08)}}
+@media(max-width:650px){
+ .bruh-skin-grid,#marketListings,#collectionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bruh-skin-card{padding:8px;border-radius:13px}
+ .bruh-skin-stage{height:88px}
+ .bruh-skin-topline>span{font-size:7px;letter-spacing:.8px}
+ .bruh-skin-rarity{font-size:7px;padding:4px 5px}
+ .bruh-skin-name-wrap>small{font-size:8px}
+ .bruh-skin-name-wrap>strong{font-size:10px;min-height:29px}
+ .bruh-skin-wear,.bruh-skin-status{font-size:7px;padding:3px 4px;min-height:18px}
+ .bruh-skin-value>strong{font-size:13px}
+ .bruh-skin-value>strong i{font-size:10px}
+ .inventory-skin-card{min-height:0}
+ .bruh-skin-action-buttons button{font-size:8px;min-height:35px}
+ #caseDetailsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .drop-preview-card .bruh-skin-stage{height:80px}
+ .upgrade-choice .bruh-skin-stage{height:58px}
+ .upgrade-choice .bruh-skin-value>strong{font-size:11px}
+ .profile-showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .profile-showcase-item .bruh-skin-stage{height:78px}
+ .profile-showcase-item.bruh-skin-card{padding:7px}
+ .profile-showcase-item .bruh-skin-topline>span{font-size:6px}
+ .profile-showcase-item .bruh-skin-name-wrap>strong{font-size:8px;min-height:32px}
+ .profile-showcase-item .bruh-skin-value>strong{font-size:10px}
+}
+@media(max-width:360px){.bruh-skin-grid,#marketListings,#collectionGrid{gap:6px}.bruh-skin-card{padding:7px}.bruh-skin-stage{height:76px}}
+@media(prefers-reduced-motion:reduce){.bruh-skin-card{transition:none!important}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊 Звук: ВКЛ</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳 Вибрация: ВКЛ</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨ FX</button><div class="balance">🪙 <b id="balance">2500</b> ₽</div></div></header>
 <div class="winter-snow" aria-hidden="true"></div>
-<section class="hero-banner winter-hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • WINTER EVENT</div><div class="hero-greeting" id="heroGreeting">РАДЫ ТЕБЯ ВИДЕТЬ 👋</div><h1>ЗИМНИЙ ДРОП.<br><em>ПРАЗДНИК НАЧИНАЕТСЯ.</em></h1><p class="sub">Снег за окном, подарки внутри. Открывай зимние кейсы, собирай редкие дропы и лови новогоднее настроение.</p><button class="primary hero-cta" onclick="window.switchTab('cases',true)">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span>✦ 56 предметов</span><span>◈ 22 кейса</span><span>❄️ Зимний ивент</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 ₽</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 ₽</div></div></div><div class="quick-actions" aria-label="Быстрые действия"><button onclick="window.switchTab('cases',true)"><span>▣</span><b>Открыть кейсы</b><small>Выбрать дроп</small></button><button onclick="window.switchTab('upgrade',true)"><span>↗</span><b>Апгрейд</b><small>Улучшить предмет</small></button><button onclick="window.switchTab('inventory',true)"><span>◈</span><b>Инвентарь</b><small>Твои предметы</small></button><button onclick="window.switchTab('daily',true)"><span>✦</span><b>Награды</b><small>Забрать бонус</small></button></div>
+<section class="hero-banner winter-hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> BRUH CASES • WINTER EVENT</div><div class="hero-greeting" id="heroGreeting">РАДЫ ТЕБЯ ВИДЕТЬ 👋</div><h1>ЗИМНИЙ ДРОП.<br><em>ПРАЗДНИК НАЧИНАЕТСЯ.</em></h1><p class="sub">Снег за окном, подарки внутри. Открывай зимние кейсы, собирай редкие дропы и лови новогоднее настроение.</p><button class="primary hero-cta" onclick="window.switchTab('cases',true)">ВЫБРАТЬ КЕЙС <span>↗</span></button><div class="hero-tags"><span id="catalogCountTag">✦ предметы</span><span id="caseCountTag">◈ кейсы</span><span>❄️ Зимний ивент</span><span>⚡ Апгрейд</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div><div class="hero-skin"><div id="heroSkinArt"></div></div><div class="hero-float hero-float-top">★ RARE DROP</div><div class="hero-float hero-float-bottom">BRUH <b>CASES</b></div></div></section><div class="section-heading"><div><span class="eyebrow">YOUR INVENTORY</span><h2>ТВОЯ СТАТИСТИКА</h2></div><span class="section-note">Обновляется в реальном времени</span></div><div class="grid dashboard" id="dashboard"><div class="card"><small class="muted">ПРЕДМЕТОВ В ИНВЕНТАРЕ</small><div class="result" id="statItems">0</div></div><div class="card"><small class="muted">ОБЩАЯ СТОИМОСТЬ</small><div class="result" id="statValue">0 ₽</div></div><div class="card"><small class="muted">ТВОЙ БАЛАНС</small><div class="result" id="statBalance">2500 ₽</div></div></div><div class="quick-actions" aria-label="Быстрые действия"><button onclick="window.switchTab('cases',true)"><span>▣</span><b>Открыть кейсы</b><small>Выбрать дроп</small></button><button onclick="window.switchTab('upgrade',true)"><span>↗</span><b>Апгрейд</b><small>Улучшить предмет</small></button><button onclick="window.switchTab('inventory',true)"><span>◈</span><b>Инвентарь</b><small>Твои предметы</small></button><button onclick="window.switchTab('daily',true)"><span>✦</span><b>Награды</b><small>Забрать бонус</small></button></div>
 <nav class="tabs">
 <button class="active" data-tab="cases"><span>▦</span> Кейсы</button><button data-tab="profile"><span>♙</span> Профиль</button><button data-tab="upgrade"><span>⚡</span> Апгрейд</button><button data-tab="inventory"><span>◈</span> Инвентарь</button><button data-tab="collection"><span>▤</span> Коллекция</button><button data-tab="ref"><span>♧</span> Рефералы</button><button data-tab="pass"><span>🏆</span> Battle Pass</button><button data-tab="jackpot"><span>🎰</span> Джекпот</button><button data-tab="market"><span>🛒</span> Рынок</button><button data-tab="daily"><span>🎁</span> Бонус</button><button data-tab="admin"><span>⚙</span> Админ</button>
 </nav>
@@ -1766,7 +1859,7 @@ function renderProfile(){
  const showcase=state.inventory.map(id=>catalog[id]).filter(Boolean).sort((a,b)=>b.value-a.value).slice(0,3);
  const showcaseGrid=document.getElementById("profileShowcaseGrid");
  document.getElementById("profileShowcaseCount").textContent=state.inventory.length+" в инвентаре";
- showcaseGrid.innerHTML=showcase.length?showcase.map((item,i)=>'<article class="profile-showcase-item"><div class="profile-showcase-art">'+itemArt(item)+'</div><div class="profile-showcase-info"><small>ТОП '+(i+1)+' · '+escapeHTML(rarityName(item.rarity))+'</small><b>'+escapeHTML(item.name)+'</b><strong>'+item.value.toLocaleString("ru-RU")+' ₽</strong></div></article>').join(""):'<div class="inventory-empty">Витрина пока пуста. Открой кейс и найди свой первый предмет!</div>';
+ showcaseGrid.innerHTML=showcase.length?showcase.map((item,i)=>'<article class="profile-showcase-item bruh-skin-card rarity-'+item.rarity+'">'+skinCardBody(item,{status:"ТОП "+(i+1),priceLabel:"СТОИМОСТЬ"})+'</article>').join(""):'<div class="inventory-empty">Витрина пока пуста. Открой кейс и найди свой первый предмет!</div>'
  document.getElementById("profileCases").textContent=state.stats.cases;
  document.getElementById("profileUpgrades").textContent=state.stats.upgrades;
  document.getElementById("profileWins").textContent=state.stats.wins;
@@ -2053,14 +2146,14 @@ function renderBruhPriceRegister(){
  const list=catalog.slice(0,50);
  const rows=list.map((item,index)=>{
   const q=item.marketQuote,price=Math.floor(Number(item.value)||0);
-  const status=q?'<span style="color:#36c98b">LIS-SKINS · '+escapeHTML(q.wear)+'</span>':item.marketPriceStatus==="out_of_stock"?'<span style="color:#e6ad58">Нет в наличии</span>':'<span style="color:#aab4c3">Нужна точная проверка</span>';
+  const status=item.marketPriceStatus==="verified"&&q?'<span style="color:#36c98b">'+escapeHTML(q.source||"Проверено")+' · '+escapeHTML(q.wear||"")+'</span>':item.marketPriceStatus==="reference"&&q?'<span style="color:#e6ad58">Ориентир · фаза не уточнена</span>':item.marketPriceStatus==="out_of_stock"?'<span style="color:#e6ad58">Нет в наличии</span>':'<span style="color:#aab4c3">Нужна точная проверка</span>';
   const source=q?'<a href="'+escapeHTML(q.url)+'" target="_blank" rel="noopener" style="color:#8fc7ff">Источник</a>':'—';
-  return '<tr><td style="padding:7px;border-bottom:1px solid #ffffff14">'+(index+1)+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14;white-space:nowrap">'+escapeHTML(item.name)+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14;text-align:right;white-space:nowrap">'+price.toLocaleString("ru-RU")+' ₽</td><td style="padding:7px;border-bottom:1px solid #ffffff14;white-space:nowrap">'+status+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14">'+source+'</td></tr>';
+  const note=q?.note?'<small style="display:block;max-width:280px;white-space:normal;color:#aab4c3">'+escapeHTML(q.note)+'</small>':"";
+  return '<tr><td style="padding:7px;border-bottom:1px solid #ffffff14">'+(index+1)+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14;white-space:nowrap">'+escapeHTML(item.name)+note+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14;text-align:right;white-space:nowrap">'+price.toLocaleString("ru-RU")+' ₽</td><td style="padding:7px;border-bottom:1px solid #ffffff14;white-space:nowrap">'+status+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14">'+source+'</td></tr>';
  }).join("");
- const verified=list.filter(x=>x.marketQuote).length;
- root.innerHTML='<div style="font-size:12px;color:#aab4c3;margin:10px 0">Подтверждено котировками: '+verified+' / '+list.length+'. Остальные цены не выдаются за проверенные.</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="padding:7px;text-align:left">№</th><th style="padding:7px;text-align:left">Предмет</th><th style="padding:7px;text-align:right">Цена</th><th style="padding:7px;text-align:left">Статус / износ</th><th style="padding:7px;text-align:left">Ссылка</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ const verified=list.filter(x=>x.marketPriceStatus==="verified"&&x.marketQuote).length,reference=list.filter(x=>x.marketPriceStatus==="reference"&&x.marketQuote).length;
+ root.innerHTML='<div style="font-size:12px;color:#aab4c3;margin:10px 0">Подтверждённые котировки: '+verified+' / '+list.length+' · ориентировочные цены: '+reference+'. Неуточнённые фазы и товары без наличия не выдаются за точные котировки.</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="padding:7px;text-align:left">№</th><th style="padding:7px;text-align:left">Предмет</th><th style="padding:7px;text-align:right">Цена</th><th style="padding:7px;text-align:left">Статус / износ</th><th style="padding:7px;text-align:left">Ссылка</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
-
 function renderMarket(){
  const listings=state.market.listings,sort=document.getElementById("marketSort")?.value||"new",rarity=document.getElementById("marketRarity")?.value||"all";
  const filtered=listings.filter(l=>rarity==="all"||catalog[l.itemId]?.rarity===rarity);
@@ -2072,7 +2165,7 @@ function renderMarket(){
  document.getElementById("marketListBtn").disabled=!state.inventory.some(id=>!catalog[id].seasonExclusive);
   updateMarketPriceLimit();
  document.getElementById("marketCount").textContent=rarity==="all"?listings.length+" предложений":"Показано "+sorted.length+" из "+listings.length+" лотов";
- document.getElementById("marketListings").innerHTML=sorted.length?sorted.map(l=>{const item=catalog[l.itemId],own=l.owner==="player";return '<div class="skin-card market-card"><div class="skin-art '+item.rarity+'">'+itemArt(item)+'</div><h3>'+escapeHTML(item.name)+'</h3><div class="'+item.rarity+'">'+rarityName(item.rarity)+'</div><div class="market-price">'+l.price.toLocaleString("ru-RU")+' ₽</div><div class="market-seller">Продавец: '+escapeHTML(l.seller)+'</div><button class="'+(own?'':'primary')+'" '+(own?'disabled':'')+' onclick="buyMarketListing('+l.id+')">'+(own?'ТВОЙ ЛОТ':'КУПИТЬ')+'</button></div>'}).join(""):'<div class="market-empty">'+(listings.length?'В этой редкости пока нет лотов. Попробуй другой фильтр.':'Пока нет объявлений. Выставь первый скин!')+'</div>';
+ document.getElementById("marketListings").innerHTML=sorted.length?sorted.map(l=>{const item=catalog[l.itemId],own=l.owner==="player";return '<article class="bruh-skin-card market-card rarity-'+item.rarity+'">'+skinCardBody(item,{price:l.price,priceLabel:"ЦЕНА ЛОТА",status:own?"МОЙ ЛОТ":l.owner==="bot"?"ПРЕДЛОЖЕНИЕ БОТА":"ОТ ИГРОКА"})+'<div class="market-seller">Продавец: '+escapeHTML(l.seller)+'</div><button type="button" class="bruh-skin-market-action '+(own?'':'primary')+'" '+(own?'disabled':'')+' onclick="buyMarketListing('+l.id+')">'+(own?'ТВОЙ ЛОТ':'КУПИТЬ')+'</button></article>'}).join(""):'<div class="market-empty">'+(listings.length?'В этой редкости пока нет лотов. Попробуй другой фильтр.':'Пока нет объявлений. Выставь первый скин!')+'</div>'
  const mine=listings.filter(l=>l.owner==="player");
  document.getElementById("marketOwnListings").innerHTML=mine.length?mine.map(l=>{const item=catalog[l.itemId],offer=marketBotOffer(item,l.price);return '<div class="market-own-row"><span><b>'+escapeHTML(item.name)+'</b><small>Цена лота: '+l.price.toLocaleString("ru-RU")+' ₽ · выплата бота: '+offer.toLocaleString("ru-RU")+' ₽ (без комиссии)</small></span><div class="market-own-actions"><button class="primary" onclick="sellMarketListingToBot('+l.id+')">🤖 ПРОДАТЬ БОТУ</button><button onclick="cancelMarketListing('+l.id+')">СНЯТЬ ЛОТ</button></div></div>'}).join(""):'<p class="muted">У тебя пока нет активных объявлений.</p>';
  renderBruhPriceRegister();
@@ -2085,6 +2178,7 @@ document.getElementById("marketListBtn").onclick=()=>{const rawIndex=document.ge
 document.getElementById("marketSort").onchange=renderMarket;document.getElementById("marketRarity").onchange=renderMarket;
 
 function render(){
+ const catalogCountTag=document.getElementById("catalogCountTag"),caseCountTag=document.getElementById("caseCountTag");if(catalogCountTag)catalogCountTag.textContent="✦ "+catalog.length+" предметов";if(caseCountTag)caseCountTag.textContent="◈ "+cases.length+" кейсов";
  const caseGrid=document.getElementById("caseGrid");if(caseGrid){caseGrid.innerHTML=cases.map((c,i)=>`<div class="card case-card case-tone-${i%4} ${i>=20?"winter-case-card":""}"><div class="case-card-top"><span class="case-index">${i>=20?"❄️ WINTER EVENT":"CASE / "+String(i+1).padStart(2,"0")}</span><span class="case-mark">${i>=20?"✦ LIMITED":"✦ DROP"}</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>₽</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`).join("");}
  document.getElementById("cases").classList.remove("case-view-active");
  document.getElementById("balance").textContent=state.balance.toLocaleString("ru-RU");
@@ -2092,7 +2186,7 @@ function render(){
  const inventoryValue=state.inventory.reduce((sum,id)=>sum+catalog[id].value,0);document.getElementById("inventorySummary").textContent=state.inventory.length+" шт. • оценка "+inventoryValue.toLocaleString("ru-RU")+" ₽";document.getElementById("statItems").textContent=state.inventory.length;document.getElementById("statValue").textContent=inventoryValue.toLocaleString("ru-RU")+" ₽";document.getElementById("statBalance").textContent=state.balance.toLocaleString("ru-RU")+" ₽";
  renderInventory();renderProfile();renderPass();renderJackpot();renderMarket();
  const ownedCounts=new Array(catalog.length).fill(0);state.inventory.forEach(id=>{if(ownedCounts[id]!==undefined)ownedCounts[id]++});
- const uniqueOwned=state.collectionSeen.length;renderCollectionRewards(uniqueOwned,catalog.length);document.getElementById("collectionGrid").innerHTML=catalog.map((x,i)=>{const seen=state.collectionSeen.includes(i);return `<div class="skin-card ${seen?"collection-owned":"collection-locked"}"><div class="skin-art ${x.rarity}">${itemArt(x)}</div><h3>${x.name}</h3><div class="${x.rarity}">${rarityName(x.rarity)}</div><div class="price">${x.value.toLocaleString("ru-RU")} ₽</div><small class="muted">${seen?"✓ Найден":"🔒 Ещё не найден"} · ${ownedCounts[i]} в инвентаре</small></div>`}).join("");
+ const uniqueOwned=state.collectionSeen.length;renderCollectionRewards(uniqueOwned,catalog.length);document.getElementById("collectionGrid").innerHTML=catalog.map((x,i)=>{const seen=state.collectionSeen.includes(i);return '<article class="bruh-skin-card collection-skin-card rarity-'+x.rarity+' '+(seen?"collection-owned":"collection-locked")+'">'+skinCardBody(x,{status:seen?"НАЙДЕН":"ЕЩЁ НЕ ОТКРЫТ",extra:"В ИНВЕНТАРЕ: "+ownedCounts[i]})+'</article>'}).join("");
  const opts=state.inventory.map((x,i)=>`<option value="${i}">${catalog[x].name} — ${catalog[x].value} ₽</option>`).join("");
  const oldSource=document.getElementById("upgradeItem").value,oldTarget=document.getElementById("targetItem").value;
  document.getElementById("upgradeItem").innerHTML=opts||"<option value=''>Нет предметов</option>";
@@ -2122,14 +2216,14 @@ function renderUpgradePanels(){
  const q=(document.getElementById("upgradeTargetSearch").value||"").toLowerCase().trim();
  const batch=Number(document.getElementById("upgradeBatchSize").value||1);
  document.getElementById("upgradeSourceCount").textContent=state.inventory.length+" предметов";
- sg.innerHTML=state.inventory.length?state.inventory.map((id,n)=>{const x=catalog[id],checked=upgradeSourceSelection.has(n);if(x.seasonExclusive)return '<button class="upgrade-choice" disabled title="Сезонный эксклюзив защищён от расходования в апгрейде"><div class="skin-art '+x.rarity+'">'+itemArt(x)+'</div><span class="upgrade-choice-name">'+x.name+'</span><span class="upgrade-choice-price">'+x.value.toLocaleString("ru-RU")+' ₽</span><span class="upgrade-source-check">✦ SEASON EXCLUSIVE</span></button>';return '<button class="upgrade-choice '+(checked?'selected':'')+'" onclick="selectUpgradeSource('+n+')"><div class="skin-art '+x.rarity+'">'+itemArt(x)+'</div><span class="upgrade-choice-name">'+x.name+'</span><span class="upgrade-choice-price">'+x.value.toLocaleString("ru-RU")+' ₽</span><span class="upgrade-source-check">'+(checked?'✓ В ставке':'+ Добавить в ставку')+'</span></button>'}).join(""):'<div class="inventory-empty">Инвентарь пуст. Сначала открой кейс.</div>';
+ sg.innerHTML=state.inventory.length?state.inventory.map((id,n)=>{const x=catalog[id],checked=upgradeSourceSelection.has(n);if(x.seasonExclusive)return '<button type="button" class="bruh-skin-card upgrade-choice rarity-'+x.rarity+'" disabled title="Сезонный эксклюзив защищён от расходования в апгрейде">'+skinCardBody(x,{status:"SEASON EXCLUSIVE"})+'</button>';return '<button type="button" class="bruh-skin-card upgrade-choice rarity-'+x.rarity+' '+(checked?"selected":"")+'" onclick="selectUpgradeSource('+n+')">'+skinCardBody(x,{status:checked?"В СТАВКЕ":"ДОБАВИТЬ В СТАВКУ"})+'</button>'}).join(""):'<div class="inventory-empty">Инвентарь пуст. Сначала открой кейс.</div>';
  const maxValue=selected.length?Math.max(...selected.map(i=>catalog[state.inventory[i]].value)):0;
  const rarity=document.getElementById("upgradeTargetRarity").value;
  const minTargetValue=Math.ceil(maxValue*upgradeMultiplier);
  const list=selected.length?catalog.map((x,id)=>({x,id})).filter(o=>!o.x.seasonExclusive&&o.x.value>=minTargetValue&&(rarity==="all"||o.x.rarity===rarity)&&o.x.name.toLowerCase().includes(q)).sort((a,b)=>a.x.value-b.x.value||a.x.name.localeCompare(b.x.name,"ru")):[];
  document.getElementById("upgradeTargetCount").textContent=selected.length?(list.length+" дропов · от "+minTargetValue.toLocaleString("ru-RU")+" ₽"):"Сначала выбери ставку";
  document.getElementById("upgradeMultiplierHint").textContent=selected.length?"Выбери дроп от "+minTargetValue.toLocaleString("ru-RU")+" ₽ — это ×"+upgradeMultiplier+" от самой дорогой ставки.":"Сначала выбери скин из инвентаря. Покажу только дропы от ×"+upgradeMultiplier+" его стоимости.";
- tg.innerHTML=selected.length?list.map(o=>'<button class="upgrade-choice '+(String(o.id)===ti?'selected':'')+'" onclick="selectUpgradeTarget('+o.id+')"><div class="skin-art '+o.x.rarity+'">'+itemArt(o.x)+'</div><span class="upgrade-choice-name">'+o.x.name+'</span><span class="upgrade-choice-price">'+o.x.value.toLocaleString("ru-RU")+' ₽</span><span class="upgrade-source-check">ЦЕЛЬ ×'+upgradeMultiplier+'</span></button>').join("")||'<div class="inventory-empty">Нет дропов от '+minTargetValue.toLocaleString("ru-RU")+' ₽. Выбери меньший коэффициент или другую редкость.</div>':'<div class="inventory-empty">Сначала выбери исходный скин. Здесь появятся дропы, подходящие под выбранный коэффициент.</div>';
+ tg.innerHTML=selected.length?list.map(o=>'<button type="button" class="bruh-skin-card upgrade-choice rarity-'+o.x.rarity+' '+(String(o.id)===ti?"selected":"")+'" onclick="selectUpgradeTarget('+o.id+')">'+skinCardBody(o.x,{status:"ЦЕЛЬ ×"+upgradeMultiplier})+'</button>').join("")||'<div class="inventory-empty">Нет дропов от '+minTargetValue.toLocaleString("ru-RU")+' ₽. Выбери меньший коэффициент или другую редкость.</div>':'<div class="inventory-empty">Сначала выбери исходный скин. Здесь появятся дропы, подходящие под выбранный коэффициент.</div>';
  document.getElementById("upgradeBatchHint").textContent="Выбрано "+selected.length+" из "+batch+" • "+(selected.length===batch?"готово к запуску":"нужно выбрать "+Math.max(0,batch-selected.length)+" предмет(а)");
  document.getElementById("upgradeItem").value=si;
 }
@@ -2313,7 +2407,7 @@ window.showCaseDetails=i=>{
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
  document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
- document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id],chance=d.weight/total*100;return '<div class="drop-preview-card"><div class="skin-art '+item.rarity+'">'+itemArt(item)+'</div><h3>'+item.name+'</h3><div class="drop-preview-rarity '+item.rarity+'">'+rarityName(item.rarity)+'</div><div class="drop-preview-price">'+item.value.toLocaleString("ru-RU")+' ₽</div><div class="drop-preview-chance"><small>ШАНС ВЫПАДЕНИЯ</small>'+Number(chance.toFixed(4)).toLocaleString("ru-RU")+'%</div></div>'}).join("");
+ document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id],chance=d.weight/total*100;return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'<div class="drop-preview-chance"><small>ШАНС ВЫПАДЕНИЯ</small>'+Number(chance.toFixed(4)).toLocaleString("ru-RU")+'%</div></article>'}).join("");
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
  track.innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>makeReelItem(d.id)).join("");
