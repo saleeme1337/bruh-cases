@@ -1932,7 +1932,7 @@ function renderInventory(){
  inventorySelection=new Set([...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length));
  let rows=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(query));
  if(sort==="price-desc")rows.sort((a,b)=>b.item.value-a.item.value);else if(sort==="price-asc")rows.sort((a,b)=>a.item.value-b.item.value);else if(sort==="name")rows.sort((a,b)=>a.item.name.localeCompare(b.item.name,"ru"));else rows.sort((a,b)=>b.index-a.index);
- document.getElementById("inventoryList").innerHTML=rows.length?rows.map(({id,index,item})=>'<div class="item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="skin-art" style="width:82px;height:62px;flex:0 0 82px;margin:0">'+itemArt(item)+'</div><span>'+escapeHTML(item.name)+(item.seasonExclusive?' <small class="season-inventory-lock">✦ SEASON 01</small>':'')+'<br><small class="'+item.rarity+'">'+rarityName(item.rarity)+'</small><label class="inventory-select"><input type="checkbox" '+(item.seasonExclusive?"disabled":"")+' '+(inventorySelection.has(index)?"checked":"")+' onchange="toggleInventorySelection('+index+',this.checked)"> Выбрать</label></span></div><span style="text-align:right;white-space:nowrap"><b>'+item.value.toLocaleString("ru-RU")+' ₽</b><br><button type="button" class="inventory-details-btn" onclick="openInventoryItem('+index+')">ПОДРОБНЕЕ</button><button class="sell-btn" '+(item.seasonExclusive?"disabled title=\"Сезонный эксклюзив нельзя продать\"":"")+' onclick="sellItem('+index+')">Продать за '+Math.floor(item.value*1)+' ₽</button></span></div>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+'</div>';
+ document.getElementById("inventoryList").innerHTML=rows.length?rows.map(({id,index,item})=>'<div class="item"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="skin-art" style="width:82px;height:62px;flex:0 0 82px;margin:0">'+itemArt(item)+'</div><span>'+escapeHTML(item.name)+(item.seasonExclusive?' <small class="season-inventory-lock">✦ SEASON 01</small>':'')+'<br><small class="'+item.rarity+'">'+rarityName(item.rarity)+'</small><label class="inventory-select"><input type="checkbox" '+(item.seasonExclusive?"disabled":"")+' '+(inventorySelection.has(index)?"checked":"")+' onchange="toggleInventorySelection('+index+',this.checked)"> Выбрать</label></span></div><span style="text-align:right;white-space:nowrap"><b>'+item.value.toLocaleString("ru-RU")+' ₽</b><br><button type="button" class="inventory-details-btn" onclick="openInventoryItem('+index+')">ПОДРОБНЕЕ</button><button class="sell-btn" '+(item.seasonExclusive?"disabled title=\"Сезонный эксклюзив нельзя продать\"":"")+' onclick="sellItem('+index+')">Продать за '+Math.floor(item.value*.8)+' ₽</button></span></div>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+'</div>';
  updateInventoryActions();
 }
 let inventoryModalOpener=null;
@@ -1944,9 +1944,9 @@ window.openInventoryItem=index=>{
  document.getElementById("inventoryItemTitle").textContent=item.name;
  const rarity=document.getElementById("inventoryItemRarity");rarity.textContent=rarityName(item.rarity);rarity.className="inventory-detail-rarity "+item.rarity;
  document.getElementById("inventoryItemValue").textContent=item.value.toLocaleString("ru-RU")+" ₽";
- document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value*1).toLocaleString("ru-RU")+" ₽";
+ document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value*.8).toLocaleString("ru-RU")+" ₽";
  document.getElementById("inventoryItemNote").textContent=item.seasonExclusive?"Сезонный эксклюзив. Его нельзя продать или использовать в обмене.":"Продажа из инвентаря приносит 100% базовой стоимости. Выкуп лота ботом на рынке рассчитывается отдельно.";
- const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value*1).toLocaleString("ru-RU")+" ₽";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
+ const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value*.8).toLocaleString("ru-RU")+" ₽";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
  inventoryModalOpener=document.activeElement;
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
  document.querySelector("#inventoryItemModal .case-details-close")?.focus();
@@ -1970,7 +1970,7 @@ document.addEventListener("keydown",e=>{
 function updateInventoryActions(){
  const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
  const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
- const selectedItems=selected.map(i=>catalog[state.inventory[i]]).filter(Boolean),selectedValue=selectedItems.reduce((sum,item)=>sum+item.value,0),selectedPayout=selectedItems.reduce((sum,item)=>sum+Math.floor(item.value*1),0);if(info)info.textContent="Выбрано: "+count+" · оценка "+selectedValue.toLocaleString("ru-RU")+" ₽ · продажа "+selectedPayout.toLocaleString("ru-RU")+" ₽";
+ const selectedItems=selected.map(i=>catalog[state.inventory[i]]).filter(Boolean),selectedValue=selectedItems.reduce((sum,item)=>sum+item.value,0),selectedPayout=selectedItems.reduce((sum,item)=>sum+Math.floor(item.value*.8),0);if(info)info.textContent="Выбрано: "+count+" · оценка "+selectedValue.toLocaleString("ru-RU")+" ₽ · продажа "+selectedPayout.toLocaleString("ru-RU")+" ₽";
  if(sell)sell.disabled=count===0||caseOpening||upgradeRunning;
  if(clear)clear.disabled=count===0;
  const allBtn=document.getElementById("inventorySelectAll");if(allBtn){const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));allBtn.textContent=allVisible?"СНЯТЬ ВЫБОР":"ВЫБРАТЬ ВСЁ";allBtn.disabled=visible.length===0||caseOpening||upgradeRunning;}
@@ -1994,13 +1994,13 @@ function sellSelectedItems(){
  if(caseOpening||upgradeRunning)return;
  const indexes=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&catalog[state.inventory[i]]&&!catalog[state.inventory[i]].seasonExclusive).sort((a,b)=>b-a);
  if(!indexes.length)return;
- const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value*1),0);
+ const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value*.8),0);
  const valuable=indexes.map(i=>catalog[state.inventory[i]]).filter(item=>item.value>=10000);
  let confirmText="Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" ₽?";
  if(valuable.length)confirmText+="\\n\\nВНИМАНИЕ: среди них дорогие предметы:\\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\\n")+"\\n\\nПродажа необратима. Продолжить?";
  if(!window.confirm(confirmText))return;
  let payout=0;upgradeSourceSelection.clear();
- indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*1);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
+ indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value*.8);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
  state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Массовая продажа: "+indexes.length+" предметов","+"+payout.toLocaleString("ru-RU")+" ₽");
  inventorySelection.clear();document.getElementById("dropResult").textContent="Продано предметов: "+indexes.length+" • +"+payout.toLocaleString("ru-RU")+" ₽";
@@ -2150,7 +2150,7 @@ function updateChance(){
  renderUpgradePanels();
 }
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value*1).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*1);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
+window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value*.8).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value*.8);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
 function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error("У кейса нет списка предметов");const valid=drops.filter(d=>d&&Number.isInteger(d.id)&&catalog[d.id]&&Number.isFinite(d.weight)&&d.weight>0);const total=valid.reduce((sum,d)=>sum+d.weight,0);if(!total)throw new Error("Некорректные веса дропа");let roll=Math.random()*total;for(const drop of valid){roll-=drop.weight;if(roll<0)return drop.id}return valid[valid.length-1].id}
 let caseOpening=false;
 let soundEnabled=true,vibrationEnabled=true,liteEffectsEnabled=false;
@@ -2223,7 +2223,7 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" ₽";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
- document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*1).toLocaleString("ru-RU")+" ₽";
+ document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value*.8).toLocaleString("ru-RU")+" ₽";
  document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
@@ -2235,7 +2235,7 @@ function finishCaseModal(id,caseIndex){
 }
 function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return;
- const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value*1);
+ const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value*.8);
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
  keepBtn.disabled=true;sellBtn.disabled=true;
  state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
@@ -2732,7 +2732,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
  const steamCacheKey="bruhSteamMarketCache2026";
  const skinportCacheKey="bruhSkinportMarketCache2026";
  const fxKey="bruhUsdRubRateCache2026";
- const priceSnapshotKey="bruhVerifiedMarketPricesV2";
+ const priceSnapshotKey="bruhVerifiedMarketPricesV3";
  const cacheMs=10*60*1000;
  function status(t){const e=document.getElementById("steamSyncStatus");if(e)e.textContent=t}
  function escHtml(s){return String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
@@ -2759,12 +2759,13 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
  function applySavedPrices(){
   try{
    const saved=JSON.parse(localStorage.getItem(priceSnapshotKey)||"null");
-   if(!saved||!saved.items||typeof saved.items!=="object")return;
+   if(!saved||saved.schema!==3||!saved.items||typeof saved.items!=="object")return;
    let applied=0;
    for(const item of window.catalog){
     const row=saved.items[item.name];
     if(!row||!Number.isFinite(Number(row.price))||Number(row.price)<=0||row.wear!=="Minimal Wear")continue;
-    item.value=rub(row.price);item.marketPriceSource=row.source||"Сохранённый снимок";
+    if(row.source!=="Skinport")continue;
+    item.value=rub(row.price);item.marketPriceSource="Skinport";item.marketPricePhase=row.phase||"";
     item.marketPriceUpdatedAt=Number(row.updatedAt)||saved.time||0;item.marketPriceWear="Minimal Wear";applied++;
    }
    if(applied)window.bruhMarketPricesLoaded=applied;
@@ -2775,7 +2776,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   const market=document.getElementById("marketListings")?.closest("section");
   if(!market)return;
   const panel=document.createElement("div");panel.id="steamPriceSync";
-  panel.innerHTML="<div class=\"steam-sync-head\"><div><div class=\"steam-sync-title\">🌐 РЫНОЧНЫЕ ЦЕНЫ CS2</div><div class=\"steam-sync-meta\">Только Minimal Wear · рубли · Skinport + Steam</div></div><button id=\"steamSyncButton\" type=\"button\">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id=\"steamSyncStatus\" class=\"steam-sync-status\">Сверяем точные названия и качество Minimal Wear. Неподтверждённые предметы не получают выдуманную котировку.</div><div class=\"steam-sync-meta\">Эксклюзивы и авторские BRUH-предметы учитываются в реестре отдельно, без фиктивной биржевой цены.</div><details id=\"bruhSkinRegistry\" style=\"margin-top:12px\"><summary style=\"cursor:pointer;padding:10px;border:1px solid #344258;border-radius:9px;font-weight:800\">📚 ПОЛНЫЙ РЕЕСТР ПРЕДМЕТОВ</summary><div id=\"bruhSkinRegistryBody\" style=\"padding:8px 0\"></div></details>";
+  panel.innerHTML="<div class=\"steam-sync-head\"><div><div class=\"steam-sync-title\">🌐 РЫНОЧНЫЕ ЦЕНЫ CS2</div><div class=\"steam-sync-meta\">Только Minimal Wear · рубли · Skinport (cash-маркет)</div></div><button id=\"steamSyncButton\" type=\"button\">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id=\"steamSyncStatus\" class=\"steam-sync-status\">Сверяем точные названия и качество Minimal Wear. Неподтверждённые предметы не получают выдуманную котировку.</div><div class=\"steam-sync-meta\">Котировки берутся с cash-маркета Skinport. Steam не усредняется с cash-ценами. Doppler-фазы проверяются отдельно. Эксклюзивы и авторские BRUH-предметы не переоцениваются.</div><details id=\"bruhSkinRegistry\" style=\"margin-top:12px\"><summary style=\"cursor:pointer;padding:10px;border:1px solid #344258;border-radius:9px;font-weight:800\">📚 ПОЛНЫЙ РЕЕСТР ПРЕДМЕТОВ</summary><div id=\"bruhSkinRegistryBody\" style=\"padding:8px 0\"></div></details>";
   const anchor=market.querySelector(".market-create");
   if(anchor)market.insertBefore(panel,anchor);else market.prepend(panel);
   document.getElementById("steamSyncButton").addEventListener("click",sync);
@@ -2829,8 +2830,14 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   if(/battle scarred/.test(raw))return "Battle-Scarred";
   return "";
  }
- function findMatch(rows,base,field,wear){
-  const matches=rows.filter(x=>(x.name===base||x.name.startsWith(base+" ("))&&wearOf(x)===wear);
+ function findMatch(rows,base,field,wear,phase){
+  const matches=rows.filter(x=>{
+   const name=String(x.name||"");
+   if(!(name===base||name.startsWith(base+" ("))||wearOf(x)!==wear)return false;
+   if(!phase)return true;
+   const phaseText=(name+" "+String(x.version||"")).toLowerCase();
+   return phaseText.includes("("+phase.toLowerCase()+")")||phaseText.includes(phase.toLowerCase());
+  });
   const valid=matches.filter(x=>Number(x[field])>0);
   if(!valid.length)return null;
   return valid.reduce((a,b)=>a[field]<=b[field]?a:b);
@@ -2839,40 +2846,23 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   const btn=document.getElementById("steamSyncButton");if(!btn||btn.disabled)return;
   btn.disabled=true;btn.textContent="ЗАГРУЖАЮ...";
   try{
-   status("Запрашиваю актуальные цены Skinport и Steam...");
-   const results=await Promise.allSettled([getSkinport(),getSteam()]);
-   const skinport=results[0].status==="fulfilled"?results[0].value:[];
-   const steamResult=results[1].status==="fulfilled"?results[1].value:null;
-   const steam=steamResult?.rows||[];
-   let rate=null;
-   if(steam.length){try{rate=await getRate()}catch(e){}}
-   const updatedNames=[],unmatchedNames=[],conflictNames=[];
-   const sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
+   status("Запрашиваю актуальные котировки Skinport в рублях...");
+   const skinport=await getSkinport();
+   const updatedNames=[],unmatchedNames=[];
+   const snapshot={};
    const snapshot={};
    for(const item of window.catalog){
     const catalogIndex=window.catalog.indexOf(item);
     if(item.name==="★ BRUH Relic | One of One"||item.seasonExclusive)continue;
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
-    const sp=findMatch(skinport,base,"price","Minimal Wear");
-    const st=rate?findMatch(steam,base,"price","Minimal Wear"):null;
-    const candidates=[];
-    if(sp)candidates.push({price:sp.price,source:"Skinport",updatedAt:sp.updatedAt||0});
-    if(st)candidates.push({price:(st.price/100)*rate,source:"Steam",updatedAt:st.updatedAt||steamResult?.generatedAt||0});
-    if(!candidates.length){unmatchedNames.push(item.name);continue}
-    let chosen;
-    if(candidates.length===2){
-     const low=Math.min(candidates[0].price,candidates[1].price),high=Math.max(candidates[0].price,candidates[1].price);
-     if(high/Math.max(1,low)>1.35){conflictNames.push(item.name);continue}
-     chosen={price:(candidates[0].price+candidates[1].price)/2,source:"Skinport + Steam",updatedAt:Math.max(candidates[0].updatedAt,candidates[1].updatedAt)};
-     sourceCounts["Оба источника"]++;
-    }else{
-     chosen=candidates[0];sourceCounts[chosen.source]++;
-    }
-    const price=rub(chosen.price);
-    item.value=price;item.marketPriceSource=chosen.source;item.marketPriceUpdatedAt=chosen.updatedAt||Date.now()/1000;
-    item.marketPriceName=base;item.marketPriceWear="Minimal Wear";
-    snapshot[item.name]={price,source:chosen.source,updatedAt:item.marketPriceUpdatedAt,wear:"Minimal Wear"};
+    const phase=mappingVersions[item.name]||"";
+    const quote=findMatch(skinport,base,"price","Minimal Wear",phase);
+    if(!quote){unmatchedNames.push(item.name);continue}
+    const price=rub(quote.price);
+    item.value=price;item.marketPriceSource="Skinport";item.marketPriceUpdatedAt=quote.updatedAt||Date.now()/1000;
+    item.marketPriceName=base;item.marketPriceWear="Minimal Wear";item.marketPricePhase=phase;
+    snapshot[item.name]={price,source:"Skinport",updatedAt:item.marketPriceUpdatedAt,wear:"Minimal Wear",phase};
     updatedNames.push(item.name);
    }
    if(!updatedNames.length){
@@ -2883,19 +2873,17 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    }
    let previous={};
    try{previous=JSON.parse(localStorage.getItem(priceSnapshotKey)||"null")?.items||{}}catch(e){}
-   const merged={...previous,...snapshot};
+   const merged={...snapshot};
    const savedAt=Date.now();
-   localStorage.setItem(priceSnapshotKey,JSON.stringify({time:savedAt,items:merged}));
+   localStorage.setItem(priceSnapshotKey,JSON.stringify({schema:3,time:savedAt,items:merged}));
    renderSkinRegistry();
    if(typeof render==="function"){
     render();
     const modal=document.getElementById("caseModal");
     if(window.selectedCaseIndex!==null&&window.selectedCaseIndex!==undefined&&modal?.classList.contains("show"))window.showCaseDetails(window.selectedCaseIndex);
    }
-   const errors=[];
-   if(results[0].status==="rejected")errors.push("Skinport недоступен");
-   if(results[1].status==="rejected")errors.push("Steam недоступен");
-   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", обе площадки — "+sourceCounts["Оба источника"]+". Расхождение больше 35% — "+conflictNames.length+". Нет котировки MW — "+unmatchedNames.length+". "+(conflictNames.length?"Неоднозначные цены не менялись: "+conflictNames.join(", ")+". ":"")+(errors.length?errors.join("; ")+". ":"")+"Цены сохранены на этом устройстве и загрузятся после перезапуска. Проверяем только Minimal Wear; кэш источников — 10 минут.");
+   cases.forEach(balanceCaseOdds);
+   status("Готово: обновлено "+updatedNames.length+" предметов по Skinport. Нет точной котировки Minimal Wear/фазы: "+unmatchedNames.length+". "+(unmatchedNames.length?"Не сопоставлены: "+unmatchedNames.join(", ")+". ":"")+"Котировки в рублях; Steam не смешивается с cash-ценами. Кейсы пересчитаны под новые цены. Снимок сохранён на этом устройстве.");
    btn.textContent="ОБНОВИТЬ ЦЕНЫ";
   }catch(err){
    status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Последние сохранённые цены не изменены.");
@@ -2903,6 +2891,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   }finally{btn.disabled=false}
  }
  applySavedPrices();
+ cases.forEach(balanceCaseOdds);
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addPanel,{once:true});else addPanel();
 })();
 </script>
