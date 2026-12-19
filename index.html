@@ -1851,7 +1851,34 @@ nav.tabs.app-sidebar::-webkit-scrollbar{display:none}nav.tabs.app-sidebar:before
 }
 @keyframes bruhWindowIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){@keyframes bruhWindowIn{from{opacity:1}to{opacity:1}}}
-</style></head>
+</style>
+<style id="bruh-case-single-screen">
+/* A chosen case becomes its own page: no catalog, missions, dashboard or site navigation around it. */
+body.case-open-view{overflow:hidden!important}
+.wrap.case-open-view{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+.wrap.case-open-view>.app-topbar,
+.wrap.case-open-view>.winter-snow,
+.wrap.case-open-view>.hero-banner,
+.wrap.case-open-view>.section-heading,
+.wrap.case-open-view>#dashboard,
+.wrap.case-open-view>.quick-actions,
+.wrap.case-open-view>nav.tabs,
+body.case-open-view .mobile-dock{display:none!important}
+.wrap.case-open-view>#cases{position:fixed!important;inset:0!important;z-index:26000!important;display:block!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% -12%,#183b3a 0,#0a121b 48%,#080d14 100%)!important}
+.wrap.case-open-view>#cases #caseModal.show{position:relative!important;inset:auto!important;z-index:auto!important;display:block!important;width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.wrap.case-open-view>#cases #caseModal .case-page-box{width:100%!important;max-width:1120px!important;min-height:100dvh!important;max-height:none!important;margin:0 auto!important;padding:clamp(16px,3vw,34px)!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.wrap.case-open-view>#cases #caseModal .case-page-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:8px 54px 16px 0;margin-bottom:12px;border-bottom:1px solid #ffffff20}
+.wrap.case-open-view>#cases #caseModal .case-details-close{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:13px;background:#1b2a35;border:1px solid #ffffff28;color:#fff;font-size:20px}
+.wrap.case-open-view>#cases #caseModal .case-possible-drops{margin-bottom:20px}
+@media(max-width:760px){
+ .wrap.case-open-view>#cases #caseModal .case-page-box{padding:calc(12px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))!important}
+ .wrap.case-open-view>#cases #caseModal .case-page-head{min-height:66px;padding-right:52px}
+ .wrap.case-open-view>#cases #caseModal .case-modal-kicker{font-size:9px}
+ .wrap.case-open-view>#cases #caseModal .case-page-head h2{font-size:23px;line-height:1.15}
+ .wrap.case-open-view>#cases #caseModal .case-modal-sub{font-size:11px}
+}
+</style>
+</head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
 <div class="winter-snow" aria-hidden="true"></div>
@@ -2715,6 +2742,8 @@ document.getElementById("keepDropBtn").onclick=()=>decideDrop("keep");
 document.getElementById("sellDropBtn").onclick=()=>decideDrop("sell");
 function closeCaseModal(){
  if(pendingDrop)return;
+ document.querySelector(".wrap")?.classList.remove("case-open-view");
+ document.body.classList.remove("case-open-view");
  const modal=document.getElementById("caseModal");
  modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  document.getElementById("cases").classList.remove("case-view-active");
@@ -2752,6 +2781,8 @@ window.showCaseDetails=i=>{
  document.getElementById("caseAgainBtn").disabled=true;
  document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("cases").classList.add("case-view-active");
+ document.querySelector(".wrap")?.classList.add("case-open-view");
+ document.body.classList.add("case-open-view");
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
  requestAnimationFrame(()=>document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
 };
