@@ -2719,7 +2719,6 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   "★ M9 Bayonet | Doppler Ruby":"★ M9 Bayonet | Doppler",
   "★ Sport Gloves | Pandora":"★ Sport Gloves | Pandora's Box",
   "★ Karambit | Crimson Web":"★ Karambit | Crimson Web",
-  "★ M9 Bayonet | Gamma Doppler":"★ M9 Bayonet | Gamma Doppler",
   "★ Sport Gloves | Vice":"★ Sport Gloves | Vice"
  };
  const mappingVersions={
@@ -2783,6 +2782,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   if(anchor)market.insertBefore(panel,anchor);else market.prepend(panel);
   document.getElementById("steamSyncButton").addEventListener("click",sync);
   renderSkinRegistry();
+  setTimeout(()=>{if(document.getElementById("steamSyncButton")&&!document.getElementById("steamSyncButton").disabled)sync()},900);
   if(window.bruhMarketPricesLoaded)status("Загружено сохранённых рыночных цен: "+window.bruhMarketPricesLoaded+". Нажми синхронизацию для проверки свежих котировок.");
  }
  async function getRate(){
