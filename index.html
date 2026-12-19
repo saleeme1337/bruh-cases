@@ -2139,10 +2139,10 @@ function getUpgradeChance(sourceIndex,targetIndex){
  const sourceId=state.inventory[sourceIndex],source=catalog[sourceId],target=catalog[targetIndex];
  if(!source||!target||!Number.isFinite(Number(source.value))||!Number.isFinite(Number(target.value))||Number(source.value)<=0||Number(target.value)<=0)return null;
  if(Number(target.value)<Number(source.value))return null;
- // 70% theoretical return: chance (%) = 70 × source value / target value.
- // No artificial 3% floor: it would make high-multiplier upgrades exploitable.
- const exactChance=Number(source.value)/Number(target.value)*70;
- return Math.min(90,Math.max(0,Number(exactChance.toFixed(4))));
+ // Честный ценовой шанс: стоимость ставки / стоимость выбранного дропа × 100.
+ // Поэтому точный ×2 = 50%, ×5 = 20%, ×10 = 10%; более дорогая цель снижает шанс.
+ const exactChance=Number(source.value)/Number(target.value)*100;
+ return Math.min(100,Math.max(0,Number(exactChance.toFixed(4))));
 }
 function updateChance(){
  const targetSelect=document.getElementById("targetItem"),chanceLine=document.getElementById("chance"),selected=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive),batch=Number(document.getElementById("upgradeBatchSize").value||1);
@@ -2159,7 +2159,7 @@ function updateChance(){
  const ti=targetSelect.value===""?-1:Number(targetSelect.value),targetOption=targetSelect.value!==""?targetSelect.options[targetSelect.selectedIndex]:null,chances=targetOption&&!targetOption.disabled?selected.map(i=>getUpgradeChance(i,ti)):[];
  const chance=chances.length===selected.length&&chances.length?chances[0]:null;
  const low=chances.length?Math.min(...chances):0,high=chances.length?Math.max(...chances):0;
- chanceLine.textContent=chance===null?(selected.length===batch?"Выбери подходящий дроп из списка справа.":"Выбери "+batch+" исходных предмет(а), затем дроп из списка справа."):"Выбран дроп ×"+upgradeMultiplier+" • шанс: "+(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high))+" • ожидаемая выплата около 70% ставки."; 
+ chanceLine.textContent=chance===null?(selected.length===batch?"Выбери подходящий дроп из списка справа.":"Выбери "+batch+" исходных предмет(а), затем дроп из списка справа."):"Выбран дроп ×"+upgradeMultiplier+" • шанс: "+(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high))+" • шанс рассчитан по фактической цене выбранного дропа."; 
  document.getElementById("upgradeChanceBig").textContent=chance===null?"—%":(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high));
  const insuranceHint=document.getElementById("upgradeInsuranceHint");
  if(insuranceHint){if(chance===null||chances.length!==selected.length)insuranceHint.textContent="Выбери исходные предметы и цель, чтобы рассчитать цену.";else{const fee=Math.ceil(selected.reduce((sum,index,position)=>sum+catalog[state.inventory[index]].value*.15*(1-chances[position]/100)*1.10,0));insuranceHint.textContent="15% шанс спасти каждый проигравший предмет · страховка: "+fee.toLocaleString("ru-RU")+" ₽."}}
