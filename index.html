@@ -1588,7 +1588,99 @@ button.bruh-skin-card.upgrade-choice:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:360px){.bruh-skin-grid,#marketListings,#collectionGrid{gap:6px}.bruh-skin-card{padding:7px}.bruh-skin-stage{height:76px}}
 @media(prefers-reduced-motion:reduce){.bruh-skin-card{transition:none!important}}
 
-</style></head>
+</style>
+<style id="bruh-redesign-v2">
+/* BRUH CASES — premium interface overhaul */
+:root{--bg:#080d13;--panel:#101923;--panel2:#152231;--red:#ed5363;--muted:#91a4b8;--gold:#f3c96b;--bruh-accent:#70e4c4;--line:#26394a}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% 0%,#163d3b55 0,transparent 34%),radial-gradient(ellipse at 92% 9%,#4a263855 0,transparent 30%),linear-gradient(180deg,#080d13,#0a111a 55%,#080d13);color:#edf4f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em}
+.wrap{max-width:1180px;padding:26px 28px 40px}
+.top{position:relative;z-index:12;padding:12px 15px;border:1px solid #9edac51b;border-radius:18px;background:linear-gradient(110deg,#111e29eF,#0d1722eF);box-shadow:0 16px 42px #0005;backdrop-filter:blur(18px)}
+.logo{font-size:25px;letter-spacing:2px;text-shadow:0 5px 25px #70e4c422}
+.logo span{color:var(--bruh-accent)}
+.balance{border:1px solid #f3c96b45;border-radius:12px;background:linear-gradient(135deg,#3b3220,#211f1a);color:#ffdc91;box-shadow:inset 0 1px #fff2,0 6px 20px #0003}
+.sound-toggle{background:#172633!important;border:1px solid #355064!important;color:#c4d5df!important}
+.hero-banner{min-height:360px;margin:22px 0 26px;padding:42px 46px;border:1px solid #8ce5ca30;border-radius:25px;background:radial-gradient(ellipse at 78% 45%,#24635455,transparent 40%),linear-gradient(115deg,#142631 0%,#101a25 54%,#251c27 100%);box-shadow:0 26px 70px #0007,inset 0 1px #ffffff12}
+.hero-banner:before{background:linear-gradient(90deg,transparent 50%,#70e4c40c),repeating-linear-gradient(135deg,transparent 0 34px,#ffffff04 35px 36px)}
+.hero-kicker{color:#8ce5ca}.hero-banner h1{letter-spacing:-2.5px;font-weight:950}.hero-banner h1 em{color:var(--bruh-accent);text-shadow:0 0 34px #70e4c444}
+.hero-banner .sub{color:#b4c4ce;line-height:1.75}.hero-cta{border:1px solid #8df0d0aa!important;background:linear-gradient(115deg,#46cba9,#268d83)!important;color:#061a18!important;box-shadow:0 10px 28px #42c8a533}
+.hero-tags span{border:1px solid #8ce5ca24;background:#70e4c40b;color:#b8d7d0;border-radius:999px;padding:7px 11px}
+.hero-orbit{border-color:#70e4c42c}.hero-glow{background:#70e4c42a;filter:blur(32px)}
+.hero-float-top{color:#f3c96b}.hero-float-bottom b{color:var(--bruh-accent)}
+.section-heading{margin:32px 0 14px}.section-heading h2{font-size:19px;letter-spacing:1.8px}.eyebrow{color:#70d9bd}
+.dashboard{gap:13px;margin-bottom:22px}.dashboard .card{border:1px solid #83d9c31c;background:linear-gradient(145deg,#14232d,#0f1923);border-radius:16px;box-shadow:0 10px 30px #0003}.dashboard .card:after{background:#70e4c415}.dashboard .result{color:#f2d18a}
+.quick-actions button{border:1px solid #78d8c022;background:linear-gradient(145deg,#152833,#101b26);border-radius:16px;box-shadow:0 9px 26px #0003;transition:transform .2s,border-color .2s,background .2s}
+.quick-actions button>span{background:#70e4c41a;color:#82e8ce}.quick-actions button small{color:#91a9b5}
+.quick-actions button:hover{transform:translateY(-3px);border-color:#70e4c477;background:linear-gradient(145deg,#1c3b40,#142632)}
+.tabs{border:1px solid #8ce5ca22;border-radius:16px;background:#0b141eeF;box-shadow:0 14px 36px #0006;padding:7px;gap:5px}
+.tabs button{border-radius:11px;color:#91a6b5;font-weight:800;letter-spacing:.02em;transition:.18s}
+.tabs button span{color:#82b8b0}
+.tabs button:hover{background:#70e4c410;color:#e5f7f2}
+.tabs button.active{border-color:#70e4c455;background:linear-gradient(135deg,#214b48,#183a3b);color:#a7f2dc;box-shadow:inset 0 1px #ffffff12,0 5px 15px #0003}
+.tabs button.active span{background:#70e4c420;color:#9cf4dc}
+button{border:1px solid #34495a;background:linear-gradient(145deg,#1b2b39,#14212d);border-radius:11px;color:#e8f1f4;transition:transform .16s,border-color .16s,filter .16s,background .16s}
+button:hover{border-color:#70e4c477;filter:brightness(1.08)}
+button:active{transform:translateY(1px) scale(.99)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #70e4c4;outline-offset:3px}
+button.primary,.primary{border:1px solid #f17b87;background:linear-gradient(115deg,#ef6673,#c83f58);color:#fff;box-shadow:0 8px 22px #df536322}
+.card,.skin-card{border:1px solid #7bb9b01c;border-radius:17px;background:linear-gradient(145deg,#15232e,#0f1922);box-shadow:0 12px 30px #0003,inset 0 1px #ffffff08}
+.card{padding:18px}
+.card h2,.card h3{letter-spacing:.02em}
+.muted,.section-note{color:#91a6b5}
+input,select,textarea{border:1px solid #344b5a!important;border-radius:11px!important;background:#0b151e!important;color:#eaf3f5!important}
+input::placeholder,textarea::placeholder{color:#718796!important}
+.case-card{border:1px solid #79d8c326!important;border-radius:18px!important;background:linear-gradient(150deg,#172832,#101923)!important;box-shadow:0 12px 30px #0004,inset 0 1px #ffffff09!important;transition:transform .2s,border-color .2s,box-shadow .2s!important}
+.case-card:hover{transform:translateY(-4px);border-color:#70e4c477!important;box-shadow:0 20px 40px #0006,0 0 24px #70e4c410!important}
+.case-card .caseart{border:1px solid #83d9c31c;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#28534d,#14232d 70%)}
+.case-card h3,.case-card h4{color:#f0f6f5}
+.case-drops .drop-chip{border-color:#83d9c322;background:#0b151e;color:#b9c9cf}
+.case-drops .drop-chip b{color:#f3cf7a}
+.case-price,.case-card .price{color:#f3cf7a}
+.case-modal-box{border:1px solid #70e4c444!important;border-radius:22px!important;background:linear-gradient(145deg,#14232d,#0a131c)!important;box-shadow:0 30px 90px #000b!important}
+.case-page-head{border-bottom-color:#ffffff12!important}
+.case-modal-kicker{color:#8ce5ca!important}
+.reel-window{border-color:#70e4c455!important;background:#09121a!important}
+.case-prize-reveal{border-color:#70e4c455!important}
+.bruh-skin-card{border:1px solid #8bd8c322!important;border-radius:15px!important;background:linear-gradient(150deg,#172832,#0e1821)!important;box-shadow:0 10px 25px #0004,inset 0 1px #ffffff08!important}
+.bruh-skin-stage{border-color:color-mix(in srgb,var(--rarity-accent) 42%,#70e4c422)!important;border-radius:13px!important;background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--rarity-accent) 23%,#24413e),transparent 70%),linear-gradient(145deg,#1b303a,#0b151e)!important}
+.bruh-skin-value{border-color:#8bd8c322!important;background:linear-gradient(110deg,#0b151edb,#1a2c35db)!important;border-radius:11px!important}
+.bruh-skin-value>strong{color:#f4d38b!important}
+.bruh-skin-wear,.bruh-skin-status{border-color:#ffffff20!important;background:#0b151edb!important}
+.bruh-skin-card.selected,.upgrade-choice.selected{border-color:#70e4c4!important;box-shadow:0 0 0 1px #70e4c455,0 14px 32px #0006!important}
+.upgrade-panel,.upgrade-center,.upgrade-target-panel{border:1px solid #7bdac126!important;border-radius:18px!important;background:linear-gradient(145deg,#152630,#0d1822)!important;box-shadow:0 15px 35px #0004!important}
+.upgrade-panel-head,.upgrade-center-title{color:#a8e7d6!important}
+.upgrade-wheel{box-shadow:0 0 0 7px #122832,0 0 0 9px #70e4c455,0 20px 50px #0008!important}
+.upgrade-live-tag{border-color:#70e4c455!important;background:#70e4c410!important;color:#8ce5ca!important}
+.profile-hero,.profile-showcase,.profile-history-card,.profile-leaderboard,.player-progression-card{border-color:#7bdac126!important}
+.market-card{border-color:#7bdac126!important}
+.market-seller{color:#91a6b5!important}
+.bruh-skin-market-action{border-color:#70e4c433!important;background:linear-gradient(120deg,#1d514d,#173b3d)!important;color:#b8f5e2!important}
+.bruh-skin-market-action.primary{background:linear-gradient(110deg,#e85a6a,#b93650)!important;color:#fff!important}
+#marketListings,#collectionGrid,.bruh-skin-grid{gap:14px}
+.inventory-empty{border:1px dashed #6cae9e44!important;border-radius:14px!important;background:#10202a!important;color:#91a6b5!important}
+details,.price-register,.register-panel{border-color:#70e4c422!important}
+hr{border-color:#ffffff14}
+@media(max-width:900px){.wrap{max-width:100%;padding-left:20px;padding-right:20px}.hero-banner{padding:30px}}
+@media(max-width:650px){
+ .wrap{padding:12px 12px 100px}
+ .top{padding:10px;border-radius:14px;gap:8px}
+ .logo{font-size:21px}
+ .balance{padding:9px 11px}
+ .hero-banner{border-radius:19px;padding:23px 18px;margin:14px 0 18px}
+ .hero-banner h1{font-size:clamp(31px,9vw,40px);letter-spacing:-1.6px}
+ .dashboard .card{border-radius:12px;padding:11px 8px}
+ .dashboard .result{font-size:16px}
+ .quick-actions button{border-radius:13px}
+ .tabs{border-radius:16px 16px 0 0;border:1px solid #70e4c433;border-bottom:0;background:#0b151ef7;box-shadow:0 -10px 35px #0009;backdrop-filter:blur(22px)}
+ .tabs button{min-width:62px;border-radius:10px;padding:8px 5px}
+ .tabs button.active{background:linear-gradient(145deg,#214b48,#183a3b);border-color:#70e4c455;color:#a7f2dc}
+ .card{padding:14px;border-radius:15px}
+ .case-card{border-radius:15px!important}
+ .bruh-skin-card{border-radius:12px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
 <body><main class="wrap">
 <header class="top"><div class="logo">BRUH <span>CASES</span></div><div style="display:flex;align-items:center;gap:8px"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊 Звук: ВКЛ</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳 Вибрация: ВКЛ</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨ FX</button><div class="balance">🪙 <b id="balance">2500</b> ₽</div></div></header>
 <div class="winter-snow" aria-hidden="true"></div>
