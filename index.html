@@ -2708,11 +2708,22 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   "★ Sport Gloves | Omega":"★ Sport Gloves | Omega",
   "★ Hydra Gloves | Emerald":"★ Hydra Gloves | Emerald",
   "★ M9 Bayonet | Marble Fade":"★ M9 Bayonet | Marble Fade",
-  "★ Karambit | Doppler Ruby":"★ Karambit | Doppler Ruby",
+  "★ Karambit | Doppler Ruby":"★ Karambit | Doppler",
+  "★ Butterfly Knife | Gamma Emerald":"★ Butterfly Knife | Gamma Doppler",
+  "★ M9 Bayonet | Sapphire":"★ M9 Bayonet | Doppler",
+  "★ Butterfly Knife | Ruby":"★ Butterfly Knife | Doppler",
+  "★ M9 Bayonet | Black Pearl":"★ M9 Bayonet | Doppler",
   "★ Sport Gloves | Pandora":"★ Sport Gloves | Pandora's Box",
   "★ Karambit | Crimson Web":"★ Karambit | Crimson Web",
   "★ M9 Bayonet | Gamma Doppler":"★ M9 Bayonet | Gamma Doppler",
   "★ Sport Gloves | Vice":"★ Sport Gloves | Vice"
+ };
+ const mappingVersions={
+  "★ Karambit | Doppler Ruby":"Ruby",
+  "★ Butterfly Knife | Gamma Emerald":"Emerald",
+  "★ M9 Bayonet | Sapphire":"Sapphire",
+  "★ Butterfly Knife | Ruby":"Ruby",
+  "★ M9 Bayonet | Black Pearl":"Black Pearl"
  };
  const steamCacheKey="bruhSteamMarketCache2026";
  const skinportCacheKey="bruhSkinportMarketCache2026";
@@ -2815,7 +2826,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    const snapshot={};
    for(const item of window.catalog){
     const catalogIndex=window.catalog.indexOf(item);
-    if(catalogIndex>=42)continue;
+    if(item.name==="★ BRUH Relic | One of One"||item.seasonExclusive)continue;
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
     const sp=findMatch(skinport,base,"price","Minimal Wear");
