@@ -1713,6 +1713,71 @@ nav.tabs.app-sidebar::-webkit-scrollbar{display:none}nav.tabs.app-sidebar:before
 }
 @media(max-width:390px){.topbar-tools .sound-toggle{display:none}.dashboard .card small{font-size:6px}.page-intro-mark{display:none}.case-grid,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+<style id="bruh-case-stage-rework">
+.case-opening-stage{
+ position:relative;isolation:isolate;width:100%;height:clamp(190px,24vw,238px);margin:14px 0 16px;
+ overflow:hidden;border:1px solid #6bcdb52b;border-radius:20px;
+ background:radial-gradient(ellipse at 50% 42%,#23443f 0%,#152a32 42%,#0b1720 100%);
+ box-shadow:inset 0 1px #ffffff12,0 16px 38px #0005;
+}
+.case-opening-stage:before{
+ content:"";position:absolute;inset:10% 18%;z-index:0;border-radius:50%;
+ background:radial-gradient(ellipse,#68d9b21f,transparent 68%);filter:blur(16px);
+ transition:opacity .5s ease,transform .6s ease;
+}
+.case-opening-stage:after{
+ content:"CASE PREVIEW";position:absolute;left:18px;bottom:14px;z-index:3;
+ color:#8ca9ad;font-size:8px;font-weight:950;letter-spacing:2px;opacity:.72;
+ transition:opacity .22s ease;
+}
+.case-opening-stage #caseDetailsHero{
+ position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;
+ height:100%;min-height:0;margin:0;border:0;border-radius:0;background:transparent;
+ opacity:1;transform:scale(1);filter:blur(0);
+ transition:opacity .38s ease,transform .55s cubic-bezier(.2,.8,.2,1),filter .38s ease;
+}
+.case-opening-stage #caseDetailsHero .case-visual{
+ width:min(240px,55%);height:calc(100% - 24px);max-height:190px;
+ filter:drop-shadow(0 16px 20px #0008);
+ animation:caseIdleFloat 3.8s ease-in-out infinite;
+}
+@keyframes caseIdleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.case-opening-stage .reel-window{
+ position:absolute!important;inset:0!important;z-index:2;width:100%!important;height:100%!important;
+ max-width:none!important;margin:0!important;border:0!important;border-radius:inherit!important;
+ opacity:0;visibility:hidden;transform:translateY(18px) scale(.965);
+ pointer-events:none;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 50%,#1b3440 0%,#0d1923 72%)!important;
+ box-shadow:inset 0 0 42px #000b!important;
+ transition:opacity .48s ease,transform .58s cubic-bezier(.16,1,.3,1),visibility 0s linear .58s;
+}
+.case-opening-stage .reel-window:before{z-index:7}
+.case-opening-stage .reel-window:after{z-index:6}
+.case-opening-stage .reel-track{height:100%;min-width:max-content;will-change:transform}
+.case-opening-stage .reel-item{height:calc(100% - 34px);min-height:118px}
+.case-opening-stage.is-revealing:before{opacity:0;transform:scale(1.25)}
+.case-opening-stage.is-revealing:after{opacity:0}
+.case-opening-stage.is-revealing #caseDetailsHero{
+ opacity:0;transform:translateY(-12px) scale(.88);filter:blur(7px);pointer-events:none;
+}
+.case-opening-stage.is-revealing .reel-window{
+ opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto;
+ transition:opacity .48s ease,transform .58s cubic-bezier(.16,1,.3,1),visibility 0s;
+}
+.case-opening-stage.is-revealing .reel-window.is-spinning{box-shadow:inset 0 0 45px #000c,0 0 30px #66d8bd12!important}
+.case-opening-stage.is-complete .reel-window{box-shadow:inset 0 0 45px #000c,0 0 32px #78e1be20!important}
+.case-opening-stage.is-complete:after{content:"DROP LANDED";color:#a7e8ce;opacity:1}
+.case-opening-stage.is-complete .reel-item.is-winner{z-index:8}
+@media(max-width:700px){
+ .case-opening-stage{height:180px;margin:10px 0 13px;border-radius:15px}
+ .case-opening-stage #caseDetailsHero .case-visual{width:205px;height:160px}
+ .case-opening-stage .reel-item{flex-basis:112px;height:calc(100% - 28px);min-height:110px}
+ .case-opening-stage:after{left:11px;bottom:9px;font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .case-opening-stage,.case-opening-stage *{animation:none!important;transition:none!important}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
@@ -1722,10 +1787,13 @@ nav.tabs.app-sidebar::-webkit-scrollbar{display:none}nav.tabs.app-sidebar:before
 <section id="cases"><div class="case-modal" id="caseModal" aria-hidden="true">
  <div class="case-modal-box case-page-box">
   <div class="case-page-head"><div><div class="case-modal-kicker">BRUH CASES • CASE OPENING</div><h2 id="caseModalTitle">Выбери кейс</h2><p class="case-modal-sub" id="caseDetailsSubtitle">Нажми кнопку, чтобы запустить рулетку.</p></div><button class="case-details-close" onclick="closeCaseModal()">✕</button></div>
-  <div id="caseDetailsHero" class="case-details-hero"></div>
+  <div class="case-opening-stage" id="caseOpeningStage">
+   <div id="caseDetailsHero" class="case-details-hero"></div>
+   <div class="reel-window" id="caseReelWindow" aria-label="Лента выпадающих предметов"><div class="reel-track" id="caseReelTrack"></div></div>
+   <div class="case-stage-sheen" aria-hidden="true"></div>
+  </div>
   <div class="case-details-summary" id="caseDetailsSummary"></div>
   <div class="case-open-actions"><button class="primary case-main-open" id="caseDetailsOpenBtn">ОТКРЫТЬ КЕЙС</button><button class="case-quick-open" id="caseQuickOpenBtn">⚡ БЫСТРО</button></div>
-  <div class="reel-window"><div class="reel-track" id="caseReelTrack"></div></div>
   <div class="case-result-line" id="caseResultText">Лента готова к запуску</div>
   <div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div>
   <div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — ₽</button><button id="dropQuickOpenBtn" class="case-quick-open">⚡ ОТКРЫТЬ ЕЩЁ РАЗ БЫСТРО</button></div></div>
@@ -2518,7 +2586,7 @@ function playDropHaptic(item){
 function finishCaseModal(id,caseIndex){
  caseOpening=false;
  const item=catalog[id];pendingDrop={id,caseIndex};
- const modal=document.getElementById("caseModal");modal.classList.add("revealed");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
+ const modal=document.getElementById("caseModal");modal.classList.add("revealed");document.getElementById("caseOpeningStage").classList.add("is-complete");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
  const prize=document.getElementById("casePrizeReveal");
  const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One",isHighValue=item.value>=10000;
  prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"")+(isHighValue?" high-value-reveal":"");
@@ -2576,6 +2644,8 @@ window.showCaseDetails=i=>{
  const c=cases[i];if(!c||caseOpening||upgradeRunning)return;selectedCaseIndex=i;window.selectedCaseIndex=i;
  const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
  const modal=document.getElementById("caseModal");
+ const stage=document.getElementById("caseOpeningStage");
+ stage.classList.remove("is-revealing","is-complete");
  modal.classList.remove("revealed","done");
  document.getElementById("caseModalTitle").textContent=c.name;
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
@@ -2607,7 +2677,10 @@ window.openCase=async (i,quick=false)=>{
  caseOpening=true;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);document.getElementById("caseDetailsOpenBtn").disabled=true;document.getElementById("caseQuickOpenBtn").disabled=true;
  let awarded=false,charged=false;
  try{
-  const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal");
+  const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal"),stage=document.getElementById("caseOpeningStage");
+  stage.classList.remove("is-revealing","is-complete");
+  void stage.offsetWidth;
+  stage.classList.add("is-revealing");
   modal.classList.remove("revealed","done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");const oldWindow=modal.querySelector(".reel-window");if(oldWindow)oldWindow.classList.remove("is-spinning","is-landed","is-tension");track.querySelectorAll(".reel-item").forEach(el=>el.classList.remove("is-focused","is-winner","landed"));
   document.getElementById("caseModalTitle").textContent=selected.name+" — открытие";
   document.getElementById("caseResultText").textContent="Крутим рулетку...";
@@ -2618,11 +2691,12 @@ window.openCase=async (i,quick=false)=>{
   if(quick){
    track.style.transition="none";track.style.transform="translateX(0)";track.style.justifyContent="center";track.innerHTML=makeReelItem(id);
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
-   await new Promise(resolve=>setTimeout(resolve,180));const quickWinner=track.firstElementChild;if(quickWinner)quickWinner.classList.add("is-winner","winner-"+catalog[id].rarity);
+   await new Promise(resolve=>setTimeout(resolve,window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:360));const quickWinner=track.firstElementChild;if(quickWinner)quickWinner.classList.add("is-winner","winner-"+catalog[id].rarity);
   }else{
    const sequence=Array.from({length:56},()=>rollDrop(selected.drops)),winnerIndex=49;
    sequence[winnerIndex]=id;track.style.justifyContent="flex-start";track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)await new Promise(resolve=>setTimeout(resolve,360));
    const card=track.children[winnerIndex],reelWindow=modal.querySelector(".reel-window");
    if(!card||!reelWindow)throw new Error("Не удалось подготовить рулетку");
    const reelRect=reelWindow.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
@@ -2636,7 +2710,7 @@ window.openCase=async (i,quick=false)=>{
   if(charged&&!awarded)state.balance+=selected.price;save();
   document.getElementById("dropResult").textContent="Не удалось открыть кейс. Монеты возвращены. Попробуй ещё раз.";
   console.error("Ошибка открытия кейса:",error);
-  const modal=document.getElementById("caseModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
+  const modal=document.getElementById("caseModal");document.getElementById("caseOpeningStage").classList.remove("is-revealing","is-complete");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.disabled=state.balance<selected.price}}
 };
 const pageMeta={profile:["PLAYER HUB","Профиль игрока","Твоя статистика, достижения и личная витрина предметов."],upgrade:["UPGRADE LAB","Апгрейд предметов","Выбери предметы, настрой шанс и попробуй собрать более дорогой дроп."],inventory:["MY INVENTORY","Твой инвентарь","Управляй предметами, отбирай лучшие и продавай ненужное."],collection:["COLLECTOR ARMORY","Коллекция","Отслеживай собранные предметы и открывай награды коллекционера."],ref:["INVITE PROGRAM","Реферальная программа","Приглашай друзей и получай игровые награды за приглашения."],pass:["SEASON 01 • PROGRESSION","Боевой пропуск","Зарабатывай опыт, выполняй задания и открывай сезонные награды."],jackpot:["COMMUNITY POT","Джекпот","Внеси ставку в демо-раунд и следи за шансами участников."],market:["COMMUNITY MARKET","Торговая площадка","Выставляй предметы и изучай предложения внутриигрового рынка."],daily:["DAILY REWARDS","Ежедневные награды","Забирай ежедневный бонус и закрывай задания."],admin:["SYSTEM CONTROL","Панель управления","Инструменты тестирования демо-экономики и локального баланса."]};
