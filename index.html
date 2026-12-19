@@ -1731,7 +1731,7 @@ balanceCaseOdds(cases[cases.length-1]);
 
 catalog.forEach(item=>{item.value=Math.max(1,Math.round((Number(item.value)||0)/5))});
 cases.forEach(item=>{item.price=Math.max(1,Math.round((Number(item.price)||0)/5))});
-const PASS_PREMIUM_PRICE=10000;
+const PASS_PREMIUM_PRICE=50000;
  const defaultState=()=>({schemaVersion:2,balance:2500,inventory:[],lastDaily:"",stats:{cases:0,upgrades:0,wins:0,losses:0,sales:0,mythicDrops:0},achievements:{unlocked:[],title:"",frame:""},progression:{xp:0,claimedLevels:[]},collectionSeen:[],collectionRewards:[],seasonEvent:{endsAt:Date.now()+12096e5,cases:0,upgrades:0,sales:0,claimed:[],grandClaimed:false},history:[],battlePass:{xp:0,claimedFree:[],claimedPremium:[],premium:false},jackpot:{entries:[],lastResult:"",botRatios:null,difficulty:"normal",history:[]},market:{listings:[],nextId:1},dailyTasks:{date:"",opens:0,upgrades:0,sells:0,claimed:{}},weeklyTasks:{week:"",cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false}});
 let state;
 try{const wipeKey="bruhRubleWipe2026";if(localStorage.getItem(wipeKey)!=="done"){localStorage.removeItem("bruhDemo");localStorage.removeItem("bruhDemoBackup");localStorage.removeItem("bruhDemoV2");localStorage.setItem(wipeKey,"done")}const raw=localStorage.getItem("bruhDemo"),stored=JSON.parse(raw||"null");state=stored&&typeof stored==="object"&&!Array.isArray(stored)?{...defaultState(),...stored}:defaultState()}catch(e){state=defaultState();console.warn("Не удалось загрузить сохранение после вайпа",e)}
@@ -2683,7 +2683,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   "MP9 | Витраж":"MP9 | Stained Glass",
   "Five-SeveN | Обезьянье дело":"Five-SeveN | Monkey Business",
   "Glock-18 | Мода":"Glock-18 | Vogue",
-  "M4A1-S | Поток жемчуга":"M4A1-S | Pearl Flow",
+  
   "AK-47 | Ice Coaled":"AK-47 | Ice Coaled",
   "AWP | Atheris":"AWP | Atheris",
   "M4A4 | Desolate Space":"M4A4 | Desolate Space",
@@ -2744,8 +2744,8 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
    const custom=!item.image;
    const source=item.marketPriceSource||"";
    const updated=Number(item.marketPriceUpdatedAt)||0;
-   const state=exclusive?"ЭКСКЛЮЗИВ BRUH":custom?"АВТОРСКИЙ ПРЕДМЕТ":mapped?(source?"ЦЕНА ПРОВЕРЕНА":"ОЖИДАЕТ КОТИРОВКУ"):"НУЖНА ИДЕНТИФИКАЦИЯ";
-   const detail=exclusive?"Не продаётся на внешнем рынке":custom?"Нет внешнего рыночного аналога":mapped?(source?(source+" · Minimal Wear"):"Есть точное название для поиска"):"Название/отделка не подтверждены";
+   const state=exclusive?"ЭКСКЛЮЗИВ BRUH":mapped?(source?"ЦЕНА ПРОВЕРЕНА":"ОЖИДАЕТ КОТИРОВКУ"):custom?"АВТОРСКИЙ ПРЕДМЕТ":"НУЖНА ИДЕНТИФИКАЦИЯ";
+   const detail=exclusive?"Не продаётся на внешнем рынке":mapped?(source?(source+" · Minimal Wear"+(item.marketPricePhase?" · "+item.marketPricePhase:"")):"Есть точное название для поиска"):custom?"Нет внешнего рыночного аналога":"Название/отделка не подтверждены";
    return '<tr><td>'+String(index+1)+'</td><td><b>'+escHtml(item.name)+'</b></td><td>'+escHtml(item.rarity||"—")+'</td><td>'+Number(item.value||0).toLocaleString("ru-RU")+' ₽</td><td><span>'+state+'</span><small style="display:block;color:#9aa8bc;margin-top:3px">'+escHtml(detail)+'</small></td><td>'+(updated?new Date(updated*1000).toLocaleDateString("ru-RU"):"—")+'</td></tr>';
   }).join("");
   const total=window.catalog.length,exclusive=window.catalog.filter(x=>x.seasonExclusive||String(x.name).includes("BRUH Relic")).length;
