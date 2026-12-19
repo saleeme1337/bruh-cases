@@ -2717,18 +2717,34 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
  const steamCacheKey="bruhSteamMarketCache2026";
  const skinportCacheKey="bruhSkinportMarketCache2026";
  const fxKey="bruhUsdRubRateCache2026";
- const cacheMs=6*60*1000;
+ const priceSnapshotKey="bruhVerifiedMarketPricesV2";
+ const cacheMs=10*60*1000;
  function status(t){const e=document.getElementById("steamSyncStatus");if(e)e.textContent=t}
  function rub(n){return Math.max(1,Math.round(Number(n)||0))}
+ function applySavedPrices(){
+  try{
+   const saved=JSON.parse(localStorage.getItem(priceSnapshotKey)||"null");
+   if(!saved||!saved.items||typeof saved.items!=="object")return;
+   let applied=0;
+   for(const item of window.catalog){
+    const row=saved.items[item.name];
+    if(!row||!Number.isFinite(Number(row.price))||Number(row.price)<=0||row.wear!=="Minimal Wear")continue;
+    item.value=rub(row.price);item.marketPriceSource=row.source||"Сохранённый снимок";
+    item.marketPriceUpdatedAt=Number(row.updatedAt)||saved.time||0;item.marketPriceWear="Minimal Wear";applied++;
+   }
+   if(applied)window.bruhMarketPricesLoaded=applied;
+  }catch(e){}
+ }
  function addPanel(){
   if(document.getElementById("steamPriceSync"))return;
   const market=document.getElementById("marketListings")?.closest("section");
   if(!market)return;
   const panel=document.createElement("div");panel.id="steamPriceSync";
-  panel.innerHTML='<div class="steam-sync-head"><div><div class="steam-sync-title">🌐 РЫНОЧНЫЕ ЦЕНЫ CS2</div><div class="steam-sync-meta">Minimal Wear · цены в рублях · Steam Market + Skinport</div></div><button id="steamSyncButton" type="button">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id="steamSyncStatus" class="steam-sync-status">Нажми синхронизацию: игра ищет Minimal Wear («Немного поношенное»). Если такого износа нет, берёт ближайшее доступное качество и указывает его в статусе.</div><div class="steam-sync-meta">Цены берутся из доступных листингов Skinport и Steam. Приоритет: Minimal Wear, затем Factory New и далее. StatTrak и Souvenir не подмешиваются. Эксклюзивы BRUH остаются по собственной оценке.</div>';
+  panel.innerHTML='<div class="steam-sync-head"><div><div class="steam-sync-title">🌐 РЫНОЧНЫЕ ЦЕНЫ CS2</div><div class="steam-sync-meta">Только Minimal Wear · рубли · Skinport + Steam</div></div><button id="steamSyncButton" type="button">СИНХРОНИЗИРОВАТЬ ЦЕНЫ</button></div><div id="steamSyncStatus" class="steam-sync-status">Цены не подменяются другим износом. Если Minimal Wear отсутствует или источники сильно расходятся, предмет останется по последней проверенной цене.</div><div class="steam-sync-meta">Сравниваем текущие минимальные предложения Skinport и Steam. StatTrak, Souvenir, Factory New и другие износы исключены. Эксклюзивы BRUH не синхронизируются.</div>';
   const anchor=market.querySelector(".market-create");
   if(anchor)market.insertBefore(panel,anchor);else market.prepend(panel);
   document.getElementById("steamSyncButton").addEventListener("click",sync);
+  if(window.bruhMarketPricesLoaded)status("Загружено сохранённых рыночных цен: "+window.bruhMarketPricesLoaded+". Нажми синхронизацию для проверки свежих котировок.");
  }
  async function getRate(){
   const cached=JSON.parse(localStorage.getItem(fxKey)||"null");
@@ -2748,7 +2764,7 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   const data=await res.json();
   if(!Array.isArray(data))throw new Error("Skinport вернул неожиданный формат");
   const rows=data.filter(x=>x&&typeof x.market_hash_name==="string").map(x=>({
-   name:x.market_hash_name,version:x.version||"",price:Number(x.min_price)>0?Number(x.min_price):Number(x.suggested_price)>0?Number(x.suggested_price):0,
+   name:x.market_hash_name,version:x.version||"",price:Number(x.min_price)>0?Number(x.min_price):0,
    quantity:Number(x.quantity)||0,updatedAt:Number(x.updated_at)||0
   })).filter(x=>x.price>0);
   localStorage.setItem(skinportCacheKey,JSON.stringify({rows,time:Date.now()}));
@@ -2768,12 +2784,14 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   return {rows,generatedAt};
  }
  function wearOf(x){
-  const raw=String(x.version||"")+" "+String(x.name||"");
-  if(/stattrak|souvenir/i.test(raw))return "";
-  const m=raw.match(/Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred/i);
-  if(!m)return "";
-  const names={"factory new":"Factory New","minimal wear":"Minimal Wear","field-tested":"Field-Tested","well-worn":"Well-Worn","battle-scarred":"Battle-Scarred"};
-  return names[m[0].toLowerCase()]||"";
+  const raw=(String(x.version||"")+" "+String(x.name||"")).toLowerCase().replace(/[_-]+/g," ");
+  if(/stattrak|souvenir/.test(raw))return "";
+  if(/factory new/.test(raw))return "Factory New";
+  if(/minimal wear/.test(raw))return "Minimal Wear";
+  if(/field tested/.test(raw))return "Field-Tested";
+  if(/well worn/.test(raw))return "Well-Worn";
+  if(/battle scarred/.test(raw))return "Battle-Scarred";
+  return "";
  }
  function findMatch(rows,base,field,wear){
   const matches=rows.filter(x=>(x.name===base||x.name.startsWith(base+" ("))&&wearOf(x)===wear);
@@ -2785,62 +2803,69 @@ body.bruh-lite-fx .case-card:hover,body.bruh-lite-fx .skin-card:hover,body.bruh-
   const btn=document.getElementById("steamSyncButton");if(!btn||btn.disabled)return;
   btn.disabled=true;btn.textContent="ЗАГРУЖАЮ...";
   try{
-   status("Запрашиваю Steam и Skinport параллельно. Недоступность одного источника не остановит второй...");
+   status("Запрашиваю актуальные цены Skinport и Steam...");
    const results=await Promise.allSettled([getSkinport(),getSteam()]);
    const skinport=results[0].status==="fulfilled"?results[0].value:[];
    const steamResult=results[1].status==="fulfilled"?results[1].value:null;
    const steam=steamResult?.rows||[];
    let rate=null;
-   if(steam.length){try{rate=await getRate()}catch(e){status("Steam найден, но курс валют недоступен; использую Skinport там, где он нашёл предметы.")}}
-   const updatedNames=[],unmatchedNames=[],fallbackNames=[],sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
-   const wearOrder=["Minimal Wear","Factory New","Field-Tested","Well-Worn","Battle-Scarred"];
+   if(steam.length){try{rate=await getRate()}catch(e){}}
+   const updatedNames=[],unmatchedNames=[],conflictNames=[];
+   const sourceCounts={"Skinport":0,"Steam":0,"Оба источника":0};
+   const snapshot={};
    for(const item of window.catalog){
-    if(window.catalog.indexOf(item)>=42){unmatchedNames.push(item.name+" (эксклюзив BRUH, не синхронизируется)");continue}
+    const catalogIndex=window.catalog.indexOf(item);
+    if(catalogIndex>=42)continue;
     const base=mappings[item.name];
     if(!base){unmatchedNames.push(item.name);continue}
-    let wear="",sp=null,st=null;
-    for(const candidateWear of wearOrder){
-     const candidateSP=findMatch(skinport,base,"price",candidateWear);
-     const candidateST=rate?findMatch(steam,base,"price",candidateWear):null;
-     if(candidateSP||candidateST){wear=candidateWear;sp=candidateSP;st=candidateST;break}
-    }
+    const sp=findMatch(skinport,base,"price","Minimal Wear");
+    const st=rate?findMatch(steam,base,"price","Minimal Wear"):null;
     const candidates=[];
-    if(sp)candidates.push({price:sp.price,source:"Skinport",updatedAt:sp.updatedAt});
-    if(st)candidates.push({price:(st.price/100)*rate,source:"Steam",updatedAt:st.updatedAt});
+    if(sp)candidates.push({price:sp.price,source:"Skinport",updatedAt:sp.updatedAt||0});
+    if(st)candidates.push({price:(st.price/100)*rate,source:"Steam",updatedAt:st.updatedAt||steamResult?.generatedAt||0});
     if(!candidates.length){unmatchedNames.push(item.name);continue}
-    candidates.sort((a,b)=>a.price-b.price);
-    if(candidates.length>1&&candidates[0].price<candidates[1].price*0.4)candidates.shift();
-    const chosen=candidates[0];
-    item.value=rub(chosen.price);
-    item.marketPriceSource=chosen.source;
-    item.marketPriceUpdatedAt=chosen.updatedAt||Date.now()/1000;
-    item.marketPriceName=base;
-    item.marketPriceWear=wear;
-    if(wear!=="Minimal Wear")fallbackNames.push(item.name+" ("+wear+")");
-    if(sp&&st)sourceCounts["Оба источника"]++;else sourceCounts[chosen.source]++;
+    let chosen;
+    if(candidates.length===2){
+     const low=Math.min(candidates[0].price,candidates[1].price),high=Math.max(candidates[0].price,candidates[1].price);
+     if(high/Math.max(1,low)>1.35){conflictNames.push(item.name);continue}
+     chosen={price:(candidates[0].price+candidates[1].price)/2,source:"Skinport + Steam",updatedAt:Math.max(candidates[0].updatedAt,candidates[1].updatedAt)};
+     sourceCounts["Оба источника"]++;
+    }else{
+     chosen=candidates[0];sourceCounts[chosen.source]++;
+    }
+    const price=rub(chosen.price);
+    item.value=price;item.marketPriceSource=chosen.source;item.marketPriceUpdatedAt=chosen.updatedAt||Date.now()/1000;
+    item.marketPriceName=base;item.marketPriceWear="Minimal Wear";
+    snapshot[item.name]={price,source:chosen.source,updatedAt:item.marketPriceUpdatedAt,wear:"Minimal Wear"};
     updatedNames.push(item.name);
    }
    if(!updatedNames.length){
     const issues=[];
     if(results[0].status==="rejected")issues.push("Skinport: "+(results[0].reason?.message||"ошибка"));
     if(results[1].status==="rejected")issues.push("Steam: "+(results[1].reason?.message||"ошибка"));
-    throw new Error("Не найдено ни одного совпадения. "+issues.join("; "));
+    throw new Error("Нет подтверждённых совпадений Minimal Wear. "+issues.join("; "));
    }
+   let previous={};
+   try{previous=JSON.parse(localStorage.getItem(priceSnapshotKey)||"null")?.items||{}}catch(e){}
+   const merged={...previous,...snapshot};
+   const savedAt=Date.now();
+   localStorage.setItem(priceSnapshotKey,JSON.stringify({time:savedAt,items:merged}));
    if(typeof render==="function"){
     render();
     const modal=document.getElementById("caseModal");
     if(window.selectedCaseIndex!==null&&window.selectedCaseIndex!==undefined&&modal?.classList.contains("show"))window.showCaseDetails(window.selectedCaseIndex);
    }
    const errors=[];
-   if(results[0].status==="rejected")errors.push("Skinport недоступен ("+(results[0].reason?.message||"ошибка")+")");
-   if(results[1].status==="rejected")errors.push("Steam недоступен ("+(results[1].reason?.message||"ошибка")+")");
-   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", обе площадки — "+sourceCounts["Оба источника"]+". Без цены/сопоставления — "+unmatchedNames.length+". "+(fallbackNames.length?"Minimal Wear недоступно, использовано другое качество: "+fallbackNames.join(", ")+". ":"")+(errors.length?errors.join("; ")+". ":"")+"Не обновлены: "+unmatchedNames.join(", ")+". Цены применены к дропу кейсов, рулетке и среднему возврату. Шансы и цены открытия не менялись. Кэш источников — 6 минут.");
+   if(results[0].status==="rejected")errors.push("Skinport недоступен");
+   if(results[1].status==="rejected")errors.push("Steam недоступен");
+   status("Готово: обновлено "+updatedNames.length+" предметов. Skinport — "+sourceCounts.Skinport+", Steam — "+sourceCounts.Steam+", обе площадки — "+sourceCounts["Оба источника"]+". Расхождение больше 35% — "+conflictNames.length+". Нет котировки MW — "+unmatchedNames.length+". "+(conflictNames.length?"Неоднозначные цены не менялись: "+conflictNames.join(", ")+". ":"")+(errors.length?errors.join("; ")+". ":"")+"Цены сохранены на этом устройстве и загрузятся после перезапуска. Проверяем только Minimal Wear; кэш источников — 10 минут.");
    btn.textContent="ОБНОВИТЬ ЦЕНЫ";
   }catch(err){
-   status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Текущие цены игры сохранены.");
+   status("Синхронизация не выполнена: "+(err?.message||"неизвестная ошибка")+". Последние сохранённые цены не изменены.");
    btn.textContent="ПОВТОРИТЬ СИНХРОНИЗАЦИЮ";
   }finally{btn.disabled=false}
  }
+ applySavedPrices();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addPanel,{once:true});else addPanel();
 })();
 </script>
