@@ -1878,6 +1878,76 @@ body.case-open-view .mobile-dock{display:none!important}
  .wrap.case-open-view>#cases #caseModal .case-modal-sub{font-size:11px}
 }
 </style>
+
+<style id="bruh-case-opening-controls">
+/* Clear, touch-friendly case actions */
+#caseModal .case-open-actions{
+ display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(190px,.85fr)!important;
+ gap:12px!important;width:100%!important;margin:18px 0 14px!important;align-items:stretch!important;
+}
+#caseModal .case-open-actions>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;min-height:64px!important;height:auto!important;max-height:none!important;
+ margin:0!important;padding:14px 18px!important;border-radius:16px!important;
+ font-size:clamp(14px,1.45vw,16px)!important;line-height:1.2!important;font-weight:900!important;
+ letter-spacing:.25px!important;white-space:normal!important;text-align:center!important;
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,border-color .16s ease!important;
+}
+#caseModal .case-open-actions #caseDetailsOpenBtn{
+ border:1px solid #f4cb70!important;
+ background:linear-gradient(135deg,#f5c967 0%,#d99a36 100%)!important;
+ color:#20170a!important;box-shadow:0 8px 26px #e8ad4640,inset 0 1px #ffffff80!important;
+}
+#caseModal .case-open-actions #caseQuickOpenBtn{
+ border:1px solid #e8ad4677!important;
+ background:linear-gradient(145deg,#2c2a22,#191d25)!important;
+ color:#ffda8a!important;box-shadow:inset 0 1px #ffffff0d!important;
+}
+#caseModal .case-open-actions>button:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px)}
+#caseModal .case-open-actions>button:not(:disabled):active{transform:translateY(1px) scale(.99)}
+#caseModal .case-open-actions>button:disabled{opacity:.48!important;filter:saturate(.55)!important;box-shadow:none!important;cursor:not-allowed!important}
+#caseModal .case-modal-actions{display:none!important}
+#caseModal.done .case-modal-actions{
+ display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;
+ gap:10px!important;width:100%!important;margin:14px 0 20px!important;
+}
+#caseModal .case-modal-actions>button{
+ min-width:0!important;min-height:58px!important;padding:12px 14px!important;border-radius:14px!important;
+ font-size:13px!important;font-weight:900!important;line-height:1.2!important;white-space:normal!important;
+}
+#caseModal .case-modal-actions #caseAgainBtn{background:linear-gradient(135deg,#f5c967,#d99a36)!important;color:#20170a!important;border:1px solid #f4cb70!important}
+#caseModal .case-modal-actions #caseCloseBtn{background:#202b39!important;color:#e8eef8!important;border:1px solid #ffffff24!important}
+#caseModal .case-modal-actions>button:disabled{opacity:.42!important;cursor:not-allowed!important;filter:saturate(.5)!important}
+#caseModal #dropDecision .drop-decision-actions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+#caseModal #dropDecision .drop-decision-actions>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;width:100%!important;min-height:58px!important;height:auto!important;
+ padding:12px 10px!important;border-radius:14px!important;font-size:13px!important;
+ font-weight:900!important;line-height:1.2!important;white-space:normal!important;text-align:center!important;
+}
+#caseModal #dropDecision #dropQuickOpenBtn{grid-column:1/-1!important;min-height:54px!important}
+#caseModal #dropDecision .drop-decision-actions>button:disabled{opacity:.42!important;cursor:not-allowed!important}
+#caseGrid .case-open-btn{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+ width:100%!important;min-height:54px!important;margin-top:12px!important;padding:12px 10px!important;
+ border-radius:13px!important;font-size:12px!important;font-weight:900!important;letter-spacing:.25px!important;
+}
+#caseGrid .case-open-btn span{font-size:16px;transition:transform .16s ease}
+#caseGrid .case-open-btn:hover span{transform:translate(2px,-2px)}
+@media(max-width:560px){
+ #caseModal .case-open-actions{grid-template-columns:1fr!important;gap:9px!important;margin:14px 0 12px!important}
+ #caseModal .case-open-actions>button{min-height:60px!important;font-size:14px!important;padding:13px 14px!important}
+ #caseModal .case-open-actions #caseDetailsOpenBtn{font-size:15px!important}
+ #caseModal .case-modal-actions{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #caseModal .case-modal-actions>button{min-height:56px!important;padding:10px 7px!important;font-size:11px!important}
+ #caseModal #dropDecision .drop-decision-actions{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #caseModal #dropDecision .drop-decision-actions>button{min-height:60px!important;padding:10px 7px!important;font-size:11px!important}
+ #caseModal #dropDecision #dropQuickOpenBtn{grid-column:1/-1!important;min-height:54px!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){#caseModal .case-open-actions>button,#caseGrid .case-open-btn span{transition:none!important}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
@@ -1893,10 +1963,10 @@ body.case-open-view .mobile-dock{display:none!important}
    <div class="case-stage-sheen" aria-hidden="true"></div>
   </div>
   <div class="case-details-summary" id="caseDetailsSummary"></div>
-  <div class="case-open-actions"><button class="primary case-main-open" id="caseDetailsOpenBtn">ОТКРЫТЬ КЕЙС</button><button class="case-quick-open" id="caseQuickOpenBtn">⚡ БЫСТРО</button></div>
+  <div class="case-open-actions"><button class="primary case-main-open" id="caseDetailsOpenBtn" aria-label="Обычное открытие кейса с рулеткой">ОТКРЫТЬ КЕЙС</button><button class="case-quick-open" id="caseQuickOpenBtn" aria-label="Быстрое открытие кейса без рулетки">⚡ БЫСТРОЕ ОТКРЫТИЕ</button></div>
   <div class="case-result-line" id="caseResultText">Лента готова к запуску</div>
   <div id="casePrizeReveal" class="case-prize-reveal" aria-live="polite"></div>
-  <div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — ₽</button><button id="dropQuickOpenBtn" class="case-quick-open">⚡ ОТКРЫТЬ ЕЩЁ РАЗ БЫСТРО</button></div></div>
+  <div id="dropDecision" class="drop-decision hidden"><p>Что делаем с дропом?</p><div class="drop-decision-actions"><button id="keepDropBtn" class="primary">◈ ОСТАВИТЬ В ИНВЕНТАРЕ</button><button id="sellDropBtn" class="sell-drop-action">🪙 ПРОДАТЬ ЗА — ₽</button><button id="dropQuickOpenBtn" class="case-quick-open">⚡ БЫСТРОЕ ОТКРЫТИЕ ЕЩЁ РАЗ</button></div></div>
   <div class="case-modal-actions"><button id="caseAgainBtn" class="primary" disabled>ОТКРЫТЬ ЕЩЁ</button><button id="caseCloseBtn" disabled>К СПИСКУ КЕЙСОВ</button></div>
   <div class="case-possible-drops"><div class="case-possible-head"><h3>СОДЕРЖИМОЕ КЕЙСА</h3><span>ВОЗМОЖНЫЕ ПРЕДМЕТЫ</span></div><div id="caseDetailsGrid" class="case-details-grid"></div></div>
  </div>
