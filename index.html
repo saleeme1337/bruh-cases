@@ -1948,6 +1948,35 @@ body.case-open-view .mobile-dock{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){#caseModal .case-open-actions>button,#caseGrid .case-open-btn span{transition:none!important}}
 </style>
+
+<style id="bruh-case-desktop-button-fix">
+/* Override legacy fixed-width desktop rules for case action buttons. */
+@media(min-width:561px){
+ #caseModal .case-open-actions{
+  display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(190px,.85fr)!important;
+  align-items:stretch!important;gap:12px!important;width:100%!important;
+ }
+ #caseModal .case-open-actions > #caseDetailsOpenBtn{
+  display:flex!important;flex:initial!important;flex-basis:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:auto!important;min-height:64px!important;max-height:none!important;
+  padding:14px 18px!important;white-space:normal!important;
+ }
+ #caseModal .case-open-actions > #caseQuickOpenBtn{
+  display:flex!important;flex:initial!important;flex-basis:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:auto!important;min-height:64px!important;max-height:none!important;
+  padding:14px 18px!important;white-space:normal!important;
+ }
+}
+@media(max-width:560px){
+ #caseModal .case-open-actions > #caseDetailsOpenBtn,
+ #caseModal .case-open-actions > #caseQuickOpenBtn{
+  flex:initial!important;flex-basis:auto!important;width:100%!important;min-width:0!important;
+  height:auto!important;min-height:60px!important;max-height:none!important;white-space:normal!important;
+ }
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
