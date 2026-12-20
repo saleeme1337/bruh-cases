@@ -1,6 +1,7 @@
 import { db, EndpointError } from 'sdk';
 import { eq, and } from 'sdk/db';
 import { profiles, inventoryItems, marketListings, marketTransactions } from '../schema.js';
+import { findItem } from '../lib/catalog.js';
 import { requireTelegramUser, ensureProfile } from '../lib/profile.js';
 import { ensureMarketTriggers, getMarketAction, assertReplay, marketResult, restockBotMarket, validateMarketItem } from '../lib/market.js';
 import { consumeRateLimit } from '../lib/limits.js';
@@ -43,12 +44,12 @@ export default async function (input, ctx) {
     const listing = await db.select().from(marketListings).where(eq(marketListings.id, listingId)).get();
     if (!listing) return { completed: false, reason: 'listing_unavailable' };
     itemId = listing.itemId;
-    const item = validateMarketItem(itemId);
+    const item = action === 'cancel' ? findItem(itemId) : validateMarketItem(itemId);
     if (!item) throw new EndpointError('Invalid market item');
     if (action === 'buy' && listing.ownerType !== 'bot') throw new EndpointError('Only bot listings can be purchased in this market');
     if (action === 'cancel' && (listing.ownerType !== 'player' || listing.ownerUserId !== user.id)) throw new EndpointError('You do not own this listing');
     if (action === 'sell' && (listing.ownerType !== 'player' || listing.ownerUserId !== user.id)) throw new EndpointError('You do not own this listing');
-    if (!Number.isSafeInteger(listing.price) || listing.price < 1 || listing.price > Math.floor(item.value * 1.2)) throw new EndpointError('Market listing price is invalid');
+    if (action !== 'cancel' && (!Number.isSafeInteger(listing.price) || listing.price < 1 || listing.price > Math.floor(item.value * 1.2))) throw new EndpointError('Market listing price is invalid');
     price = listing.price;
     if (action === 'sell') payout = Math.min(price, item.value);
     if (action === 'buy') {
