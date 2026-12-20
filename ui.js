@@ -660,3 +660,4 @@ document.getElementById("adminGive").onclick=()=>adminChange(1);document.getElem
 
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
 syncAchievements();syncPlayerLevelRewards();try{localStorage.setItem("bruhDemo",JSON.stringify(state))}catch(e){}render();
+const heroGreeting=document.getElementById("heroGreeting");if(heroGreeting){const user=window.Telegram?.WebApp?.initDataUnsafe?.user,first=(user?.first_name||"").trim();heroGreeting.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋"}
