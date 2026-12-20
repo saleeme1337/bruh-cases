@@ -10,7 +10,7 @@ const viewports = [
 
 try {
   for (const viewport of viewports) {
-    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, acceptDownloads: true });
     page.on("pageerror", (error) => pageErrors.push(viewport.name + ": " + error.message));
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
