@@ -25,7 +25,7 @@ async function settlementResult(userId, settlement, duplicate, overflowRefund = 
   return {
     completed: true, duplicate, roundId: settlement.roundId,
     winner: settlement.winner, total: settlement.total, mine: settlement.mine,
-    payout: settlement.payout, fee: settlement.winner === 'Ты' ? settlement.total - settlement.payout : 0,
+    payout: settlement.payout, fee: settlement.winner === 'Ты' && !overflowRefund ? settlement.total - settlement.payout : 0,
     overflowRefund, pool, center, profile: publicProfile(profile),
   };
 }
