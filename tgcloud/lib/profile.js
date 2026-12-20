@@ -1,6 +1,7 @@
 import { db } from 'sdk';
 import { eq } from 'sdk/db';
 import { profiles } from '../schema.js';
+import { ensurePlayerProgress, ensureProgressTriggers } from './progression.js';
 
 export function requireTelegramUser(ctx) {
   const user = ctx?.initData?.user;
@@ -32,6 +33,8 @@ export async function ensureProfile(user) {
     .get();
 
   if (!profile) throw new Error('Could not initialize player profile');
+  await ensurePlayerProgress(user.id, profile.createdAt);
+  await ensureProgressTriggers();
   return profile;
 }
 
