@@ -12,5 +12,5 @@ export async function consumeRateLimit(userId, action, limit, windowSeconds = 60
     { ':user_id': userId, ':action': action, ':window_start': windowStart, ':limit': limit },
   );
   if (Number(result?.rowsAffected) !== 1) throw new EndpointError('Too many requests. Please wait before trying again.');
-  return { remaining: Math.max(0, limit - Number(result.rows?.[0]?.request_count || 1)), resetsAt: windowStart + windowSeconds };
+  return { resetsAt: windowStart + windowSeconds };
 }
