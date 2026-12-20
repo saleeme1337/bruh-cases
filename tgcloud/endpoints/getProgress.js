@@ -13,6 +13,10 @@ export default async function (_input, ctx) {
   ]);
   if (!progress) throw new Error('Player progression missing');
   const claimed = claims.map(row => ({ key: row.claimKey, type: row.claimType, itemId: row.itemId }));
+  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date(); now.setUTCHours(0, 0, 0, 0); now.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
+  const week = now.toISOString().slice(0, 10);
+  const dailyCurrent = progress.dailyDate === today, weeklyCurrent = progress.weeklyKey === week;
   const totalItems = 172;
   const collectionCount = collection.length;
   return {
@@ -30,12 +34,16 @@ export default async function (_input, ctx) {
     },
     daily: {
       date: progress.dailyDate,
-      opens: progress.dailyOpens, upgrades: progress.dailyUpgrades, sells: progress.dailySales,
+      opens: dailyCurrent ? progress.dailyOpens : 0,
+      upgrades: dailyCurrent ? progress.dailyUpgrades : 0,
+      sells: dailyCurrent ? progress.dailySales : 0,
     },
     weekly: {
       key: progress.weeklyKey,
-      cases: progress.weeklyCases, upgrades: progress.weeklyUpgrades,
-      sales: progress.weeklySales, passRewards: progress.weeklyPassRewards,
+      cases: weeklyCurrent ? progress.weeklyCases : 0,
+      upgrades: weeklyCurrent ? progress.weeklyUpgrades : 0,
+      sales: weeklyCurrent ? progress.weeklySales : 0,
+      passRewards: weeklyCurrent ? progress.weeklyPassRewards : 0,
     },
     season: {
       endsAt: progress.seasonEndsAt,
