@@ -483,12 +483,14 @@ window.performUpgrade=()=>withLock(async()=>{
  document.getElementById("upgradeStatus").textContent="Готовим одиночный апгрейд...";
  document.getElementById("upgradeResult").textContent="";
  document.getElementById("upgradeSessionStats").textContent="";
+ let resultCommitted=false;
  try{
   await playUpgradeWheel(chance,won);
   if(insuranceFee>state.balance)throw new Error("Баланс изменился до списания страховки");
   if(insuranceFee)state.balance-=insuranceFee;
   state.inventory.splice(sourceIndex,1);
   state.stats.upgrades++;
+  resultCommitted=true;
   addSeasonProgress("upgrades");addPassXP(25);addWeeklyProgress("upgrades");
   ensureDailyTasksCurrent();state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
   if(won){
@@ -514,7 +516,7 @@ window.performUpgrade=()=>withLock(async()=>{
   bruhFeedback(won?"Апгрейд успешен · "+target.name:protectedItem?"Предмет спасён страховкой":"Апгрейд не удался",won?"success":protectedItem?"neutral":"error");
  }catch(error){
   console.error("Ошибка апгрейда:",error);
-  document.getElementById("upgradeResult").textContent="Не удалось завершить анимацию. Ставка не списана.";
+  document.getElementById("upgradeResult").textContent=resultCommitted?"Результат уже сохранён. Перезагрузи интерфейс, если он не обновился.":"Не удалось завершить анимацию. Предмет и баланс не изменены.";
  }finally{
   upgradeRunning=false;
   updateChance();
