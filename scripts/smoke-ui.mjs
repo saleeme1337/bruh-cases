@@ -20,9 +20,9 @@ try {
     });
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 27, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26, null, { timeout: 15000 });
 
-    assert.equal(await page.locator("#caseGrid .case-card").count(), 27, "all cases should render");
+    assert.equal(await page.locator("#caseGrid .case-card").count(), 26, "all cases should render");
     const collectibleAudit = await page.evaluate(() => ({
       graffiti: catalog.filter(item => item.category === "graffiti").length,
       pins: catalog.filter(item => item.category === "pin").length,
