@@ -105,9 +105,8 @@ function runTradeUpContract(){
  if(values.some(value=>!Number.isSafeInteger(value)||value<1)){bruhFeedback("В контракте обнаружена некорректная стоимость предмета.","error");return}
  const stake=values.reduce((sum,value)=>sum+value,0);
  if(!Number.isSafeInteger(stake)||stake<1){bruhFeedback("Суммарная стоимость контракта слишком велика.","error");return}
- const cap=Math.floor(stake*.95);
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0&&x.item.value<=cap);
- if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0);
+ if(!pool.length){bruhFeedback("Для следующей редкости пока нет доступных наград.","error");return}
  const distribution=getBalancedContractDistribution(pool,stake);
  if(!isTradeUpContractAllowed(distribution,stake)){
   bruhFeedback("Обмен отменён: доступные предметы следующей редкости возвращают меньше 80% стоимости ставки. Подбери другие предметы.","error");return
@@ -118,7 +117,7 @@ function runTradeUpContract(){
  const confirmText="Обменять 5 предметов на 1?\n\n"+selectedNames+"\n\nСтавка: "+stake.toLocaleString("ru-RU")+" ₽\nОжидаемый возврат: ~"+expected+" ₽ ("+(distribution.expectedValue/stake*100).toFixed(1).replace(".",",")+"%)\nВозможный диапазон: "+range+" ₽\n\nОбмен необратим. Продолжить?";
  if(!window.confirm(confirmText))return;
  const chosen=pickBalancedContractDrop(pool,stake,distribution);
- if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||chosen.item.value>cap){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
+ if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||!pool.some(entry=>entry.id===chosen.id)){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
  upgradeSourceSelection.clear();
  indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
@@ -180,7 +179,7 @@ function isTradeUpContractAllowed(distribution,stake){
  if(!distribution||!Number.isSafeInteger(stake)||stake<=0||!Array.isArray(distribution.weights)||!distribution.weights.length)return false;
  if(distribution.weights.some(weight=>!Number.isFinite(weight)||weight<0))return false;
  const totalWeight=distribution.weights.reduce((sum,weight)=>sum+weight,0);
- return Math.abs(totalWeight-100)<=0.001&&Number.isFinite(distribution.expectedValue)&&distribution.expectedValue>=stake*.80;
+ return Math.abs(totalWeight-100)<=0.001&&Number.isFinite(distribution.expectedValue)&&distribution.expectedValue>=stake*.80&&distribution.expectedValue<=stake*.95;
 }
 
 function pickBalancedContractDrop(pool,stake,distribution=getBalancedContractDistribution(pool,stake)){
