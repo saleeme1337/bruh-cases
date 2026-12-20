@@ -823,7 +823,13 @@ window.refreshUpgradeInsurance=()=>{
   hint.textContent="Премия "+fee.toLocaleString("ru-RU")+" ₽ за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.";
  }
 };
-document.addEventListener("click",event=>{if(event.target&&event.target.id==="upgradeInsurance")requestAnimationFrame(()=>window.refreshUpgradeInsurance())});
+window.toggleUpgradeInsurance=()=>{
+ const checkbox=document.getElementById("upgradeInsurance"),button=document.getElementById("upgradeInsuranceToggle");
+ checkbox.checked=!checkbox.checked;
+ button.setAttribute("aria-pressed",String(checkbox.checked));
+ button.textContent=checkbox.checked?"🛡 Страховка включена":"🛡 Страховка выключена";
+ window.refreshUpgradeInsurance();
+};
 
 
 
