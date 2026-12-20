@@ -112,6 +112,7 @@ export const marketTransactions = table('bruh_market_transactions', {
   inventoryId: integer('inventory_id').notNull().default(0),
   itemId: integer('item_id').notNull(),
   price: integer('price').notNull(),
+  payout: integer('payout').notNull().default(0),
   sellerLabel: text('seller_label').notNull().default(''),
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
