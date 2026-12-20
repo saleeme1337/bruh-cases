@@ -6,11 +6,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import vm from "node:vm";
 
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
 const errors = [];
 const assert = (ok, message) => { if (!ok) errors.push(message); };
 
+const clientSource = read("data.js");
 const catalogSource = read("tgcloud/lib/catalog.js");
 const casesSource = read("tgcloud/lib/cases.js");
 const manifest = JSON.parse(read("assets/agents/portrait-manifest.json"));
@@ -64,6 +66,23 @@ const resolved = box.drops.map((drop) => {
 });
 assert(resolved.every((drop) => drop.item && Number.isSafeInteger(drop.item.value) && drop.item.value > 0), "One or more drops have an invalid catalog value");
 
+const clientContext = { window: {} };
+vm.runInNewContext(clientSource + "\\nglobalThis.__BRUH_DATA__ = { cases, catalog };", clientContext);
+const clientData = clientContext.__BRUH_DATA__;
+const clientBox = clientData.cases.find((entry) => entry.name === "Коллекционер BRUH");
+assert(Boolean(clientBox), "Client data.js is missing Коллекционер BRUH");
+if (clientBox) {
+  assert(clientBox.price === box.price, "Client/server collector case prices differ");
+  assert(clientBox.drops.length === box.drops.length, "Client/server collector drop counts differ");
+  const clientByName = new Map(clientBox.drops.map((drop) => [clientData.catalog[drop.id]?.name, { ...drop, item: clientData.catalog[drop.id] }]));
+  for (const drop of resolved) {
+    const clientDrop = clientByName.get(drop.item.name);
+    assert(Boolean(clientDrop), `Client snapshot is missing ${drop.item.name}`);
+    if (!clientDrop) continue;
+    assert(clientDrop.item.value === drop.item.value, `Client/server value mismatch for ${drop.item.name}`);
+    assert(Math.abs(clientDrop.weight - drop.weight) < 0.00015, `Client/server odds mismatch for ${drop.item.name}`);
+  }
+}
 const roster = manifest.agents;
 assert(roster.length === 63, `Expected 63 manifest agents, found ${roster.length}`);
 const agentRows = [];
@@ -119,5 +138,6 @@ if (errors.length) {
   for (const [tier, stats] of Object.entries(tierSummary)) {
     console.log(`- ${tier}: ${stats.count} agents, combined chance ${stats.chance.toFixed(4)}%, value ${stats.value} ₽ each`);
   }
-  console.log("- All 63 agent names, factions, values, rarities and server odds match the portrait manifest");
+  console.log("- Client and server snapshots match for all 72 drops");
+  console.log("- All 63 agent names, factions, values, rarities and odds match the portrait manifest");
 }
