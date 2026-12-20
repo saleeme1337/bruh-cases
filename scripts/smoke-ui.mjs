@@ -244,12 +244,12 @@ try {
     await page.waitForFunction((expectedLength) => {
       const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
       return state.balance === 12345 && state.inventory.length === expectedLength
-        && !!localStorage.getItem("bruhDemoBackup") && saved?.balance === 12345;
+        && !!localStorage.getItem("bruhDemoPreImportBackup") && saved?.balance === 12345;
     }, importFixture.expectedInventory.length, { timeout: 10000 });
     const importedBackup = await page.evaluate(() => ({
       balance: state.balance,
       inventory: state.inventory.slice(),
-      previousSave: JSON.parse(localStorage.getItem("bruhDemoBackup") || "null")?.balance
+      previousSave: JSON.parse(localStorage.getItem("bruhDemoPreImportBackup") || "null")?.balance
     }));
     assert.equal(importedBackup.balance, 12345, "save import should restore the selected balance");
     assert.deepEqual(importedBackup.inventory, importFixture.expectedInventory, "save import should restore inventory exactly");
