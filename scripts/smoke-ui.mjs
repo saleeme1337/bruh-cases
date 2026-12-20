@@ -112,10 +112,9 @@ try {
     assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch");
     await page.locator("#upgradeInsuranceToggle").click();
     page.once("dialog", dialog => dialog.accept());
-    await page.evaluate(() => { window.__upgradeOriginalRandom = Math.random; Math.random = () => 0; });
+    await page.evaluate(() => { const original = Math.random; Math.random = () => { Math.random = original; return 0; }; });
     await page.locator("#upgradeBtn").click();
     await page.waitForSelector("#upgradeMachine.success", { timeout: 10000 });
-    await page.evaluate(() => { Math.random = window.__upgradeOriginalRandom; delete window.__upgradeOriginalRandom; });
     await page.waitForFunction(() => state.stats.upgrades === 1 && state.stats.wins === 1, null, { timeout: 5000 });
     const upgradeResult = await page.evaluate((targetId) => ({
       lastItem: state.inventory[state.inventory.length - 1],
