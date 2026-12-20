@@ -84,10 +84,13 @@ export async function restockBotMarket() {
   const active = await db.select().from(marketListings).where(eq(marketListings.ownerType, 'bot')).all();
   const existing = new Set(active.map(row => row.itemId));
   const candidates = CATALOG.filter(item => item && item.marketEligible && !existing.has(item.id));
+  const initialStockIds = [0,3,7,11,15,19,23,27,31,35,39,41,12,43,47,163,164,165,166,167,168,169,170,171];
+  const initialStock = active.length === 0 ? initialStockIds.map(id => CATALOG[id]).filter(item => item && item.marketEligible) : [];
+  const pool = initialStock.length ? initialStock : candidates;
   const missing = Math.max(0, BOT_TARGET - active.length);
-  for (let count = 0; count < missing && candidates.length; count++) {
-    const index = Math.floor(Math.random() * candidates.length);
-    const [item] = candidates.splice(index, 1);
+  for (let count = 0; count < missing && pool.length; count++) {
+    const index = initialStock.length ? 0 : Math.floor(Math.random() * pool.length);
+    const [item] = pool.splice(index, 1);
     const botMistake = Math.random() < 0.0005;
     const price = botMistake ? Math.max(1, Math.floor(item.value * 0.05)) : item.value;
     const sellerLabel = SELLERS[Math.floor(Math.random() * SELLERS.length)];
