@@ -379,8 +379,6 @@ function renderUpgradePanels(){
  if(insuranceHint){
   insuranceHint.textContent=source&&validTarget?(insurance?"Премия "+money(fee)+" за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.":"Страховка выключена. При проигрыше ставка теряется полностью."):"Выбери ставку и цель, чтобы увидеть стоимость страховки.";
  }
- const batchHint=document.getElementById("upgradeBatchHint");
- if(batchHint)batchHint.textContent=source?"Выбрана одна ставка · "+source.name:"Для каждой попытки используется один предмет.";
  ss.innerHTML='<option value="">Выбери предмет</option>'+(source?'<option value="'+sourceIndex+'">'+escapeHTML(source.name)+' — '+source.value+' ₽</option>':"");
  ss.value=source?String(sourceIndex):"";
  ts.innerHTML='<option value="">Сначала выбери цель</option>'+(validTarget?'<option value="'+targetId+'">'+escapeHTML(target.name)+' — '+target.value+' ₽</option>':"");
