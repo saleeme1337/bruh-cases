@@ -77,7 +77,7 @@ export default async function (input, ctx) {
 
   const type = input?.type;
   const id = input?.id;
-  if (typeof type !== 'string' || typeof id !== 'string' && !Number.isSafeInteger(id)) {
+  if (typeof type !== 'string' || (type !== 'battlepass' && typeof id !== 'string' && !Number.isSafeInteger(id))) {
     throw new EndpointError('Invalid progress claim');
   }
   const [progress, profile] = await Promise.all([
