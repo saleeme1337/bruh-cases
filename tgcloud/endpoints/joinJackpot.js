@@ -3,6 +3,8 @@ import { eq, and } from 'sdk/db';
 import { profiles, jackpotRounds, jackpotEntries } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
 import { JACKPOT_PROFILES, createBotRatios, ensureJackpotTriggers, JACKPOT_BOTS } from '../lib/jackpot.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 function makePool(round, entries) {
   return [
@@ -45,6 +47,8 @@ export default async function (input, ctx) {
     return response(user.id, oldRound, previous, true);
   }
 
+  await consumeRateLimit(user.id, 'jackpot_join', 20);
+  await ensureAuditTriggers();
   let round = await db.select().from(jackpotRounds)
     .where(and(eq(jackpotRounds.userId, user.id), eq(jackpotRounds.status, 'active'))).get();
   if (!round) {
