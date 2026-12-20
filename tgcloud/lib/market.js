@@ -20,7 +20,7 @@ export async function ensureMarketTriggers() {
       DELETE FROM bruh_inventory
       WHERE NEW.action = 'list' AND id = NEW.inventory_id AND user_id = NEW.user_id AND item_id = NEW.item_id;
       SELECT CASE WHEN NEW.action = 'list' AND changes() <> 1 THEN RAISE(ABORT, 'market_item_not_owned') END;
-      SELECT CASE WHEN NEW.action = 'list' AND (SELECT COUNT(*) FROM bruh_market_listings WHERE owner_type = 'player') >= 500 THEN RAISE(ABORT, 'market_listing_limit') END;
+      SELECT CASE WHEN NEW.action = 'list' AND (SELECT COUNT(*) FROM bruh_market_listings) >= 500 THEN RAISE(ABORT, 'market_listing_limit') END;
       INSERT INTO bruh_market_listings (id, item_id, price, owner_type, owner_user_id, seller_label, bot_mistake, bot_key, created_at)
       SELECT NEW.id, NEW.item_id, NEW.price, 'player', NEW.user_id, 'Игрок', 0, NULL, NEW.created_at
       WHERE NEW.action = 'list';
