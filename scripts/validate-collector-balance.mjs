@@ -119,6 +119,22 @@ for (const drop of [...agentRows, ...miscRows]) {
   assert(Math.abs(drop.weight - expectedWeight) < 0.0002, `Weight drift for ${drop.item.name}: expected ${expectedWeight.toFixed(4)}%, got ${drop.weight}%`);
 }
 
+// Exercise the cumulative weighted-roll boundaries for every configured drop.
+function rollAt(needle) {
+  let cursor = 0;
+  for (const drop of box.drops) {
+    cursor += drop.weight;
+    if (needle < cursor) return drop.itemId;
+  }
+  return box.drops[box.drops.length - 1].itemId;
+}
+let cumulative = 0;
+for (const drop of box.drops) {
+  const midpoint = cumulative + drop.weight / 2;
+  assert(rollAt(midpoint) === drop.itemId, `Weighted roll cannot select ${drop.item.name}`);
+  cumulative += drop.weight;
+}
+
 const tierSummary = {};
 for (const drop of agentRows) {
   tierSummary[drop.tier] ??= { count: 0, chance: 0, value: drop.item.value };
@@ -139,5 +155,6 @@ if (errors.length) {
     console.log(`- ${tier}: ${stats.count} agents, combined chance ${stats.chance.toFixed(4)}%, value ${stats.value} ₽ each`);
   }
   console.log("- Client and server snapshots match for all 72 drops");
+  console.log("- All 72 weighted-roll intervals are reachable");
   console.log("- All 63 agent names, factions, values, rarities and odds match the portrait manifest");
 }
