@@ -823,6 +823,7 @@ window.refreshUpgradeInsurance=()=>{
   hint.textContent="Премия "+fee.toLocaleString("ru-RU")+" ₽ за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.";
  }
 };
+document.addEventListener("change",event=>{if(event.target&&event.target.id==="upgradeInsurance")window.refreshUpgradeInsurance()});
 
 
 
