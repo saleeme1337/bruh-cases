@@ -77,7 +77,9 @@ function pickBalancedContractDrop(pool,stake){
  const baseReturn=values.reduce((sum,value,index)=>sum+value*floors[index],0)/100;
  const minReturn=baseReturn+remaining*Math.min(...values)/100;
  const maxReturn=baseReturn+remaining*Math.max(...values)/100;
- const target=Math.min(maxReturn,Math.max(minReturn,stake*0.90));
+ if(maxReturn-minReturn<0.000001)return pool[Math.floor(Math.random()*pool.length)];
+ const lowerTarget=minReturn*1.015,upperTarget=maxReturn*0.985;
+ const target=lowerTarget<=upperTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):(minReturn+maxReturn)/2;
  const baseLog=Math.log(Math.min(...values));
  const expectedAt=alpha=>{
   const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
