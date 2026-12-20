@@ -3,6 +3,8 @@ import { eq, and } from 'sdk/db';
 import { profiles, inventoryItems, upgradeAttempts } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
 import { findItem, getUpgradeChance, getInsuranceFee } from '../lib/catalog.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 // A single SQLite statement consumes the source, charges insurance, and
 // grants the resulting item (if any). Any failed guard aborts the whole write.
@@ -72,6 +74,8 @@ export default async function (input, ctx) {
     return getResult(user.id, previous, true);
   }
 
+  await consumeRateLimit(user.id, 'upgrade', 30);
+  await ensureAuditTriggers();
   const sourceRow = await db.select().from(inventoryItems)
     .where(and(eq(inventoryItems.id, sourceInventoryId), eq(inventoryItems.userId, user.id))).get();
   if (!sourceRow) return { completed: false, reason: 'source_not_owned' };
