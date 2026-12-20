@@ -49,6 +49,50 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
 
+    const upgradeSetup = await page.evaluate(() => {
+      const candidates = catalog.map((item, id) => ({ item, id }))
+        .filter(({ item }) => item && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0)
+        .sort((a, b) => a.item.value - b.item.value);
+      const source = candidates[0];
+      if (!source) throw new Error("No eligible upgrade source exists");
+      const save = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+      save.inventory = Array(60).fill(source.id);
+      save.pendingDrop = null;
+      localStorage.setItem("bruhDemo", JSON.stringify(save));
+      return { sourceId: source.id, sourceValue: source.item.value };
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
+    await page.evaluate(() => window.switchTab("upgrade", false));
+    await page.waitForFunction(() => document.querySelectorAll("#upgradeSourceGrid .upgrade-choice").length === 48);
+    assert.equal(await page.locator("#upgradeBatchSize").count(), 0, "upgrader should use one source item per attempt");
+    await page.locator("#upgradeSourceMore").click();
+    assert.equal(await page.locator("#upgradeSourceGrid .upgrade-choice").count(), 60, "source inventory should paginate without losing items");
+    const targetId = await page.evaluate((sourceValue) => {
+      const id = catalog.findIndex(item => item && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value >= sourceValue * 2);
+      if (id < 0) throw new Error("No valid upgrade target exists");
+      window.selectUpgradeSource(0);
+      window.selectUpgradeTarget(id);
+      return id;
+    }, upgradeSetup.sourceValue);
+    await page.waitForFunction(() => document.getElementById("upgradeBtn") && !document.getElementById("upgradeBtn").disabled);
+    const upgradePreview = await page.evaluate(({ sourceValue, targetId }) => ({
+      chance: document.getElementById("upgradeChanceBig").textContent,
+      expected: document.getElementById("upgradeSelectionSummary").textContent,
+      target: catalog[targetId].value,
+      calculated: formatUpgradeChance(sourceValue / catalog[targetId].value * 100),
+      targetCards: document.querySelectorAll("#upgradeTargetGrid .upgrade-choice").length,
+      moreVisible: !document.getElementById("upgradeTargetMore").hidden
+    }), { sourceValue: upgradeSetup.sourceValue, targetId });
+    assert.equal(upgradePreview.chance, upgradePreview.calculated, "upgrade chance should match exact source/target values");
+    assert.match(upgradePreview.expected, /100%/, "upgrade preview should disclose its expected value");
+    assert.equal(upgradePreview.targetCards, 48, "target list should render only the first page");
+    assert.ok(upgradePreview.moreVisible, "large target lists should offer pagination");
+    await page.locator("#upgradeTargetMore").click();
+    assert.equal(await page.locator("#upgradeTargetGrid .upgrade-choice").count(), 96, "target pagination should append the next page");
+    await page.locator("#upgradeInsurance").check();
+    assert.match(await page.locator("#upgradeInsuranceHint").textContent(), /Премия/, "insurance premium should be shown before launch");
+    await page.locator("#upgradeInsurance").uncheck();
     for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
