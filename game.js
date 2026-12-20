@@ -312,6 +312,7 @@ window.selectUpgradeSource=n=>{
  if(!item||item.seasonExclusive||!Number.isSafeInteger(item.value)||item.value<1)return;
  if(upgradeSourceSelection.has(n))upgradeSourceSelection.clear();
  else{upgradeSourceSelection.clear();upgradeSourceSelection.add(n)}
+ upgradeTargetPage=0;
  const sourceSelect=document.getElementById("upgradeItem");
  sourceSelect.innerHTML='<option value="">Выбери предмет</option>'+(upgradeSourceSelection.size?'<option value="'+n+'">'+escapeHTML(item.name)+' — '+item.value+' ₽</option>':"");
  sourceSelect.value=upgradeSourceSelection.size?String(n):"";
