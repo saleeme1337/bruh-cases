@@ -819,7 +819,6 @@ window.refreshUpgradeInsurance=()=>{
  const valid=!!(source&&target&&!source.seasonExclusive&&!target.seasonExclusive&&Number.isSafeInteger(source.value)&&Number.isSafeInteger(target.value)&&target.value>=source.value*upgradeMultiplier&&(rarity==="all"||target.rarity===rarity)&&target.name.toLowerCase().includes(query));
  const chance=valid?getUpgradeChance(index,targetId):null;
  const fee=valid&&chance!==null&&checkbox.checked?Math.ceil(source.value*.15*(1-chance/100)*1.10):0;
- window.__upgradeInsuranceDebug={checked:checkbox.checked,index,sourceValue:source?.value??null,targetId,targetValue:target?.value??null,multiplier:upgradeMultiplier,chance,fee,valid};
  if(valid&&chance!==null){
   hint.textContent=checkbox.checked?"Премия "+fee.toLocaleString("ru-RU")+" ₽ за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.":"Страховка выключена. При проигрыше ставка теряется полностью.";
   document.getElementById("chance").textContent="Цена ставки ÷ цена цели. ×"+(target.value/source.value).toFixed(2).replace(".",",")+" даёт шанс "+formatUpgradeChance(chance)+". Ожидаемая стоимость награды — 100% ставки до страховки."+(checkbox.checked&&fee>state.balance?" Недостаточно средств на страховку.":"");
@@ -827,7 +826,6 @@ window.refreshUpgradeInsurance=()=>{
   hint.textContent=checkbox.checked?"Выбери ставку и подходящую цель, чтобы рассчитать страховку.":"Выбери ставку и цель, чтобы увидеть стоимость страховки.";
  }
  document.getElementById("upgradeBtn").disabled=!valid||chance===null||upgradeRunning||(checkbox.checked&&fee>state.balance);
- return window.__upgradeInsuranceDebug;
 };
 window.toggleUpgradeInsurance=()=>{
  const checkbox=document.getElementById("upgradeInsurance"),button=document.getElementById("upgradeInsuranceToggle");
