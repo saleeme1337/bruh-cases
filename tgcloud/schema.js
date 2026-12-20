@@ -1,4 +1,4 @@
-import { table, integer, text, uniqueIndex, index } from 'sdk/db';
+import { table, integer, real, text, uniqueIndex, index } from 'sdk/db';
 
 /*
  * BRUH CASES — server-owned player profiles.
@@ -38,4 +38,22 @@ export const inventoryItems = table('bruh_inventory', {
   createdAt: integer('created_at').notNull(),
 }, (t) => ({
   byPlayer: index('bruh_inventory_user_created_idx').on(t.userId, t.createdAt),
+}));
+
+
+// One server-authoritative record per upgrade attempt.
+export const upgradeAttempts = table('bruh_upgrade_attempts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  sourceInventoryId: integer('source_inventory_id').notNull(),
+  sourceItemId: integer('source_item_id').notNull(),
+  targetItemId: integer('target_item_id').notNull(),
+  chance: real('chance').notNull(),
+  result: text('result').notNull(),
+  insuranceFee: integer('insurance_fee').notNull().default(0),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestOnce: uniqueIndex('bruh_upgrade_attempts_user_request_uq').on(t.userId, t.requestId),
+  byPlayer: index('bruh_upgrade_attempts_user_created_idx').on(t.userId, t.createdAt),
 }));
