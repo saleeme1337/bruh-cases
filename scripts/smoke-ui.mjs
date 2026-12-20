@@ -40,7 +40,7 @@ try {
       }));
       assert.ok(widths.document <= widths.viewport + 1,
         viewport.name + " horizontal overflow on " + tab + ": " + JSON.stringify(widths));
-      if (tab === "inventory") {
+      if (tab === "profile") {
         const saveTools = await page.evaluate(() => {
           const card = document.querySelector(".save-tools-card");
           return card ? { width: card.clientWidth, scrollWidth: card.scrollWidth } : null;
