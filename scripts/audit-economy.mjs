@@ -46,6 +46,14 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
         || Math.abs(weightTotal - 100) > 0.001) throw new Error("Contract probability weights are invalid");
       if (distribution.minValue !== Math.min(...pool.map((entry) => entry.item.value))
         || distribution.maxValue !== Math.max(...pool.map((entry) => entry.item.value))) throw new Error("Contract payout range is inaccurate");
+      const ordered = pool.map((entry, index) => ({ value: entry.item.value, weight: distribution.weights[index] }))
+        .sort((left, right) => left.value - right.value);
+      for (let index = 1; index < ordered.length; index++) {
+        if (ordered[index].value > ordered[index - 1].value
+          && ordered[index].weight > ordered[index - 1].weight + 0.000001) {
+          throw new Error(`Expensive contract reward has a higher probability: ${sourceRarity}, stake ${stake}`);
+        }
+      }
       if (distribution.expectedValue < distribution.minValue - 0.001 || distribution.expectedValue > distribution.maxValue + 0.001) {
         throw new Error("Contract expected return is outside the possible payout range");
       }
