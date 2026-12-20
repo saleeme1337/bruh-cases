@@ -221,7 +221,7 @@ try {
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#saveExportBtn").click();
     const saveDownload = await downloadPromise;
-    assert.match(saveDownload.suggestedFilename(), /^bruh-cases-save-\\d{4}-\\d{2}-\\d{2}\\.json$/,
+    assert.match(saveDownload.suggestedFilename(), /^bruh-cases-save-\d{4}-\d{2}-\d{2}\.json$/,
       "save export should download a dated JSON backup");
     const importFixture = await page.evaluate(() => {
       const snapshot = JSON.parse(JSON.stringify(state));
