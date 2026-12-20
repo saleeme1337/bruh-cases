@@ -47,6 +47,9 @@ export default async function (input, ctx) {
     return response(user.id, oldRound, previous, true);
   }
 
+  if (profile.balance < amount) return { completed: false, reason: 'insufficient_balance', balance: profile.balance, required: amount };
+  if (!Number.isSafeInteger(Math.ceil(amount * 4.75))) throw new EndpointError('Jackpot total exceeds safe limits');
+
   await consumeRateLimit(user.id, 'jackpot_join', 20);
   await ensureAuditTriggers();
   let round = await db.select().from(jackpotRounds)
@@ -68,8 +71,6 @@ export default async function (input, ctx) {
   const projectedMine = round.playerStake + amount;
   const projectedTotal = Math.ceil(projectedMine * 4.75);
   if (!Number.isSafeInteger(projectedMine) || !Number.isSafeInteger(projectedTotal)) throw new EndpointError('Jackpot total exceeds safe limits');
-  if (profile.balance < amount) return { completed: false, reason: 'insufficient_balance', balance: profile.balance, required: amount };
-
   await ensureJackpotTriggers();
   const now = Math.floor(Date.now() / 1000);
   const inserted = await db.run(
@@ -89,5 +90,6 @@ export default async function (input, ctx) {
     const replayRound = await db.select().from(jackpotRounds).where(eq(jackpotRounds.id, replay.roundId)).get();
     return response(user.id, replayRound, replay, true);
   }
+  await db.run('UPDATE bruh_jackpot_rounds SET status = \'abandoned\', active_key = NULL WHERE id = :round_id AND status = \'active\' AND player_stake = 0 AND NOT EXISTS (SELECT 1 FROM bruh_jackpot_entries WHERE round_id = :round_id)', { ':round_id': round.id });
   return { completed: false, reason: 'round_unavailable_or_insufficient_balance' };
 }
