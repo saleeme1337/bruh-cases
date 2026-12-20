@@ -150,8 +150,11 @@ function getBalancedContractDistribution(pool,stake){
   weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
   return {weights,expectedValue:values.reduce((sum,value,index)=>sum+value*weights[index]/100,0),minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:minReturn};
  }
- const lowerTarget=minReturn*1.015,upperTarget=maxReturn*0.985;
- const target=lowerTarget<=upperTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):(minReturn+maxReturn)/2;
+ const equalScore=1/pool.length;
+ const equalWeights=floors.map(floor=>floor+remaining*equalScore);
+ const equalReturn=values.reduce((sum,value,index)=>sum+value*equalWeights[index]/100,0);
+ const lowerTarget=minReturn*1.015,upperTarget=Math.min(maxReturn*0.985,equalReturn);
+ const target=upperTarget>=lowerTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):equalReturn;
  const logValues=values.map(value=>Math.log(value));
  const expectedAt=alpha=>{
   const exponents=logValues.map(value=>-alpha*value),maxExponent=Math.max(...exponents);
@@ -159,8 +162,7 @@ function getBalancedContractDistribution(pool,stake){
   const total=scores.reduce((sum,value)=>sum+value,0)||1;
   return values.reduce((sum,value,index)=>sum+value*(floors[index]+remaining*scores[index]/total)/100,0);
  };
- let low=-1,high=1;
- for(let expansion=0;expansion<40&&expectedAt(low)<target;expansion++)low*=2;
+ let low=0,high=1;
  for(let expansion=0;expansion<40&&expectedAt(high)>target;expansion++)high*=2;
  for(let iteration=0;iteration<80;iteration++){
   const mid=(low+high)/2;
