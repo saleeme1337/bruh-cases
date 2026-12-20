@@ -6,7 +6,7 @@ import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(resolve(root, name), "utf8");
-const files = ["data.js", "game.js", "state.js", "ui.js"];
+const files = ["data.js", "game.js", "state.js", "ui.js", "index.html"];
 const sources = Object.fromEntries(files.map((name) => [name, read(name)]));
 for (const [name, source] of Object.entries(sources)) new vm.Script(source, { filename: name });
 
