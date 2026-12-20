@@ -120,6 +120,27 @@ export async function ensureProgressTriggers() {
 }
 
 
+export async function ensurePremiumPassTriggers() {
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_premium_pass_validate
+    BEFORE INSERT ON bruh_premium_pass_purchases
+    BEGIN
+      SELECT CASE WHEN NOT EXISTS (
+        SELECT 1 FROM bruh_profiles p JOIN bruh_player_progress g ON g.user_id = p.user_id
+        WHERE p.user_id = NEW.user_id AND p.balance >= NEW.price AND g.premium_pass = 0
+      ) THEN RAISE(ABORT, 'premium_pass_unavailable') END;
+    END;`);
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_premium_pass_apply
+    AFTER INSERT ON bruh_premium_pass_purchases
+    BEGIN
+      UPDATE bruh_profiles SET balance = balance - NEW.price, updated_at = NEW.created_at
+      WHERE user_id = NEW.user_id AND balance >= NEW.price;
+      SELECT CASE WHEN changes() <> 1 THEN RAISE(ABORT, 'premium_pass_balance_changed') END;
+      UPDATE bruh_player_progress SET premium_pass = 1, updated_at = NEW.created_at
+      WHERE user_id = NEW.user_id AND premium_pass = 0;
+      SELECT CASE WHEN changes() <> 1 THEN RAISE(ABORT, 'premium_pass_already_active') END;
+    END;`);
+}
+
 export async function ensureProgressClaimTriggers() {
   await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_claim_validate
     BEFORE INSERT ON bruh_progress_claims
