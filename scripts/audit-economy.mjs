@@ -17,7 +17,7 @@ const game = sources["game.js"];
 const helperStart = game.indexOf("function getBalancedContractDistribution");
 const helperEnd = game.indexOf("function formatUpgradeChance", helperStart);
 if (helperStart < 0 || helperEnd < 0) throw new Error("Contract distribution helpers not found");
-vm.runInContext(game.slice(helperStart, helperEnd) + "\nglobalThis.__contract = { getBalancedContractDistribution, pickBalancedContractDrop };", context);
+vm.runInContext(game.slice(helperStart, helperEnd) + "\nglobalThis.__contract = { getBalancedContractDistribution, pickBalancedContractDrop, isTradeUpContractAllowed };", context);
 const contract = context.__contract;
 
 const caseRows = cases.map((box) => {
@@ -38,8 +38,8 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   for (const stake of [1000, 5000, 10000, 50000, 100000, 500000]) {
     const pool = basePool.filter(({ item }) => item.value <= Math.floor(stake * 0.95));
     const distribution = contract.getBalancedContractDistribution(pool, stake);
-    const allowed = !!distribution && distribution.expectedValue >= stake * 0.80;
-    if (allowed && distribution.expectedValue < stake * 0.80) throw new Error("Contract guard allowed a low-return contract");
+    const allowed = contract.isTradeUpContractAllowed(distribution, stake);
+    if (allowed !== (!!distribution && distribution.expectedValue >= stake * 0.80)) throw new Error("Contract eligibility helper returned an inconsistent result");
     contractChecks.push({ sourceRarity, stake, candidates: pool.length,
       expectedReturnPct: distribution ? +(distribution.expectedValue / stake * 100).toFixed(2) : null,
       allowed });
@@ -69,7 +69,10 @@ for (const mine of [100, 1000, 10000]) {
     jackpotChecks.push({ mine, botRatio, returnPct: +returnPct.toFixed(3) });
   }
 }
-if (!/distribution\.expectedValue<stake\*\.80/.test(game)) throw new Error("80% contract guard missing");
+if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(game)) throw new Error("Trade-up guard helper is not used by game flow");
+if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(sources["ui.js"])) throw new Error("Trade-up guard helper is not used by UI");
+if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
+if (contract.isTradeUpContractAllowed(null, 1000) || contract.isTradeUpContractAllowed({ expectedValue: 799 }, 1000) || !contract.isTradeUpContractAllowed({ expectedValue: 800 }, 1000)) throw new Error("Trade-up 80% boundary test failed");
 if (!/не менее 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
 
