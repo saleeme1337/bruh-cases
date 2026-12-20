@@ -111,6 +111,18 @@ try {
     assert.equal(insurancePreview.pressed, "true", "insurance toggle should expose its enabled state");
     assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch");
     await page.locator("#upgradeInsuranceToggle").click();
+    page.once("dialog", dialog => dialog.accept());
+    await page.evaluate(() => { window.__upgradeOriginalRandom = Math.random; Math.random = () => 0; });
+    await page.locator("#upgradeBtn").click();
+    await page.waitForSelector("#upgradeMachine.success", { timeout: 10000 });
+    await page.evaluate(() => { Math.random = window.__upgradeOriginalRandom; delete window.__upgradeOriginalRandom; });
+    await page.waitForFunction(() => state.stats.upgrades === 1 && state.stats.wins === 1, null, { timeout: 5000 });
+    const upgradeResult = await page.evaluate((targetId) => ({
+      lastItem: state.inventory[state.inventory.length - 1],
+      result: document.getElementById("upgradeResult").textContent
+    }), lowRiskTarget);
+    assert.equal(upgradeResult.lastItem, lowRiskTarget, "successful upgrade should replace the source with the exact selected target");
+    assert.match(upgradeResult.result, /УСПЕХ/, "successful upgrade should show the awarded target");
     for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
