@@ -490,7 +490,7 @@ function joinJackpot(){
  if(jackpotSpinning||!Array.isArray(entries)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(state.balance)||state.balance<amount||entries.length>=20)return false;
  const currentMine=entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
  if(!Number.isSafeInteger(currentMine+amount)){bruhFeedback("Сумма ставок превышает допустимый предел.","error");return false}
- const projectedMine=currentMine+amount,projectedTotal=Math.ceil(projectedMine*8.5);
+ const projectedMine=currentMine+amount,projectedTotal=projectedMine+3*Math.ceil(projectedMine*2.5);
  if(!Number.isSafeInteger(projectedTotal)){bruhFeedback("Банк слишком велик для безопасного расчёта.","error");return false}
  state.balance-=amount;entries.push({name:"Ты",amount});syncJackpotBots();
  if(input)input.value="";
