@@ -106,6 +106,46 @@ try {
     assert.ok(Math.abs(calculatedBreakEven - displayedBreakEven) < 0.01,
       "displayed break-even chance should match the listed reward odds");
 
+    const swapScenario = await page.evaluate(() => {
+      const transitions = [{ source: "rare", target: "epic" }, { source: "epic", target: "legend" }, { source: "legend", target: "mythic" }];
+      for (const { source, target } of transitions) {
+        const sourceItems = catalog.map((item, id) => ({ item, id }))
+          .filter(({ item }) => item && item.rarity === source && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0);
+        const targetPool = catalog.map((item, id) => ({ item, id }))
+          .filter(({ item }) => item && item.rarity === target && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0);
+        for (const a of sourceItems) {
+          const baseStake = a.item.value * 5;
+          if (isTradeUpContractAllowed(getBalancedContractDistribution(targetPool, baseStake), baseStake)) continue;
+          for (const b of sourceItems) {
+            if (a.id === b.id || a.item.value === b.item.value) continue;
+            const swappedStake = a.item.value * 4 + b.item.value;
+            if (!isTradeUpContractAllowed(getBalancedContractDistribution(targetPool, swappedStake), swappedStake)) continue;
+            const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+            saved.inventory = Array(5).fill(a.id).concat(b.id);
+            saved.pendingDrop = null;
+            localStorage.setItem("bruhDemo", JSON.stringify(saved));
+            return { source, target, fromId: a.id, toId: b.id, stake: baseStake };
+          }
+        }
+      }
+      return null;
+    });
+    assert.ok(swapScenario, "catalog should contain a blocked contract that becomes valid after one owned-item swap");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.evaluate(() => window.switchTab("inventory", false));
+    await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 6);
+    const swapCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
+    for (let index = 0; index < 5; index++) await swapCheckboxes.nth(index).check();
+    await page.waitForFunction(() => !document.getElementById("contractSuggestion")?.hidden);
+    const suggestionText = await page.locator("#contractSuggestion").innerText();
+    assert.match(suggestionText, /замени/i, "blocked contract should show a concrete replacement");
+    assert.match(suggestionText, /ожидаемый возврат/i, "replacement hint should disclose expected return");
+    await page.locator("#contractSuggestion button").click();
+    assert.equal(await swapCheckboxes.nth(0).isChecked(), false, "applying a contract hint should unselect the suggested source item");
+    assert.equal(await swapCheckboxes.nth(5).isChecked(), true, "applying a contract hint should select the suggested replacement");
+    assert.equal(await page.locator("#contractBtn").isDisabled(), false, "suggested replacement should make the contract available");
+
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#contractBtn").click();
     await page.waitForFunction((target) => {
