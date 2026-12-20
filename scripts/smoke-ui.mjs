@@ -217,6 +217,44 @@ try {
       return saved?.pendingDrop === null && saved?.inventory?.includes(id);
     }, valuableSaleSetup.id, { timeout: 5000 });
 
+    await page.evaluate(() => window.switchTab("profile", false));
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#saveExportBtn").click();
+    const saveDownload = await downloadPromise;
+    assert.match(saveDownload.suggestedFilename(), /^bruh-cases-save-\\d{4}-\\d{2}-\\d{2}\\.json$/,
+      "save export should download a dated JSON backup");
+    const importFixture = await page.evaluate(() => {
+      const snapshot = JSON.parse(JSON.stringify(state));
+      const inventory = snapshot.inventory.slice();
+      snapshot.balance = 12345;
+      return {
+        expectedInventory: inventory,
+        payload: { format: "BRUH_CASES_SAVE", version: 1, exportedAt: new Date().toISOString(), state: snapshot }
+      };
+    });
+    page.once("dialog", async dialog => {
+      assert.match(dialog.message(), /Импорт заменит текущий прогресс/);
+      await dialog.accept();
+    });
+    await page.locator("#saveImportInput").setInputFiles({
+      name: "bruh-cases-test-backup.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(importFixture.payload))
+    });
+    await page.waitForFunction((expectedLength) => {
+      const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
+      return state.balance === 12345 && state.inventory.length === expectedLength
+        && !!localStorage.getItem("bruhDemoBackup") && saved?.balance === 12345;
+    }, importFixture.expectedInventory.length, { timeout: 10000 });
+    const importedBackup = await page.evaluate(() => ({
+      balance: state.balance,
+      inventory: state.inventory.slice(),
+      previousSave: JSON.parse(localStorage.getItem("bruhDemoBackup") || "null")?.balance
+    }));
+    assert.equal(importedBackup.balance, 12345, "save import should restore the selected balance");
+    assert.deepEqual(importedBackup.inventory, importFixture.expectedInventory, "save import should restore inventory exactly");
+    assert.notEqual(importedBackup.previousSave, 12345, "save import should preserve the previous local save as a backup");
+
     if (viewport.name === "mobile") {
       await page.evaluate(() => { void window.openCase(0, true); });
       await page.waitForFunction(() => {
