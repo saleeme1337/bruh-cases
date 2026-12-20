@@ -340,8 +340,8 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" ₽";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
- document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽";
- document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
+ document.getElementById("sellDropBtn").textContent=item.seasonExclusive?"✦ ЭКСКЛЮЗИВ — ТОЛЬКО В КОЛЛЕКЦИЮ":"🪙 ПРОДАТЬ ЗА "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽";
+ document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=!!item.seasonExclusive;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
  
