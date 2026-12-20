@@ -76,6 +76,7 @@ let bruhCloudWritesReady=false;
 let bruhCloudPendingSnapshot=null;
 let bruhCloudWriteActive=false;
 let bruhCloudGeneration=0;
+let bruhCloudLastSeenGeneration=null;
 const bruhCloudChecksum=value=>{let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);return(hash>>>0).toString(16)};
 const bruhCloudGet=key=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("CloudStorage get timeout"))}},4500);try{bruhCloudApi.getItem(key,(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);if(error)reject(new Error(String(error)));else resolve(value||"")})}catch(error){clearTimeout(timer);reject(error)}});
 const bruhCloudSet=(key,value)=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("CloudStorage set timeout"))}},4500);try{bruhCloudApi.setItem(key,value,(error,stored)=>{if(settled)return;settled=true;clearTimeout(timer);if(error)reject(new Error(String(error)));else if(stored===false)reject(new Error("CloudStorage did not confirm the write"));else resolve(true)})}catch(error){clearTimeout(timer);reject(error)}});
@@ -88,13 +89,21 @@ const bruhCloudPumpWrites=async()=>{
   const payload=bruhCloudPendingSnapshot;bruhCloudPendingSnapshot=null;
   try{
    if(payload.length>bruhCloudChunkSize*bruhCloudMaxChunks)throw new Error("Save is too large for Telegram CloudStorage");
-   const chunks=[];for(let i=0;i<payload.length;i+=bruhCloudChunkSize)chunks.push(payload.slice(i,i+bruhCloudChunkSize));
    const previousRaw=await bruhCloudGet(bruhCloudPrefix+"_meta").catch(()=> "");
+   let currentGeneration=null;
+   if(previousRaw){const currentManifest=JSON.parse(previousRaw);if(typeof currentManifest.generation!=="string")throw new Error("Invalid current CloudStorage manifest");currentGeneration=currentManifest.generation}
+   if(currentGeneration!==bruhCloudLastSeenGeneration){
+    bruhCloudWritesReady=false;
+    console.warn("Облачное сохранение изменилось на другом устройстве. Запись остановлена, чтобы не затереть более новую версию.");
+    break;
+   }
+   const chunks=[];for(let i=0;i<payload.length;i+=bruhCloudChunkSize)chunks.push(payload.slice(i,i+bruhCloudChunkSize));
    const generation=Date.now().toString(36)+"_"+(++bruhCloudGeneration).toString(36)+"_"+Math.random().toString(36).slice(2,7);
    for(let i=0;i<chunks.length;i++)await bruhCloudSet(bruhCloudPrefix+"_"+generation+"_"+i,chunks[i]);
    const snapshot=JSON.parse(payload);
    const manifest={version:1,generation,chunks:chunks.length,length:payload.length,checksum:bruhCloudChecksum(payload),updatedAt:Number(snapshot.syncUpdatedAt)||Date.now()};
    await bruhCloudSet(bruhCloudPrefix+"_meta",JSON.stringify(manifest));
+   bruhCloudLastSeenGeneration=generation;
    if(previousRaw){try{const previous=JSON.parse(previousRaw);if(previous.generation&&Number.isInteger(previous.chunks)&&previous.chunks>0&&previous.chunks<=bruhCloudMaxChunks){for(let i=0;i<previous.chunks;i++)await bruhCloudRemove(bruhCloudPrefix+"_"+previous.generation+"_"+i)}}catch(e){}}
   }catch(error){console.warn("Не удалось синхронизировать сохранение с Telegram CloudStorage",error)}
  }
@@ -108,6 +117,7 @@ window.bruhCloudSyncReady=(async()=>{
   if(rawManifest){
    const manifest=JSON.parse(rawManifest);
    if(manifest.version!==1||typeof manifest.generation!=="string"||!Number.isInteger(manifest.chunks)||manifest.chunks<1||manifest.chunks>bruhCloudMaxChunks||!Number.isInteger(manifest.length)||manifest.length<1||manifest.length>bruhCloudChunkSize*bruhCloudMaxChunks)throw new Error("Invalid CloudStorage manifest");
+   bruhCloudLastSeenGeneration=manifest.generation;
    let payload="";for(let i=0;i<manifest.chunks;i++){const part=await bruhCloudGet(bruhCloudPrefix+"_"+manifest.generation+"_"+i);if(!part)throw new Error("CloudStorage snapshot is incomplete");payload+=part}
    if(payload.length!==manifest.length||bruhCloudChecksum(payload)!==manifest.checksum)throw new Error("CloudStorage snapshot checksum mismatch");
    const remote=JSON.parse(payload);
