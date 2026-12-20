@@ -398,6 +398,8 @@ function updateChance(){
  const valid=!!(source&&target&&!target.seasonExclusive&&Number.isSafeInteger(target.value)&&target.value>=source.value*upgradeMultiplier
   &&(rarity==="all"||target.rarity===rarity)&&target.name.toLowerCase().includes(query));
  const chance=valid?getUpgradeChance(sourceIndex,targetId):null;
+ const insurance=document.getElementById("upgradeInsurance").checked;
+ const fee=source&&valid&&chance!==null&&insurance?Math.ceil(source.value*.15*(1-chance/100)*1.10):0;
  const chanceLine=document.getElementById("chance"),btn=document.getElementById("upgradeBtn");
  const big=document.getElementById("upgradeChanceBig");
  if(!source){
