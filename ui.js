@@ -816,8 +816,8 @@ document.getElementById("upgradeInsurance").addEventListener("change",()=>{
  const checkbox=document.getElementById("upgradeInsurance"),hint=document.getElementById("upgradeInsuranceHint");
  if(!checkbox.checked)return;
  const selected=[...upgradeSourceSelection],index=selected.length===1?selected[0]:-1;
- const source=index>=0?catalog[state.inventory[index]]:null,targetId=Number(document.getElementById("targetItem").value),target=Number.isInteger(targetId)?catalog[targetId]:null;
- const chance=source&&target?getUpgradeChance(index,targetId):null;
+ const source=index>=0?catalog[state.inventory[index]]:null,rawTarget=document.getElementById("targetItem").value,targetId=rawTarget===""?-1:Number(rawTarget),target=targetId>=0?catalog[targetId]:null;
+ const chance=source&&target&&target.value>=source.value*upgradeMultiplier?getUpgradeChance(index,targetId):null;
  if(source&&target&&chance!==null){
   const fee=Math.ceil(source.value*.15*(1-chance/100)*1.10);
   hint.textContent="Премия "+fee.toLocaleString("ru-RU")+" ₽ за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.";
