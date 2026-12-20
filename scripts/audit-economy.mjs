@@ -137,7 +137,7 @@ if (loadPendingDrop({ id: validDropId, caseIndex: 999 }) !== null) throw new Err
 
 const upgradeChecks = [];
 for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
-  for (const multiplier of [2, 5, 10]) {
+  for (const multiplier of [1.5, 2, 5, 10]) {
     const targetValue = sourceValue * multiplier;
     const chance = sourceValue / targetValue * 100;
     const expectedValue = chance / 100 * targetValue;
