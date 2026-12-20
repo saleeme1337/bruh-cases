@@ -40,7 +40,7 @@ const rarityByTier = {
 
 assert(catalog.length === 63, `Expected 63 catalog entries, found ${catalog.length}`);
 assert(manifest.agents.length === 63, `Expected 63 manifest entries, found ${manifest.agents.length}`);
-assert((atlas.match(/<g\\b/g) || []).length === 63, "Atlas must contain exactly 63 portrait cells");
+assert((atlas.match(/<g\b/g) || []).length === 63, "Atlas must contain exactly 63 portrait cells");
 
 const assetPaths = new Set();
 catalog.forEach(([name, side, faction, tier], index) => {
