@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(resolve(root, name), "utf8");
 const files = ["data.js", "game.js", "state.js", "ui.js", "index.html"];
 const sources = Object.fromEntries(files.map((name) => [name, read(name)]));
-for (const [name, source] of Object.entries(sources)) new vm.Script(source, { filename: name });
+for (const [name, source] of Object.entries(sources)) if (/\\.(?:m?js)$/.test(name)) new vm.Script(source, { filename: name });
 
 const context = vm.createContext({ window: {} });
 vm.runInContext(sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
