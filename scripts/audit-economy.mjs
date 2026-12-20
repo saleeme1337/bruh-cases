@@ -45,6 +45,27 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
       allowed });
   }
 }
+const loadPendingDrop = (pendingDrop) => {
+  const saved = JSON.stringify({ schemaVersion: 3, balance: 1000, pendingDrop });
+  const storage = {
+    getItem: (key) => key === "bruhDemo" ? saved : null,
+    setItem: () => {}
+  };
+  const stateContext = vm.createContext({ window: {}, localStorage: storage, console: { warn: () => {} } });
+  vm.runInContext(sources["data.js"], stateContext);
+  vm.runInContext(sources["state.js"] + "\\nglobalThis.__loadedState = state;", stateContext);
+  return stateContext.__loadedState.pendingDrop;
+};
+const validCaseIndex = cases.findIndex((box) => box.drops.length > 0);
+const validDropId = cases[validCaseIndex].drops[0].id;
+const restoredPendingDrop = loadPendingDrop({ id: validDropId, caseIndex: validCaseIndex });
+if (!restoredPendingDrop || restoredPendingDrop.id !== validDropId) throw new Error("Valid interrupted case opening was not restored");
+const invalidDropId = catalog.findIndex((item, id) => !cases[validCaseIndex].drops.some((drop) => drop.id === id));
+if (invalidDropId < 0 || loadPendingDrop({ id: invalidDropId, caseIndex: validCaseIndex }) !== null) {
+  throw new Error("Pending reward outside the selected case pool was accepted");
+}
+if (loadPendingDrop({ id: validDropId, caseIndex: 999 }) !== null) throw new Error("Pending reward with invalid case index was accepted");
+
 const upgradeChecks = [];
 for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
   for (const multiplier of [2, 5, 10]) {
@@ -83,5 +104,6 @@ console.log(JSON.stringify({
   caseReturnChecks: caseRows,
   contractGuard: "PASS",
   contractChecks,
+  pendingDropRecovery: "PASS",
   noVisibleCaseOdds: "PASS"
 }, null, 2));
