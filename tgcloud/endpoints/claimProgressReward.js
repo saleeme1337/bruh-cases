@@ -99,12 +99,6 @@ export default async function (input, ctx) {
     const current = id === 'opens' ? progress.dailyOpens : id === 'upgrades' ? progress.dailyUpgrades : progress.dailySales;
     if (!task || !dailyCurrent || current < task.goal) return { claimed: false, reason: 'task_not_ready' };
     claimKey = 'daily:' + day + ':' + id; reward = task.reward; xp = task.xp;
-  } else if (type === 'daily_grand') {
-    if (!dailyCurrent || Object.keys(DAILY).some(key => {
-      const current = key === 'opens' ? progress.dailyOpens : key === 'upgrades' ? progress.dailyUpgrades : progress.dailySales;
-      return current < DAILY[key].goal;
-    })) return { claimed: false, reason: 'tasks_not_ready' };
-    claimKey = 'daily:' + day + ':grand'; reward = 150; xp = 100;
   } else if (type === 'weekly') {
     const task = WEEKLY[id];
     const current = id === 'cases' ? progress.weeklyCases : id === 'upgrades' ? progress.weeklyUpgrades :
