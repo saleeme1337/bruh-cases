@@ -121,7 +121,7 @@ try {
             const swappedStake = a.item.value * 4 + b.item.value;
             if (!isTradeUpContractAllowed(getBalancedContractDistribution(targetPool, swappedStake), swappedStake)) continue;
             const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
-            saved.inventory = Array(5).fill(a.id).concat(b.id);
+            saved.inventory = [b.id].concat(Array(5).fill(a.id));
             saved.pendingDrop = null;
             localStorage.setItem("bruhDemo", JSON.stringify(saved));
             return { source, target, fromId: a.id, toId: b.id, stake: baseStake };
