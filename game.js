@@ -327,7 +327,7 @@ window.performUpgrade=()=>withLock(async()=>{
   for(const originalIndex of indexes){
    const currentIndex=originalIndex-spentValue;
    const sourceId=state.inventory[currentIndex],source=catalog[sourceId],chance=getUpgradeChance(currentIndex,ti);
-   if(!source||chance===null)continue;
+   if(!source||chance===null)throw new Error("Исходный предмет изменился до завершения серии");
    const won=Math.random()*100<chance;
    document.getElementById("upgradeStatus").textContent="Попытка "+(wins+losses+1)+" из "+indexes.length;
    await playUpgradeWheel(chance,won);
