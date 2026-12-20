@@ -105,7 +105,7 @@ if (!game.includes('action==="sell"&&item.seasonExclusive')) throw new Error("Se
 if (!sources["ui.js"].includes('sellDropBtn").disabled=!!item.seasonExclusive')) throw new Error("Season-exclusive reward is not keep-only in the UI");
 if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(sources["ui.js"])) throw new Error("Trade-up guard helper is not used by UI");
 if (/value<=cap/.test(game) || /value<=cap/.test(sources["ui.js"])) throw new Error("Trade-up pool still excludes jackpot-tier rewards");
-if (!/expectedValue<=stake\\*\\.95/.test(game)) throw new Error("Trade-up upper expected-return guard missing");
+if (!game.includes("distribution.expectedValue<=stake*.95")) throw new Error("Trade-up upper expected-return guard missing");
 if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
 if (!sources["ui.js"].includes('modal.classList.add("show","revealed");modal.setAttribute("aria-hidden","false")')) throw new Error("Recovered case reward modal is not made visible");
 if (contract.isTradeUpContractAllowed(null, 1000)
