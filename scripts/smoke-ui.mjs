@@ -117,7 +117,10 @@ try {
         targetId,
         targetValue: targetId === "" ? null : catalog[Number(targetId)]?.value,
         multiplier: upgradeMultiplier,
-        refreshType: typeof window.refreshUpgradeInsurance
+        refreshType: typeof window.refreshUpgradeInsurance,
+        toggleType: typeof window.toggleUpgradeInsurance,
+        clickHandlerType: typeof document.getElementById("upgradeInsuranceToggle").onclick,
+        debug: window.__upgradeInsuranceDebug
       };
     });
     assert.equal(insurancePreview.checked, true, "insurance toggle should stay enabled");
