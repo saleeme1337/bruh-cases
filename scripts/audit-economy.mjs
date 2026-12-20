@@ -20,51 +20,99 @@ if (helperStart < 0 || helperEnd < 0) throw new Error("Contract distribution hel
 vm.runInContext(game.slice(helperStart, helperEnd) + "\nglobalThis.__contract = { getBalancedContractDistribution, pickBalancedContractDrop, isTradeUpContractAllowed };", context);
 const contract = context.__contract;
 
-vm.runInContext(`
-globalThis.__auditRealCombinations = () => {
-  const nextRarity = { rare: "epic", epic: "legend", legend: "mythic" };
-  const rows = [];
-  for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
-    const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive
+const caseRows = cases.map((box) => {
+  const total = box.drops.reduce((sum, drop) => sum + drop.weight, 0);
+  const expected = box.drops.reduce((sum, drop) => sum + drop.weight * catalog[drop.id].value, 0) / total;
+  const returnPct = expected / box.price * 100;
+  if (Math.abs(total - 100) > 0.001) throw new Error(`${box.name}: drop weights total ${total}`);
+  if (Math.abs(returnPct - 90) > 0.2) throw new Error(`${box.name}: expected return ${returnPct.toFixed(2)}%`);
+  return { name: box.name, price: box.price, items: box.drops.length, returnPct: +returnPct.toFixed(2) };
+});
+
+const nextRarity = { rare: "epic", epic: "legend", legend: "mythic" };
+const contractChecks = [];
+for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
+  const basePool = catalog.map((item, id) => ({ item, id }))
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
       && Number.isSafeInteger(item.value) && item.value > 0);
-    const rewardPool = catalog.map((item, id) => ({ item, id }))
-      .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
-        && Number.isSafeInteger(item.value) && item.value > 0);
-    const stakeCounts = new Map();
-    const visit = (start, depth, stake) => {
-      if (depth === 5) { stakeCounts.set(stake, (stakeCounts.get(stake) || 0) + 1); return; }
-      for (let index = start; index < inputs.length; index++) visit(index, depth + 1, stake + inputs[index].value);
-    };
-    visit(0, 0, 0);
-    let total = 0, eligible = 0, below80 = 0, above95 = 0, invalid = 0;
-    let minStake = Infinity, maxStake = 0, minEligibleReturn = Infinity, maxEligibleReturn = 0;
-    for (const [stake, multiplicity] of stakeCounts) {
-      total += multiplicity; minStake = Math.min(minStake, stake); maxStake = Math.max(maxStake, stake);
-      const distribution = getBalancedContractDistribution(rewardPool, stake);
-      if (!distribution) { invalid += multiplicity; continue; }
-      const allowed = isTradeUpContractAllowed(distribution, stake);
-      const returnPct = distribution.expectedValue / stake * 100;
-      if (allowed) {
-        eligible += multiplicity;
-        minEligibleReturn = Math.min(minEligibleReturn, returnPct);
-        maxEligibleReturn = Math.max(maxEligibleReturn, returnPct);
-        if (returnPct < 80 - 0.001 || returnPct > 95 + 0.001) throw new Error("Combination escaped 80–95% return band");
-      } else if (returnPct < 80) below80 += multiplicity;
-      else if (returnPct > 95) above95 += multiplicity;
-      else throw new Error("Contract eligibility mismatch");
+  for (const stake of [1000, 5000, 10000, 50000, 100000, 500000]) {
+    const pool = basePool;
+    const distribution = contract.getBalancedContractDistribution(pool, stake);
+    const allowed = contract.isTradeUpContractAllowed(distribution, stake);
+    if (allowed !== (!!distribution && distribution.expectedValue >= stake * 0.80 && distribution.expectedValue <= stake * 0.95)) throw new Error("Contract eligibility helper returned an inconsistent result");
+    if (distribution) {
+      const weightTotal = distribution.weights.reduce((sum, weight) => sum + weight, 0);
+      if (distribution.weights.length !== pool.length || distribution.weights.some((weight) => !Number.isFinite(weight) || weight < 0)
+        || Math.abs(weightTotal - 100) > 0.001) throw new Error("Contract probability weights are invalid");
+      if (distribution.minValue !== Math.min(...pool.map((entry) => entry.item.value))
+        || distribution.maxValue !== Math.max(...pool.map((entry) => entry.item.value))) throw new Error("Contract payout range is inaccurate");
+      const ordered = pool.map((entry, index) => ({ value: entry.item.value, weight: distribution.weights[index] }))
+        .sort((left, right) => left.value - right.value);
+      for (let index = 1; index < ordered.length; index++) {
+        if (ordered[index].value > ordered[index - 1].value
+          && ordered[index].weight > ordered[index - 1].weight + 0.000001) {
+          throw new Error(`Expensive contract reward has a higher probability: ${sourceRarity}, stake ${stake}`);
+        }
+      }
+      if (distribution.expectedValue < distribution.minValue - 0.001 || distribution.expectedValue > distribution.maxValue + 0.001) {
+        throw new Error("Contract expected return is outside the possible payout range");
+      }
     }
-    if (!total || eligible + below80 + above95 + invalid !== total) throw new Error("Incomplete combination audit");
-    rows.push({
-      sourceRarity, targetRarity, inputItems: inputs.length, combinationsWithReplacement: total,
-      distinctStakes: stakeCounts.size, eligible, eligiblePct: +(eligible / total * 100).toFixed(2),
-      below80, above95, invalid, stakeRange: [minStake, maxStake],
-      eligibleReturnPctRange: eligible ? [+minEligibleReturn.toFixed(2), +maxEligibleReturn.toFixed(2)] : null
-    });
+    contractChecks.push({ sourceRarity, stake, candidates: pool.length,
+      expectedReturnPct: distribution ? +(distribution.expectedValue / stake * 100).toFixed(2) : null,
+      allowed });
   }
-  return rows;
-};
-`, context);
-const realContractCombinationChecks = context.__auditRealCombinations();
+}
+const realContractCombinationChecks = [];
+for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
+  const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive
+    && Number.isSafeInteger(item.value) && item.value > 0);
+  const rewardPool = catalog.map((item, id) => ({ item, id }))
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
+      && Number.isSafeInteger(item.value) && item.value > 0);
+  const stakeCounts = new Map();
+  const visit = (start, depth, stake) => {
+    if (depth === 5) {
+      stakeCounts.set(stake, (stakeCounts.get(stake) || 0) + 1);
+      return;
+    }
+    for (let index = start; index < inputs.length; index++) {
+      visit(index, depth + 1, stake + inputs[index].value);
+    }
+  };
+  visit(0, 0, 0);
+  let total = 0, eligible = 0, below80 = 0, above95 = 0, invalid = 0;
+  let minStake = Infinity, maxStake = 0, minEligibleReturn = Infinity, maxEligibleReturn = 0;
+  for (const [stake, multiplicity] of stakeCounts) {
+    total += multiplicity;
+    minStake = Math.min(minStake, stake);
+    maxStake = Math.max(maxStake, stake);
+    const distribution = contract.getBalancedContractDistribution(rewardPool, stake);
+    if (!distribution) { invalid += multiplicity; continue; }
+    const allowed = contract.isTradeUpContractAllowed(distribution, stake);
+    const returnPct = distribution.expectedValue / stake * 100;
+    if (allowed) {
+      eligible += multiplicity;
+      minEligibleReturn = Math.min(minEligibleReturn, returnPct);
+      maxEligibleReturn = Math.max(maxEligibleReturn, returnPct);
+      if (returnPct < 80 - 0.001 || returnPct > 95 + 0.001) {
+        throw new Error(`Real input combination escaped the 80–95% return band: ${sourceRarity}, stake ${stake}`);
+      }
+    } else if (returnPct < 80) below80 += multiplicity;
+    else if (returnPct > 95) above95 += multiplicity;
+    else throw new Error(`Contract eligibility mismatch for ${sourceRarity}, stake ${stake}`);
+  }
+  if (!total || eligible + below80 + above95 + invalid !== total) {
+    throw new Error(`Incomplete real contract combination audit for ${sourceRarity}`);
+  }
+  realContractCombinationChecks.push({
+    sourceRarity, targetRarity, inputItems: inputs.length, combinationsWithReplacement: total,
+    distinctStakes: stakeCounts.size, eligible, eligiblePct: +(eligible / total * 100).toFixed(2),
+    below80, above95, invalid, stakeRange: [minStake, maxStake],
+    eligibleReturnPctRange: eligible ? [+minEligibleReturn.toFixed(2), +maxEligibleReturn.toFixed(2)] : null
+  });
+}
+
 const loadPendingDrop = (pendingDrop) => {
   const saved = JSON.stringify({ schemaVersion: 3, balance: 1000, pendingDrop });
   const storage = {
