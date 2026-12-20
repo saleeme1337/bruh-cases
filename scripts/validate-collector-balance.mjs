@@ -55,7 +55,7 @@ const miscRawWeight = (name) => {
   return 0;
 };
 
-assert(uiSource.includes("ШАНС ВЫПАДЕНИЯ"), "Case detail cards do not show each item's exact chance");
+assert(!uiSource.includes("ШАНС ВЫПАДЕНИЯ") && !uiSource.includes("drop-preview-chance"), "Case detail cards must not expose individual drop odds");
 assert(uiSource.includes("Средняя выплата") && uiSource.includes("Возврат игроку") && uiSource.includes("Маржа кейса"), "Case details are missing transparent economy metrics");
 assert(box.id === 22, `Unexpected collector case ID: ${box.id}`);
 assert(box.price === 1320, `Collector case price changed: ${box.price}`);
@@ -159,6 +159,6 @@ if (errors.length) {
   }
   console.log("- Client and server snapshots match for all 72 drops");
   console.log("- All 72 weighted-roll intervals are reachable");
-  console.log("- UI exposes each drop chance, expected payout, RTP and case margin");
+  console.log("- UI hides individual drop odds while retaining payout and margin summaries");
   console.log("- All 63 agent names, factions, values, rarities and odds match the portrait manifest");
 }
