@@ -201,14 +201,14 @@ const cs2AgentCatalog=[
 ];
 const agentTierData={Master:{value:5200,rarity:"legend"},Superior:{value:2400,rarity:"epic"},Exceptional:{value:1100,rarity:"uncommon"},Distinguished:{value:600,rarity:"common"}};
 collectorItems.slice(0,3).forEach((item,i)=>{const [name,side,faction,tier]=cs2AgentCatalog[i];const data=agentTierData[tier];Object.assign(item,{name:name+" | "+faction,value:data.value,rarity:data.rarity,category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:i,image:"assets/agents/agent-roster.svg"});});
-const collectorItemIds=collectorItems.map(item=>{const id=catalog.length;catalog.push({...item,image:"",collectorItem:true});return id;});
+const collectorItemIds=collectorItems.map(item=>{const id=catalog.length;catalog.push({...item,image:"",collectorItem:true,contractEligible:item.category==="graffiti"||item.category==="pin"?false:item.contractEligible});return id;});
 cs2AgentCatalog.slice(3).forEach(([name,side,faction,tier],index)=>{const data=agentTierData[tier];const id=catalog.length;catalog.push({name:name+" | "+faction,value:data.value,rarity:data.rarity,emoji:"🪖",category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:index+3,image:"assets/agents/agent-roster.svg",collectorItem:true});collectorItemIds.push(id);});
 /* Full CS2 graffiti and pin catalog snapshot. Values are game-balance values, not live market quotes. */
 const cs2GraffitiPinIds=[];
 (window.BRUH_CS2_COLLECTIBLES||[]).forEach(item=>{
  if(!item||!item.name||!item.image||catalog.some(existing=>existing.name===item.name))return;
  const id=catalog.length;
- catalog.push({name:item.name,image:item.image,value:item.value,rarity:item.rarity,emoji:item.category==="graffiti"?"🎨":"🏅",category:item.category,art:item.category,collectorItem:true,collectorSource:"CS2"});
+ catalog.push({name:item.name,image:item.image,value:item.value,rarity:item.rarity,emoji:item.category==="graffiti"?"🎨":"🏅",category:item.category,art:item.category,collectorItem:true,collectorSource:"CS2",contractEligible:false});
  cs2GraffitiPinIds.push(id);collectorItemIds.push(id);
 });
 const agentCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="agent");
