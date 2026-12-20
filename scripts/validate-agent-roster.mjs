@@ -61,6 +61,13 @@ catalog.forEach(([name, side, faction, tier], index) => {
 for (const tier of Object.values(rarityByTier)) {
   assert(html.includes(`.collector-agent-portrait.rarity-${tier}`), `Missing CSS treatment for rarity ${tier}`);
 }
+assert(ui.includes("if(item.collectorItem)return collectorItemArt(item)"), "Collector item renderer does not dispatch to agent art");
+assert(data.includes("collectorItems.slice(0,3).forEach"), "Legacy collector entries are not mapped");
+assert(data.includes("cs2AgentCatalog.slice(3).forEach"), "Remaining agent entries are not mapped");
+assert(data.includes("agentArtIndex:index+3"), "Agent atlas indices are not offset correctly");
+assert(html.includes(".reel-art .collector-agent-portrait"), "Compact case-reel card styling is missing");
+assert(html.includes(".bruh-skin-stage>.collector-agent-portrait"), "Collection card portrait sizing is missing");
+assert(html.includes(".inventory-detail-art>.collector-agent-portrait"), "Inventory detail portrait sizing is missing");
 assert(ui.includes("function collectorItemArt(item)"), "Agent card renderer is missing");
 assert(ui.includes("agent-card-name"), "Agent card name label is missing");
 assert(html.includes("bruh-agent-cards"), "Unified agent card stylesheet is missing");
