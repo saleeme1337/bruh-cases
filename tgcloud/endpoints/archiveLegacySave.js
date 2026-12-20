@@ -108,16 +108,17 @@ export default async function (input, ctx) {
     .where(eq(legacySaveArchives.userId, user.id)).get();
   if (!stored) throw new Error('Legacy archive was not persisted');
 
+  const persistedArchive = JSON.parse(stored.archive);
   return {
     archived: true,
     duplicate: Number(inserted?.rowsAffected) !== 1,
     status: 'unverified_display_only',
     archivedAt: stored.archivedAt,
     summary: {
-      stats: archive.stats,
-      progressionXP: archive.progressionXP,
-      battlePassXP: archive.battlePass.xp,
-      collectionCount: archive.collectionSeen.length,
+      stats: persistedArchive.stats,
+      progressionXP: persistedArchive.progressionXP,
+      battlePassXP: persistedArchive.battlePass.xp,
+      collectionCount: persistedArchive.collectionSeen.length,
     },
     activeEconomyImported: false,
   };
