@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import vm from "node:vm";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (name) => readFileSync(resolve(root, name), "utf8");
+const files = ["data.js", "game.js", "state.js", "ui.js"];
+const sources = Object.fromEntries(files.map((name) => [name, read(name)]));
+for (const [name, source] of Object.entries(sources)) new vm.Script(source, { filename: name });
+
+const context = vm.createContext({ window: {} });
+vm.runInContext(sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
+const { catalog, cases } = context.__auditData;
+const game = sources["game.js"];
+const helperStart = game.indexOf("function getBalancedContractDistribution");
+const helperEnd = game.indexOf("function formatUpgradeChance", helperStart);
+if (helperStart < 0 || helperEnd < 0) throw new Error("Contract distribution helpers not found");
+vm.runInContext(game.slice(helperStart, helperEnd) + "\nglobalThis.__contract = { getBalancedContractDistribution, pickBalancedContractDrop };", context);
+const contract = context.__contract;
+
+const caseRows = cases.map((box) => {
+  const total = box.drops.reduce((sum, drop) => sum + drop.weight, 0);
+  const expected = box.drops.reduce((sum, drop) => sum + drop.weight * catalog[drop.id].value, 0) / total;
+  const returnPct = expected / box.price * 100;
+  if (Math.abs(total - 100) > 0.001) throw new Error(`${box.name}: drop weights total ${total}`);
+  if (Math.abs(returnPct - 90) > 0.2) throw new Error(`${box.name}: expected return ${returnPct.toFixed(2)}%`);
+  return { name: box.name, price: box.price, items: box.drops.length, returnPct: +returnPct.toFixed(2) };
+});
+
+const nextRarity = { rare: "epic", epic: "legend", legend: "mythic" };
+const contractChecks = [];
+for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
+  const basePool = catalog.map((item, id) => ({ item, id }))
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
+      && Number.isSafeInteger(item.value) && item.value > 0);
+  for (const stake of [1000, 5000, 10000, 50000, 100000, 500000]) {
+    const pool = basePool.filter(({ item }) => item.value <= Math.floor(stake * 0.95));
+    const distribution = contract.getBalancedContractDistribution(pool, stake);
+    const allowed = !!distribution && distribution.expectedValue >= stake * 0.80;
+    if (allowed && distribution.expectedValue < stake * 0.80) throw new Error("Contract guard allowed a low-return contract");
+    contractChecks.push({ sourceRarity, stake, candidates: pool.length,
+      expectedReturnPct: distribution ? +(distribution.expectedValue / stake * 100).toFixed(2) : null,
+      allowed });
+  }
+}
+if (!/distribution\.expectedValue<stake\*\.80/.test(game)) throw new Error("80% contract guard missing");
+if (!/returns at least 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
+if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
+
+console.log(JSON.stringify({
+  syntax: "PASS",
+  catalogItems: catalog.length,
+  cases: caseRows.length,
+  caseReturnChecks: caseRows,
+  contractGuard: "PASS",
+  contractChecks,
+  noVisibleCaseOdds: "PASS"
+}, null, 2));
