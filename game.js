@@ -219,6 +219,7 @@ function marketListingIndex(id,owner){
 }
 
 window.buyMarketListing=id=>{
+ if(caseOpening||upgradeRunning)return;
  const index=marketListingIndex(id);
  if(index<0)return;
  const listing=state.market.listings[index],item=catalog[listing.itemId];
@@ -243,6 +244,7 @@ window.buyMarketListing=id=>{
 };
 
 window.sellMarketListingToBot=id=>{
+ if(caseOpening||upgradeRunning)return;
  const index=marketListingIndex(id,"player");
  if(index<0)return;
  const listing=state.market.listings[index],item=catalog[listing.itemId];
@@ -264,6 +266,7 @@ window.sellMarketListingToBot=id=>{
 };
 
 window.cancelMarketListing=id=>{
+ if(caseOpening||upgradeRunning)return;
  const index=marketListingIndex(id,"player");
  if(index<0)return;
  const listing=state.market.listings[index],item=catalog[listing.itemId];
