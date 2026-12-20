@@ -84,3 +84,37 @@ export const contractAttempts = table('bruh_contract_attempts', {
   requestOnce: uniqueIndex('bruh_contract_attempts_user_request_uq').on(t.userId, t.requestId),
   byPlayer: index('bruh_contract_attempts_user_created_idx').on(t.userId, t.createdAt),
 }));
+
+
+// Active player and bot market listings. botKey is nullable and unique per bot item.
+export const marketListings = table('bruh_market_listings', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  itemId: integer('item_id').notNull(),
+  price: integer('price').notNull(),
+  ownerType: text('owner_type').notNull(),
+  ownerUserId: integer('owner_user_id'),
+  sellerLabel: text('seller_label').notNull(),
+  botMistake: integer('bot_mistake').notNull().default(0),
+  botKey: text('bot_key').unique(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  byOwner: index('bruh_market_owner_idx').on(t.ownerType, t.ownerUserId),
+  byItem: index('bruh_market_item_idx').on(t.itemId),
+}));
+
+// Each market action has one immutable request key and is applied by a SQLite trigger.
+export const marketTransactions = table('bruh_market_transactions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  action: text('action').notNull(),
+  listingId: integer('listing_id').notNull(),
+  inventoryId: integer('inventory_id').notNull().default(0),
+  itemId: integer('item_id').notNull(),
+  price: integer('price').notNull(),
+  sellerLabel: text('seller_label').notNull().default(''),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestOnce: uniqueIndex('bruh_market_transactions_user_request_uq').on(t.userId, t.requestId),
+  byPlayer: index('bruh_market_transactions_user_created_idx').on(t.userId, t.createdAt),
+}));
