@@ -49,6 +49,8 @@ export const upgradeAttempts = table('bruh_upgrade_attempts', {
   sourceInventoryId: integer('source_inventory_id').notNull(),
   sourceItemId: integer('source_item_id').notNull(),
   targetItemId: integer('target_item_id').notNull(),
+  multiplier: integer('multiplier').notNull(),
+  insured: integer('insured').notNull().default(0),
   chance: real('chance').notNull(),
   result: text('result').notNull(),
   insuranceFee: integer('insurance_fee').notNull().default(0),
