@@ -2069,7 +2069,7 @@ body.case-open-view .mobile-dock{display:none!important}
    <div id="upgradeSelectionSummary" class="upgrade-selection-summary">
     <div><small>ТВОЯ СТАВКА</small><b>—</b></div><div><small>ЦЕЛЬ</small><b>—</b></div><div><small>КОЭФФИЦИЕНТ</small><b>—</b></div><div><small>ВОЗВРАТ ДО СТРАХОВКИ</small><b>—</b></div>
    </div>
-   <label class="upgrade-insurance"><input type="checkbox" id="upgradeInsurance"> <span><b>🛡 Страховка</b><small id="upgradeInsuranceHint">15% шанс сохранить ставку при проигрыше. Стоимость будет показана заранее.</small></span></label>
+   <div class="upgrade-insurance"><input type="checkbox" id="upgradeInsurance" hidden><button type="button" class="upgrade-insurance-toggle" id="upgradeInsuranceToggle" aria-pressed="false" onclick="window.toggleUpgradeInsurance()">🛡 Страховка выключена</button><small id="upgradeInsuranceHint">15% шанс сохранить ставку при проигрыше. Стоимость будет показана заранее.</small></div>
    <button class="primary upgrade-launch" id="upgradeBtn" disabled>ПОДТВЕРДИТЬ АПГРЕЙД</button>
    <div id="upgradeResult" class="result" aria-live="polite"></div>
    <div id="upgradeSessionStats" class="upgrade-session-stats"></div>
@@ -2476,5 +2476,6 @@ button.bruh-skin-card.upgrade-choice{padding:8px}
 @media(max-width:650px){.upgrade-layout{grid-template-columns:minmax(0,1fr)}.upgrade-center,.upgrade-source-panel,.upgrade-target-panel{grid-column:1;grid-row:auto}.upgrade-center{order:0}.upgrade-source-panel{order:1}.upgrade-target-panel{order:2}.upgrade-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:330px}.upgrade-selection-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.upgrade-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.upgrade-selection-summary{padding:7px}.upgrade-selection-summary b{font-size:11px}}
  .upgrade-fairness-note{margin:8px 0;color:#8291a7;font-size:10px;line-height:1.45;text-align:center}
+ .upgrade-insurance{display:grid;grid-template-columns:1fr;gap:8px;max-width:none}.upgrade-insurance-toggle{width:100%;padding:10px 12px;border:1px solid #3c745d;border-radius:9px;background:#10231d;color:#9be7bd;text-align:left;font-size:12px;font-weight:900}.upgrade-insurance-toggle[aria-pressed="true"]{background:#173d2d;border-color:#42d795;color:#b8f5d1}.upgrade-insurance>small{font-size:10px;line-height:1.45;color:#a7bdaf}
 </style>
 </body></html>\n<style>.collector-agent-portrait{position:relative;display:block;min-height:110px;isolation:isolate;overflow:hidden}.collector-agent-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.collector-agent-portrait strong{position:absolute;top:7px;left:8px;font-size:10px;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px #000}.collector-agent-portrait small{position:absolute;left:7px;bottom:13px;max-width:75%;font-size:7px;letter-spacing:1px;text-align:left;text-shadow:0 2px 5px #000}.collector-agent-portrait i{position:absolute;right:7px;bottom:5px;font-size:7px;font-style:normal;font-weight:900;letter-spacing:1px;text-shadow:0 2px 5px #000}.collector-agent-portrait:before{display:none}</style>\n
