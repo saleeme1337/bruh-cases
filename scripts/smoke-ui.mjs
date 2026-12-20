@@ -5,7 +5,8 @@ const browser = await chromium.launch({ headless: true });
 const pageErrors = [];
 const viewports = [
   { name: "desktop", width: 1440, height: 1000 },
-  { name: "mobile", width: 390, height: 844 }
+  { name: "mobile", width: 390, height: 844 },
+  { name: "small-mobile", width: 320, height: 740 }
 ];
 
 try {
@@ -30,7 +31,7 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
 
-    for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily"]) {
+    for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
       const widths = await page.evaluate(() => ({
@@ -39,6 +40,14 @@ try {
       }));
       assert.ok(widths.document <= widths.viewport + 1,
         viewport.name + " horizontal overflow on " + tab + ": " + JSON.stringify(widths));
+      if (tab === "inventory") {
+        const saveTools = await page.evaluate(() => {
+          const card = document.querySelector(".save-tools-card");
+          return card ? { width: card.clientWidth, scrollWidth: card.scrollWidth } : null;
+        });
+        assert.ok(saveTools && saveTools.scrollWidth <= saveTools.width + 1,
+          viewport.name + " save tools should fit inside the profile layout: " + JSON.stringify(saveTools));
+      }
     }
 
     const tradeUpSetup = await page.evaluate(() => {
