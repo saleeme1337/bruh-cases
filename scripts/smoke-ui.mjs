@@ -125,7 +125,7 @@ try {
     });
     assert.equal(insurancePreview.checked, true, "insurance toggle should stay enabled");
     assert.equal(insurancePreview.pressed, "true", "insurance toggle should expose its enabled state");
-    assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch: "+JSON.stringify(insurancePreview));
+    assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch: "+JSON.stringify(insurancePreview)+" pageErrors="+JSON.stringify(pageErrors));
     await page.locator("#upgradeInsuranceToggle").click();
     page.once("dialog", dialog => dialog.accept());
     await page.evaluate(() => { const original = Math.random; Math.random = () => { Math.random = original; return 0; }; });
