@@ -27,7 +27,7 @@ state.market.listings=[];
 rawMarketListings.forEach(x=>{
  if(!x||typeof x!=="object"||Array.isArray(x))return;
  const owner=x.owner,itemId=Number(x.itemId),id=Number(x.id),item=Number.isSafeInteger(itemId)?catalog[itemId]:null;
- if(Number.isSafeInteger(id)&&id>0&&marketSeenIds.has(id)){if(owner==="player"&&item&&marketSeenItems.get(id)!==itemId)state.inventory.push(itemId);return}
+ if(Number.isSafeInteger(id)&&id>0&&marketSeenIds.has(id)){if(owner==="player"&&item)state.inventory.push(itemId);return}
  const restorePlayerItem=()=>{if(owner==="player"&&item)state.inventory.push(itemId)};
  if(!Number.isSafeInteger(id)||id<1||!Number.isSafeInteger(itemId)||!item||item.seasonExclusive||!["player","bot"].includes(owner)){restorePlayerItem();return}
  const rawPrice=Number(x.price);
