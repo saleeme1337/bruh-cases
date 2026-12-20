@@ -3,6 +3,8 @@ import { eq, and } from 'sdk/db';
 import { profiles, inventoryItems, marketListings, marketTransactions } from '../schema.js';
 import { requireTelegramUser, ensureProfile } from '../lib/profile.js';
 import { ensureMarketTriggers, getMarketAction, assertReplay, marketResult, restockBotMarket, validateMarketItem } from '../lib/market.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 export default async function (input, ctx) {
   const user = requireTelegramUser(ctx);
@@ -20,6 +22,8 @@ export default async function (input, ctx) {
     return marketResult(user.id, previous, true);
   }
 
+  await consumeRateLimit(user.id, 'market_action', 60);
+  await ensureAuditTriggers();
   const inventoryId = action === 'list' ? input?.inventoryId : 0;
   const listingId = action === 'list' ? 0 : input?.listingId;
   if (action === 'list' && (!Number.isSafeInteger(inventoryId) || inventoryId < 1)) throw new EndpointError('Invalid inventory ID');
