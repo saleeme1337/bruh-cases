@@ -367,3 +367,114 @@ async function playUpgradeWheel(chance,won){
  machine.classList.add(won?"success":"fail");
  document.getElementById("upgradeStatus").textContent=won?"✨ Успех! Колесо остановилось в зелёной зоне":"💥 Неудача. Колесо остановилось в тёмной зоне";
 }
+
+
+/* Additional interface helpers extracted from index.html */
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+
+function getPlayerLeague(score){const tiers=[{min:0,name:"Бронза",icon:"🥉"},{min:250,name:"Серебро",icon:"🥈"},{min:700,name:"Золото",icon:"🥇"},{min:1500,name:"Платина",icon:"💠"},{min:3000,name:"Алмаз",icon:"💎"},{min:6000,name:"Элита",icon:"👑"}],index=tiers.reduce((n,t,i)=>score>=t.min?i:n,0),current=tiers[index],next=tiers[index+1];return {...current,next:next?next.name+" ("+next.min+" BP)":"Максимальная лига"}}
+
+function seasonSkinArt(item){
+ const designs={
+ "MP9 | BRUH Genesis":{a:"#35e5a0",b:"#102d39",glow:"#73ffd0",kind:"smg"},
+ "M4A1-S | Solar Flare":{a:"#ffad42",b:"#53251d",glow:"#ffe19a",kind:"rifle"},
+ "AK-47 | Neon Crown":{a:"#b28bff",b:"#241b48",glow:"#e1d3ff",kind:"ak"},
+ "USP-S | Golden Oath":{a:"#f0ca69",b:"#42301a",glow:"#fff0b0",kind:"pistol"},
+ "AWP | Celestial Rift":{a:"#65baff",b:"#19234f",glow:"#b9d7ff",kind:"sniper"},
+ "Butterfly Knife | BRUH Eclipse":{a:"#bd8cff",b:"#281947",glow:"#ead7ff",kind:"knife"},
+ "BRUH Relic | Season One":{a:"#f1d17a",b:"#3d2c19",glow:"#fff2bd",kind:"relic"}
+ };
+ const d=designs[item.name];if(!d)return '<div class="item-art season-art-fallback"><span>'+item.emoji+'</span></div>';
+ const id="sx"+Math.abs(item.name.split("").reduce((a,c)=>a+c.charCodeAt(0),0));
+ const defs='<defs><linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+d.a+'"/><stop offset="1" stop-color="'+d.b+'"/></linearGradient><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="0"><stop stop-color="'+d.glow+'" stop-opacity=".05"/><stop offset=".5" stop-color="'+d.glow+'" stop-opacity=".9"/><stop offset="1" stop-color="'+d.glow+'" stop-opacity=".05"/></linearGradient><filter id="'+id+'b"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+ const weapon='<g stroke="'+d.glow+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 62 L42 52 L119 52 L143 43 L171 48 L184 57 L163 68 L130 68 L111 80 L91 77 L94 67 L51 73 L35 83 Z" fill="url(#'+id+'m)"/><path d="M88 76 L108 77 L116 116 L99 117 Z" fill="url(#'+id+'m)"/><path d="M145 48 L171 42 L178 48 L158 58 Z" fill="url(#'+id+'m)"/><path d="M43 57 L118 57 M53 66 L91 65 M121 58 L151 55" fill="none" stroke="#fff" opacity=".65"/><path d="M63 53 L74 43 L104 43 L112 53" fill="none" stroke="'+d.glow+'" stroke-width="3"/><path d="M31 60 L22 55 M174 63 L187 68" fill="none" stroke="'+d.glow+'" stroke-width="3"/><path d="M101 57 L101 72" stroke="#fff" stroke-width="3"/></g>';
+ const variants={
+ smg:'<path d="M44 76 L52 88 L48 112 L61 114 L72 84 M75 50 L82 39 L112 39 L121 52" fill="none" stroke="'+d.glow+'" stroke-width="5"/>',
+ rifle:'<path d="M28 61 L15 55 L14 66 L29 72 M63 72 L65 91 L78 93 L80 75 M130 54 L137 37 L146 39 L143 56" fill="none" stroke="'+d.glow+'" stroke-width="4"/>',
+ ak:'<path d="M35 69 L24 89 L35 97 L53 75 M76 75 L87 91 L101 88 M123 55 L136 39 L145 44 L137 59" fill="none" stroke="'+d.glow+'" stroke-width="4"/><path d="M104 35 L112 23 L120 35 L132 38 L121 46 L124 58 L112 51 L100 58 L103 45 L93 38 Z" fill="'+d.a+'" stroke="'+d.glow+'" stroke-width="2"/>',
+ pistol:'<path d="M44 64 L56 75 L52 105 L67 107 L76 74 M144 53 L177 53 L181 59 L147 62" fill="none" stroke="'+d.glow+'" stroke-width="4"/><path d="M85 50 L92 42 L119 42 L126 51" fill="none" stroke="'+d.glow+'" stroke-width="3"/>',
+ sniper:'<path d="M78 49 L82 28 L124 28 L130 50 M87 28 L87 20 L119 20 L119 28 M46 62 L46 85 L61 88" fill="none" stroke="'+d.glow+'" stroke-width="4"/><circle cx="103" cy="24" r="13" fill="none" stroke="'+d.glow+'" stroke-width="3"/>',
+ knife:'<path d="M100 65 L38 28 Q25 23 30 39 L82 69 L30 99 Q25 114 39 108 L100 74 L161 108 Q175 114 170 99 L118 69 L170 39 Q175 23 161 28 Z" fill="url(#'+id+'m)" stroke="'+d.glow+'" stroke-width="2.5"/><path d="M94 58 L106 58 L106 82 L94 82 Z" fill="#171323" stroke="'+d.glow+'" stroke-width="2"/><circle cx="100" cy="69" r="4" fill="'+d.glow+'"/>',
+ relic:'<path d="M100 13 L119 42 L153 48 L128 74 L134 111 L100 94 L66 111 L72 74 L47 48 L81 42 Z" fill="url(#'+id+'m)" stroke="'+d.glow+'" stroke-width="3"/><path d="M100 31 L112 55 L100 79 L88 55 Z" fill="'+d.glow+'" opacity=".9"/><circle cx="100" cy="64" r="37" fill="none" stroke="'+d.glow+'" stroke-width="2" opacity=".7"/><path d="M75 100 Q100 119 125 100" fill="none" stroke="'+d.glow+'" stroke-width="4"/>'
+ };
+ const body=d.kind==="knife"||d.kind==="relic"?variants[d.kind]:weapon+variants[d.kind];
+ const label=d.kind==="relic"?"ONE OF ONE":"SEASON 01 • EXCLUSIVE";
+ return '<div class="item-art season-skin-art season-skin-'+d.kind+'" style="--skin-a:'+d.a+';--skin-b:'+d.b+';--skin-glow:'+d.glow+'"><svg viewBox="0 0 200 130" role="img" aria-label="'+item.name+'">'+defs+'<ellipse cx="100" cy="69" rx="76" ry="31" fill="'+d.glow+'" opacity=".18" filter="url(#'+id+'b)"/>'+body+'<path d="M18 15 H182 M18 116 H182" stroke="url(#'+id+'g)" stroke-width="1.5"/><text x="100" y="126" text-anchor="middle" fill="#fff" opacity=".8" font-size="7" font-weight="900" letter-spacing="2">BRUH • '+label+'</text></svg><span class="season-art-rarity">✦ '+(d.kind==="relic"?"ONE OF ONE":"SEASON EXCLUSIVE")+' ✦</span></div>';
+}
+
+function collectorItemArt(item){
+ if(item.category==="agent"){
+  const initials=item.name.replace(/\\s*\\|.*$/,"").replace(/['’]/g,"").split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+  const seed=Array.from(item.name).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),hue=seed%360;
+  const side=item.agentSide==="CT"?"COUNTER-TERRORIST":"TERRORIST";
+  return '<div class="item-art collector-art collector-agent-portrait" style="--agent-hue:'+hue+'"><div class="agent-portrait-grid"></div><div class="agent-portrait-silhouette">◉</div><strong>'+initials+'</strong><small>'+side+'</small><i>'+item.agentTier+'</i></div>';
+ }
+ const palettes={graffiti:["#ff6bd6","#3c174a"],pin:["#f6d477","#4b3515"],music:["#a88cff","#211b4b"]},p=palettes[item.category]||palettes.pin;
+ const symbol={smile:"☻",skull:"☠",dragon:"♨",gold:"★",ice:"❄",crown:"♛",night:"♫",round:"◖",anthem:"♪"}[item.art]||item.emoji;
+ const title=item.category==="graffiti"?"SPRAY":item.category==="pin"?"COLLECTOR PIN":"MUSIC KIT";
+ return '<div class="item-art collector-art collector-'+item.category+'" style="--collector-a:'+p[0]+';--collector-b:'+p[1]+'"><div class="collector-art-orbit"></div><strong>'+symbol+'</strong><small>'+title+'</small><i>BRUH</i></div>';
+}
+
+window.openInventoryItem=index=>{
+ if(!Number.isInteger(index)||index<0||index>=state.inventory.length)return;
+ const item=catalog[state.inventory[index]],modal=document.getElementById("inventoryItemModal");
+ if(!item||!modal)return;
+ document.getElementById("inventoryDetailArt").innerHTML=itemArt(item);
+ document.getElementById("inventoryItemTitle").textContent=item.name;
+ const rarity=document.getElementById("inventoryItemRarity");rarity.textContent=rarityName(item.rarity);rarity.className="inventory-detail-rarity "+item.rarity;
+ document.getElementById("inventoryItemValue").textContent=item.value.toLocaleString("ru-RU")+" ₽";
+ document.getElementById("inventoryItemPayout").textContent=Math.floor(item.value).toLocaleString("ru-RU")+" ₽";
+ document.getElementById("inventoryItemNote").textContent=item.seasonExclusive?"Сезонный эксклюзив. Его нельзя продать или использовать в обмене.":"Продажа из инвентаря приносит 100% базовой стоимости. Выкуп лота ботом на рынке рассчитывается отдельно.";
+ const sell=document.getElementById("inventoryDetailSell");sell.disabled=!!item.seasonExclusive;sell.textContent=item.seasonExclusive?"ЭКСКЛЮЗИВ":"ПРОДАТЬ ЗА "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽";sell.onclick=()=>{closeInventoryItem();window.sellItem(index)};
+ inventoryModalOpener=document.activeElement;
+ modal.classList.add("show");modal.setAttribute("aria-hidden","false");
+ document.querySelector("#inventoryItemModal .case-details-close")?.focus();
+};
+
+window.closeInventoryItem=()=>{const modal=document.getElementById("inventoryItemModal");if(modal){modal.classList.remove("show");modal.setAttribute("aria-hidden","true");if(inventoryModalOpener&&typeof inventoryModalOpener.focus==="function")inventoryModalOpener.focus();inventoryModalOpener=null}};
+
+window.toggleInventorySelection=(index,checked)=>{
+ if(!Number.isInteger(index)||index<0||index>=state.inventory.length)return;
+ if(catalog[state.inventory[index]]?.seasonExclusive){inventorySelection.delete(index);return}if(checked)inventorySelection.add(index);else inventorySelection.delete(index);
+ updateInventoryActions();
+};
+
+function updateMarketPriceLimit(){const select=document.getElementById("marketItem"),input=document.getElementById("marketPrice");if(!select||!input)return;const raw=select.value,index=raw===""?-1:Number(raw);if(!Number.isInteger(index)||index<0||index>=state.inventory.length){input.removeAttribute("max");input.placeholder=state.inventory.length?"Сначала выбери предмет":"Нет предметов";input.title=input.placeholder;input.disabled=true;return}const itemId=state.inventory[index],item=catalog[itemId];if(!item){input.removeAttribute("max");input.placeholder="Предмет недоступен";input.title=input.placeholder;input.disabled=true;return}const max=Math.floor(item.value*1.2);input.disabled=false;input.max=String(max);input.placeholder="Максимум: "+max.toLocaleString("ru-RU")+" ₽";input.title="Максимальная цена: "+max.toLocaleString("ru-RU")+" ₽"}
+
+function setUpgradeMultiplier(value){if(upgradeRunning)return;const n=Math.max(1,Math.min(100,Math.floor(Number(value)||1)));upgradeMultiplier=n;document.getElementById("upgradeCustomMultiplier").value=String(n);document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.classList.toggle("active",Number(b.dataset.upgradeMultiplier)===n));document.getElementById("targetItem").value="";document.getElementById("upgradeResult").textContent="";updateChance()}
+
+window.showCaseDetails=i=>{
+ const c=cases[i];if(!c||caseOpening||upgradeRunning)return;selectedCaseIndex=i;window.selectedCaseIndex=i;
+ const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
+ const modal=document.getElementById("caseModal");
+ const stage=document.getElementById("caseOpeningStage");
+ stage.classList.remove("is-revealing","is-complete");
+ modal.classList.remove("revealed","done");
+ document.getElementById("caseModalTitle").textContent=c.name;
+ document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
+ document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
+ document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
+ document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
+ const track=document.getElementById("caseReelTrack");
+ track.style.transition="none";track.style.transform="translateX(0)";
+ track.innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>makeReelItem(d.id)).join("");
+ const openBtn=document.getElementById("caseDetailsOpenBtn");
+ openBtn.textContent="ОТКРЫТЬ КЕЙС ЗА "+c.price.toLocaleString("ru-RU")+" ₽";
+ openBtn.disabled=state.balance<c.price;
+ openBtn.onclick=()=>window.openCase(i);
+ const quickBtn=document.getElementById("caseQuickOpenBtn");quickBtn.disabled=state.balance<c.price;quickBtn.onclick=()=>window.openCase(i,true);
+ document.getElementById("caseResultText").textContent="Лента готова к запуску";
+ document.getElementById("caseResultText").className="case-result-line";
+ document.getElementById("casePrizeReveal").className="case-prize-reveal";
+ document.getElementById("casePrizeReveal").innerHTML="";
+ document.getElementById("dropDecision").classList.add("hidden");
+ document.getElementById("caseAgainBtn").disabled=true;
+ document.getElementById("caseCloseBtn").disabled=true;
+ document.getElementById("cases").classList.add("case-view-active");
+ document.querySelector(".wrap")?.classList.add("case-open-view");
+ document.body.classList.add("case-open-view");
+ modal.classList.add("show");modal.setAttribute("aria-hidden","false");
+ requestAnimationFrame(()=>document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+};
+
+window.openContractMode=()=>{switchTab("inventory",false);requestAnimationFrame(()=>{const target=document.getElementById("contractPanel");if(target)target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});};
