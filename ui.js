@@ -212,7 +212,7 @@ function updateInventoryActions(){
  const ids=selected.map(i=>state.inventory[i]),rarities=ids.map(id=>catalog[id]?.rarity),same=rarities.length>0&&rarities.every(r=>r===rarities[0]);
  const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]],stake=ids.reduce((sum,id)=>sum+(catalog[id]?.value||0),0);
  const pool=next?catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&x.item.contractEligible!==false&&Number.isSafeInteger(x.item.value)&&x.item.value>0):[];
- const eligible=same&&count===5&&!!next&&pool.length>0;
+ const eligible=same&&count===5&&!!next&&pool.length>0&&selectedItems.every(item=>item.contractEligible!==false);
  const distribution=eligible?getBalancedContractDistribution(pool,stake):null;
  const contractAllowed=eligible&&isTradeUpContractAllowed(distribution,stake);
  const countEl=document.getElementById("contractCount"),fill=document.getElementById("contractProgressFill"),infoEl=document.getElementById("contractInfo"),btn=document.getElementById("contractBtn");
