@@ -59,3 +59,28 @@ export const upgradeAttempts = table('bruh_upgrade_attempts', {
   requestOnce: uniqueIndex('bruh_upgrade_attempts_user_request_uq').on(t.userId, t.requestId),
   byPlayer: index('bruh_upgrade_attempts_user_created_idx').on(t.userId, t.createdAt),
 }));
+
+
+// One atomic five-item trade-up contract per idempotency key.
+export const contractAttempts = table('bruh_contract_attempts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  sourceInventoryId1: integer('source_inventory_id_1').notNull(),
+  sourceInventoryId2: integer('source_inventory_id_2').notNull(),
+  sourceInventoryId3: integer('source_inventory_id_3').notNull(),
+  sourceInventoryId4: integer('source_inventory_id_4').notNull(),
+  sourceInventoryId5: integer('source_inventory_id_5').notNull(),
+  sourceItemId1: integer('source_item_id_1').notNull(),
+  sourceItemId2: integer('source_item_id_2').notNull(),
+  sourceItemId3: integer('source_item_id_3').notNull(),
+  sourceItemId4: integer('source_item_id_4').notNull(),
+  sourceItemId5: integer('source_item_id_5').notNull(),
+  sourceRarity: text('source_rarity').notNull(),
+  resultItemId: integer('result_item_id').notNull(),
+  stake: integer('stake').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestOnce: uniqueIndex('bruh_contract_attempts_user_request_uq').on(t.userId, t.requestId),
+  byPlayer: index('bruh_contract_attempts_user_created_idx').on(t.userId, t.createdAt),
+}));
