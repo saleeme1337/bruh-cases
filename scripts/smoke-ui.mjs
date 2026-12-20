@@ -137,7 +137,17 @@ try {
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 6);
     const swapCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
     for (let index = 0; index < 5; index++) await swapCheckboxes.nth(index).check();
-    await page.waitForFunction(() => !document.getElementById("contractSuggestion")?.hidden);
+    const suggestionState = await page.evaluate(() => ({
+      selected: [...inventorySelection],
+      rarities: [...inventorySelection].map(index => catalog[state.inventory[index]]?.rarity),
+      suggestionExists: !!document.getElementById("contractSuggestion"),
+      suggestionHidden: document.getElementById("contractSuggestion")?.hidden,
+      suggestionText: document.getElementById("contractSuggestion")?.textContent,
+      contractInfo: document.getElementById("contractInfo")?.textContent
+    }));
+    assert.equal(suggestionState.selected.length, 5, "five contract inputs should be selected: " + JSON.stringify(suggestionState));
+    assert.equal(suggestionState.suggestionExists, true, "contract suggestion panel should exist");
+    assert.equal(suggestionState.suggestionHidden, false, "blocked contract should show a hint: " + JSON.stringify(suggestionState));
     const suggestionText = await page.locator("#contractSuggestion").innerText();
     assert.match(suggestionText, /замени/i, "blocked contract should show a concrete replacement");
     assert.match(suggestionText, /ожидаемый возврат/i, "replacement hint should disclose expected return");
