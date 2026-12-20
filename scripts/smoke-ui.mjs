@@ -100,6 +100,11 @@ try {
     })));
     assert.ok(jackpotRows.some(row => row.value > tradeUpSetup.stake && row.odds > 0),
       "trade-up pool should show at least one above-stake jackpot outcome with a visible non-zero chance");
+    const calculatedBreakEven = jackpotRows.filter(row => row.value >= tradeUpSetup.stake)
+      .reduce((sum, row) => sum + row.odds, 0);
+    const displayedBreakEven = Number(contractPreview.breakEven.replace("%", "").replace(",", "."));
+    assert.ok(Math.abs(calculatedBreakEven - displayedBreakEven) < 0.01,
+      "displayed break-even chance should match the listed reward odds");
 
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#contractBtn").click();
