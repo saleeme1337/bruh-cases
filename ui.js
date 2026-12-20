@@ -327,7 +327,7 @@ function playDropHaptic(item){
 
 function finishCaseModal(id,caseIndex){
  caseOpening=false;
- const item=catalog[id];pendingDrop={id,caseIndex};
+ const item=catalog[id];pendingDrop={id,caseIndex};state.pendingDrop={id,caseIndex};
  const modal=document.getElementById("caseModal");modal.classList.add("revealed");document.getElementById("caseOpeningStage").classList.add("is-complete");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
  const prize=document.getElementById("casePrizeReveal");
  const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One",isHighValue=item.value>=10000;
