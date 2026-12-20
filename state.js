@@ -100,6 +100,12 @@ const bruhCloudPumpWrites=async()=>{
    const chunks=[];for(let i=0;i<payload.length;i+=bruhCloudChunkSize)chunks.push(payload.slice(i,i+bruhCloudChunkSize));
    const generation=Date.now().toString(36)+"_"+(++bruhCloudGeneration).toString(36)+"_"+Math.random().toString(36).slice(2,7);
    for(let i=0;i<chunks.length;i++)await bruhCloudSet(bruhCloudPrefix+"_"+generation+"_"+i,chunks[i]);
+   const latestRaw=await bruhCloudGet(bruhCloudPrefix+"_meta").catch(()=> "");
+   if(latestRaw!==previousRaw){
+    bruhCloudWritesReady=false;
+    console.warn("Облачное сохранение изменилось во время подготовки записи. Публикация остановлена, чтобы не затереть данные другого устройства.");
+    break;
+   }
    const snapshot=JSON.parse(payload);
    const manifest={version:1,generation,chunks:chunks.length,length:payload.length,checksum:bruhCloudChecksum(payload),updatedAt:Number(snapshot.syncUpdatedAt)||Date.now()};
    await bruhCloudSet(bruhCloudPrefix+"_meta",JSON.stringify(manifest));
