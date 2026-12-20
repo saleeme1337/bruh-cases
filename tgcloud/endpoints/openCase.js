@@ -37,7 +37,7 @@ export default async function (input, ctx) {
   const user = requireTelegramUser(ctx);
   await ensureProfile(user);
 
-  const caseId = Number(input?.caseId);
+  const caseId = input?.caseId;
   const requestId = typeof input?.requestId === 'string' ? input.requestId : '';
   if (!Number.isSafeInteger(caseId) || !findCase(caseId)) {
     throw new EndpointError('Unknown case');
