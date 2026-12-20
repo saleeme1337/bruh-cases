@@ -62,7 +62,7 @@ const bruhCloudPumpWrites=async()=>{
    if(payload.length>bruhCloudChunkSize*bruhCloudMaxChunks)throw new Error("Save is too large for Telegram CloudStorage");
    const chunks=[];for(let i=0;i<payload.length;i+=bruhCloudChunkSize)chunks.push(payload.slice(i,i+bruhCloudChunkSize));
    const previousRaw=await bruhCloudGet(bruhCloudPrefix+"_meta").catch(()=> "");
-   const generation=Date.now().toString(36)+"_"+(++bruhCloudGeneration).toString(36);
+   const generation=Date.now().toString(36)+"_"+(++bruhCloudGeneration).toString(36)+"_"+Math.random().toString(36).slice(2,7);
    for(let i=0;i<chunks.length;i++)await bruhCloudSet(bruhCloudPrefix+"_"+generation+"_"+i,chunks[i]);
    const snapshot=JSON.parse(payload);
    const manifest={version:1,generation,chunks:chunks.length,length:payload.length,checksum:bruhCloudChecksum(payload),updatedAt:Number(snapshot.syncUpdatedAt)||Date.now()};
