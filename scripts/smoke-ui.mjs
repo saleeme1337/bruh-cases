@@ -77,12 +77,14 @@ try {
       stake: document.getElementById("contractPoolStake").textContent,
       count: document.getElementById("contractPoolCount").textContent,
       returned: document.getElementById("contractPoolReturn").textContent,
-      range: document.getElementById("contractPoolRange").textContent
+      range: document.getElementById("contractPoolRange").textContent,
+      breakEven: document.getElementById("contractPoolBreakEven").textContent
     }));
     assert.match(contractPreview.stake, /₽/, "trade-up preview should show the stake");
     assert.match(contractPreview.count, /предметов/, "trade-up preview should show pool size");
     assert.match(contractPreview.returned, /%/, "trade-up preview should show expected return");
     assert.match(contractPreview.range, /–/, "trade-up preview should show the payout range");
+    assert.match(contractPreview.breakEven, /%/, "trade-up preview should show the chance to receive at least the stake");
     assert.equal(await page.locator("#contractBtn").isDisabled(), false, "valid trade-up contract should be enabled");
     await page.locator("#contractPoolDetails summary").click();
     const rewardRows = page.locator("#contractPoolItems .contract-pool-row");
@@ -90,8 +92,14 @@ try {
     assert.ok(rewardCount > 0, "trade-up preview should list possible rewards");
     const probabilityTotal = (await page.locator("#contractPoolItems .contract-pool-row em").allTextContents())
       .reduce((sum, label) => sum + Number(label.replace("%", "").replace(",", ".")), 0);
-    assert.ok(Math.abs(probabilityTotal - 100) < 0.25,
+    assert.ok(Math.abs(probabilityTotal - 100) < 0.05,
       "displayed trade-up reward probabilities should total 100%, got " + probabilityTotal);
+    const jackpotRows = await rewardRows.evaluateAll(rows => rows.map(row => ({
+      value: Number(row.querySelector("b")?.textContent.replace(/[^0-9]/g, "") || 0),
+      odds: Number(row.querySelector("em")?.textContent.replace("%", "").replace(",", ".") || 0)
+    })));
+    assert.ok(jackpotRows.some(row => row.value > tradeUpSetup.stake && row.odds > 0),
+      "trade-up pool should show at least one above-stake jackpot outcome with a visible non-zero chance");
 
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#contractBtn").click();
