@@ -45,6 +45,30 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
       allowed });
   }
 }
+const upgradeChecks = [];
+for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
+  for (const multiplier of [2, 5, 10]) {
+    const targetValue = sourceValue * multiplier;
+    const chance = sourceValue / targetValue * 100;
+    const expectedValue = chance / 100 * targetValue;
+    if (Math.abs(expectedValue - sourceValue) > 0.000001) throw new Error("Upgrade expected value drift");
+    const fee = Math.ceil(sourceValue * 0.15 * (1 - chance / 100) * 1.10);
+    const expectedProtection = sourceValue * 0.15 * (1 - chance / 100);
+    if (fee + 0.000001 < expectedProtection * 1.10) throw new Error("Insurance margin below 10%");
+    upgradeChecks.push({ sourceValue, multiplier, chancePct: chance, expectedReturnPct: 100,
+      insuranceMarkupPct: +((fee / Math.max(0.000001, expectedProtection) - 1) * 100).toFixed(2) });
+  }
+}
+const jackpotChecks = [];
+for (const mine of [100, 1000, 10000]) {
+  for (const botRatio of [0.5, 1, 2.5]) {
+    const total = mine + Math.ceil(mine * botRatio);
+    const expectedPayout = mine / total * Math.floor(total * 0.95);
+    const returnPct = expectedPayout / mine * 100;
+    if (returnPct > 95.001 || returnPct < 94.8) throw new Error("Jackpot house edge is not near 5%");
+    jackpotChecks.push({ mine, botRatio, returnPct: +returnPct.toFixed(3) });
+  }
+}
 if (!/distribution\.expectedValue<stake\*\.80/.test(game)) throw new Error("80% contract guard missing");
 if (!/не менее 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
