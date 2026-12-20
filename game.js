@@ -29,7 +29,7 @@ function syncPlayerLevelRewards(){
  }
 }
 
-function addPassXP(n){const amount=Math.max(0,Math.floor(Number(n)||0));state.battlePass.xp=Math.min(5000,state.battlePass.xp+amount);state.progression.xp=Math.min(49500,state.progression.xp+amount)}
+function addPassXP(n){const value=Number(n),amount=Number.isFinite(value)?Math.max(0,Math.floor(value)):0;if(!amount)return false;state.battlePass.xp=Math.min(5000,Math.max(0,Math.floor(Number(state.battlePass.xp)||0))+amount);state.progression.xp=Math.min(49500,Math.max(0,Math.floor(Number(state.progression.xp)||0))+amount);return true}
 
 function addSeasonProgress(id,n=1){const q=eventQuestDefs.find(x=>x.id===id);if(q)state.seasonEvent[id]=Math.min(q.goal,(state.seasonEvent[id]||0)+Math.max(0,Math.floor(Number(n)||0)))}
 
