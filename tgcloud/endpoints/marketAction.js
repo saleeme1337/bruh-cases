@@ -1,6 +1,6 @@
 import { db, EndpointError } from 'sdk';
 import { eq, and } from 'sdk/db';
-import { profiles, inventoryItems, marketListings, marketTransactions } from '../schema.js';
+import { profiles, inventoryItems, marketTransactions } from '../schema.js';
 import { findItem } from '../lib/catalog.js';
 import { requireTelegramUser, ensureProfile } from '../lib/profile.js';
 import { ensureMarketTriggers, getMarketAction, assertReplay, marketResult, restockBotMarket, validateMarketItem } from '../lib/market.js';
