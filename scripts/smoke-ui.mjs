@@ -70,6 +70,14 @@ try {
     assert.match(contractPreview.count, /предметов/, "trade-up preview should show pool size");
     assert.match(contractPreview.returned, /%/, "trade-up preview should show expected return");
     assert.match(contractPreview.range, /–/, "trade-up preview should show the payout range");
+    await page.locator("#contractPoolDetails summary").click();
+    const rewardRows = page.locator("#contractPoolItems .contract-pool-row");
+    const rewardCount = await rewardRows.count();
+    assert.ok(rewardCount > 0, "trade-up preview should list possible rewards");
+    const probabilityTotal = (await page.locator("#contractPoolItems .contract-pool-row em").allTextContents())
+      .reduce((sum, label) => sum + Number(label.replace("%", "").replace(",", ".")), 0);
+    assert.ok(Math.abs(probabilityTotal - 100) < 0.1,
+      "displayed trade-up reward probabilities should total 100%, got " + probabilityTotal);
 
     if (viewport.name === "mobile") {
       await page.evaluate(() => { void window.openCase(0, true); });
