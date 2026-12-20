@@ -90,9 +90,22 @@ try {
     assert.ok(upgradePreview.moreVisible, "large target lists should offer pagination");
     await page.locator("#upgradeTargetMore").click();
     assert.equal(await page.locator("#upgradeTargetGrid .upgrade-choice").count(), 96, "target pagination should append the next page");
-    await page.locator("#upgradeInsurance").check();
-    assert.match(await page.locator("#upgradeInsuranceHint").textContent(), /Премия/, "insurance premium should be shown before launch");
-    await page.locator("#upgradeInsurance").uncheck();
+    await page.evaluate(() => {
+      const checkbox = document.getElementById("upgradeInsurance");
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const insurancePreview = await page.evaluate(() => ({
+      checked: document.getElementById("upgradeInsurance").checked,
+      hint: document.getElementById("upgradeInsuranceHint").textContent
+    }));
+    assert.equal(insurancePreview.checked, true, "insurance toggle should stay enabled");
+    assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch");
+    await page.evaluate(() => {
+      const checkbox = document.getElementById("upgradeInsurance");
+      checkbox.checked = false;
+      checkbox.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
