@@ -313,13 +313,12 @@ window.performUpgrade=()=>withLock(async()=>{
  if(attemptChances.some(chance=>chance===null)){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Проверь выбранные предметы.";return}
  if(document.getElementById("upgradeTargetRarity").value!=="all"&&target.rarity!==document.getElementById("upgradeTargetRarity").value){document.getElementById("upgradeResult").textContent="Выбранный дроп не подходит под фильтр редкости.";return}
  const insurance=document.getElementById("upgradeInsurance").checked;
- const totalStake=indexes.reduce((sum,i)=>sum+catalog[state.inventory[i]].value,0);
- const insuranceFee=insurance?Math.ceil(indexes.reduce((sum,i,position)=>sum+catalog[state.inventory[i]].value*.15*(1-attemptChances[position]/100)*1.10,0)):0;
- if(state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает ₽ на страховку ("+insuranceFee.toLocaleString("ru-RU")+" ₽).";return}
- if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" ₽? Она даёт 15% шанс сохранить каждый проигравший предмет. В цену включены ожидаемый риск и 10% сервисная надбавка."))return;
+ const insuranceFees=indexes.map((i,position)=>insurance?Math.ceil(catalog[state.inventory[i]].value*.15*(1-attemptChances[position]/100)*1.10):0);
+ const insuranceFee=insuranceFees.reduce((sum,fee)=>sum+fee,0);
+ if(!Number.isSafeInteger(insuranceFee)||insuranceFee<0||state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает ₽ на страховку ("+insuranceFee.toLocaleString("ru-RU")+" ₽).";return}
+ if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" ₽? Она даёт 15% шанс сохранить каждый проигравший предмет. Цена рассчитывается отдельно для каждой попытки."))return;
  upgradeSourceSelection.clear();inventorySelection.clear();
  upgradeRunning=true;
- if(insuranceFee)state.balance-=insuranceFee;
  const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
  btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;document.getElementById("upgradeBatchSize").disabled=true;document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.disabled=true);document.getElementById("upgradeCustomMultiplier").disabled=true;document.getElementById("upgradeTargetRarity").disabled=true;document.getElementById("upgradeTargetSearch").disabled=true;document.getElementById("upgradeInsurance").disabled=true;
  let wins=0,losses=0,saved=0,spentValue=0;
@@ -332,6 +331,11 @@ window.performUpgrade=()=>withLock(async()=>{
    const won=Math.random()*100<chance;
    document.getElementById("upgradeStatus").textContent="Попытка "+(wins+losses+1)+" из "+indexes.length;
    await playUpgradeWheel(chance,won);
+   // Charge insurance only after the attempt animation completed. If the
+   // animation fails, this attempt keeps its source and pays no fee.
+   const attemptFee=insuranceFees[spentValue]||0;
+   if(attemptFee>state.balance)throw new Error("Недостаточно средств для страховки текущей попытки");
+   if(attemptFee)state.balance-=attemptFee;
    state.inventory.splice(currentIndex,1);
    state.stats.upgrades++;addSeasonProgress("upgrades");addPassXP(25);addWeeklyProgress("upgrades");
    state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
@@ -348,7 +352,8 @@ window.performUpgrade=()=>withLock(async()=>{
    document.getElementById("upgradeSessionStats").innerHTML="<span>Попыток: <b>"+(wins+losses)+"</b></span><span>Побед: <b>"+wins+"</b></span><span>Поражений: <b>"+losses+"</b></span><span>Спасено: <b>"+saved+"</b></span>";
    save();
   }
-  document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(insuranceFee?" Страховка: −"+insuranceFee.toLocaleString("ru-RU")+" ₽.":"");
+  const chargedInsurance=insuranceFees.slice(0,spentValue).reduce((sum,fee)=>sum+fee,0);
+  document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(chargedInsurance?" Страховка: −"+chargedInsurance.toLocaleString("ru-RU")+" ₽.":"");
   upgradeSourceSelection.clear();render();bruhFeedback("Апгрейд завершён · "+wins+" побед · "+losses+" поражений",wins?"success":"neutral");
  }catch(error){console.error("Ошибка мультиапгрейда:",error);document.getElementById("upgradeResult").textContent="Ошибка во время серии. Уже завершённые попытки сохранены."}
  finally{
