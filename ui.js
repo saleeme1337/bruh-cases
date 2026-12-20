@@ -812,16 +812,17 @@ document.getElementById("upgradeTargetSearch").addEventListener("input",()=>{upg
 document.getElementById("upgradeTargetRarity").addEventListener("change",()=>{upgradeTargetPage=0;document.getElementById("targetItem").innerHTML='<option value="">Сначала выбери цель</option>';updateChance()});
 document.getElementById("upgradeTargetSort").addEventListener("change",()=>{upgradeTargetPage=0;renderUpgradePanels()});
 window.refreshUpgradeInsurance=()=>{
- updateChance();
  const checkbox=document.getElementById("upgradeInsurance"),hint=document.getElementById("upgradeInsuranceHint");
- if(!checkbox.checked)return;
+ updateChance();
  const selected=[...upgradeSourceSelection],index=selected.length===1?selected[0]:-1;
  const source=index>=0?catalog[state.inventory[index]]:null,rawTarget=document.getElementById("targetItem").value,targetId=rawTarget===""?-1:Number(rawTarget),target=targetId>=0?catalog[targetId]:null;
  const chance=source&&target&&target.value>=source.value*upgradeMultiplier?getUpgradeChance(index,targetId):null;
- if(source&&target&&chance!==null){
-  const fee=Math.ceil(source.value*.15*(1-chance/100)*1.10);
+ const fee=source&&chance!==null&&checkbox.checked?Math.ceil(source.value*.15*(1-chance/100)*1.10):0;
+ window.__upgradeInsuranceDebug={checked:checkbox.checked,index,sourceValue:source?.value??null,targetId,targetValue:target?.value??null,multiplier:upgradeMultiplier,chance,fee};
+ if(checkbox.checked&&source&&target&&chance!==null){
   hint.textContent="Премия "+fee.toLocaleString("ru-RU")+" ₽ за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.";
  }
+ return window.__upgradeInsuranceDebug;
 };
 window.toggleUpgradeInsurance=()=>{
  const checkbox=document.getElementById("upgradeInsurance"),button=document.getElementById("upgradeInsuranceToggle");
