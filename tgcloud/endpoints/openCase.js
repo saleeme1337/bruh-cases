@@ -3,6 +3,8 @@ import { eq, and } from 'sdk/db';
 import { profiles, caseOpenings } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
 import { findCase, rollCaseDrop } from '../lib/cases.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 // The trigger keeps debit + inventory grant inside the same SQLite statement.
 // It is installed idempotently because the SDK does not document a transaction API.
@@ -54,6 +56,8 @@ export default async function (input, ctx) {
     return getResult(user.id, replay, true);
   }
 
+  await consumeRateLimit(user.id, 'case_open', 30);
+  await ensureAuditTriggers();
   const box = findCase(caseId);
   const itemId = rollCaseDrop(box);
   const now = Math.floor(Date.now() / 1000);
