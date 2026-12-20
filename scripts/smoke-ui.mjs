@@ -150,8 +150,8 @@ try {
     await page.locator("#contractBtn").click();
     await page.waitForFunction((target) => {
       const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
-      return saved?.inventory?.length === 1 && catalog[saved.inventory[0]]?.rarity === target;
-    }, tradeUpSetup.target, { timeout: 5000 });
+      return saved?.inventory?.length === 2 && saved.inventory.some(id => catalog[id]?.rarity === target);
+    }, swapScenario.target, { timeout: 5000 });
 
     if (viewport.name === "mobile") {
       await page.evaluate(() => { void window.openCase(0, true); });
