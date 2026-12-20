@@ -26,6 +26,10 @@ export async function ensureAuditTriggers() {
     AFTER INSERT ON bruh_inventory_sales
     BEGIN INSERT INTO bruh_server_events (user_id, action, entity_id, details, created_at)
       VALUES (NEW.user_id, 'inventory_sale', NEW.id, 'item=' || NEW.item_id || ';payout=' || NEW.payout, NEW.created_at); END;`);
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_audit_premium_pass
+    AFTER INSERT ON bruh_premium_pass_purchases
+    BEGIN INSERT INTO bruh_server_events (user_id, action, entity_id, details, created_at)
+      VALUES (NEW.user_id, 'premium_pass_purchase', NEW.id, 'season=' || NEW.season_key || ';price=' || NEW.price, NEW.created_at); END;`);
   await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_audit_progress_claim
     AFTER INSERT ON bruh_progress_claims
     BEGIN INSERT INTO bruh_server_events (user_id, action, entity_id, details, created_at)
