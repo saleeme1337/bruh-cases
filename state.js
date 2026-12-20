@@ -22,7 +22,7 @@ const validDailyClaims=oldTasks.claimed&&typeof oldTasks.claimed==="object"&&!Ar
 function currentWeekKey(date=new Date()){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const oldWeekly=state.weeklyTasks&&typeof state.weeklyTasks==="object"?state.weeklyTasks:{},validWeeklyClaims=oldWeekly.claimed&&typeof oldWeekly.claimed==="object"&&!Array.isArray(oldWeekly.claimed)?oldWeekly.claimed:{};state.weeklyTasks=oldWeekly.week===currentWeekKey()?{week:oldWeekly.week,cases:Math.min(20,Math.max(0,Math.floor(Number(oldWeekly.cases)||0))),upgrades:Math.min(10,Math.max(0,Math.floor(Number(oldWeekly.upgrades)||0))),sales:Math.min(10,Math.max(0,Math.floor(Number(oldWeekly.sales)||0))),passRewards:Math.min(3,Math.max(0,Math.floor(Number(oldWeekly.passRewards)||0))),claimed:{cases:validWeeklyClaims.cases===true,upgrades:validWeeklyClaims.upgrades===true,sales:validWeeklyClaims.sales===true,passRewards:validWeeklyClaims.passRewards===true},grandClaimed:oldWeekly.grandClaimed===true}:{week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};
 state.market=state.market&&typeof state.market==="object"&&!Array.isArray(state.market)?state.market:{listings:[],nextId:1};
-const marketSeenIds=new Set(),marketSeenItems=new Map(),rawMarketListings=Array.isArray(state.market.listings)?state.market.listings:[];
+const marketSeenIds=new Set(),rawMarketListings=Array.isArray(state.market.listings)?state.market.listings:[];
 state.market.listings=[];
 rawMarketListings.forEach(x=>{
  if(!x||typeof x!=="object"||Array.isArray(x))return;
@@ -34,7 +34,7 @@ rawMarketListings.forEach(x=>{
  if(!Number.isSafeInteger(rawPrice)||rawPrice<1){restorePlayerItem();return}
  if(owner==="player"&&rawPrice>Math.floor(item.value*1.2)){restorePlayerItem();return}
  if(state.market.listings.length>=500){restorePlayerItem();return}
- marketSeenIds.add(id);marketSeenItems.set(id,itemId);
+ marketSeenIds.add(id);
  const botMistake=owner==="bot"&&x.botMistake===true;
  const price=owner==="bot"?(botMistake?Math.max(1,Math.floor(item.value*.05)):Math.max(1,Math.floor(item.value))):rawPrice;
  state.market.listings.push({id,itemId,price,botMistake,seller:String(x.seller||"Игрок").slice(0,40),owner});
