@@ -90,6 +90,13 @@ export async function ensureProgressTriggers() {
       WHERE user_id = NEW.user_id;
     END;`);
 
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_market_buy
+    AFTER INSERT ON bruh_market_transactions WHEN NEW.action = 'buy'
+    BEGIN
+      INSERT OR IGNORE INTO bruh_player_collection (user_id, item_id, first_seen_at)
+      VALUES (NEW.user_id, NEW.item_id, NEW.created_at);
+    END;`);
+
   await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_market_sale
     AFTER INSERT ON bruh_market_transactions WHEN NEW.action = 'sell'
     BEGIN
