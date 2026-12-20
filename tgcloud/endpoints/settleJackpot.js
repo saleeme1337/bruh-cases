@@ -3,10 +3,14 @@ import { eq, and } from 'sdk/db';
 import { profiles, jackpotRounds, jackpotEntries, jackpotSettlements } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
 import { JACKPOT_BOTS, ensureJackpotTriggers } from '../lib/jackpot.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 async function settlementResult(userId, settlement, duplicate, overflowRefund = false) {
   const profile = await db.select().from(profiles).where(eq(profiles.userId, userId)).get();
   if (!profile) throw new Error('Player profile missing after jackpot settlement');
+  await consumeRateLimit(user.id, 'jackpot_settle', 5);
+  await ensureAuditTriggers();
   const round = await db.select().from(jackpotRounds).where(eq(jackpotRounds.id, settlement.roundId)).get();
   const entries = await db.select().from(jackpotEntries).where(eq(jackpotEntries.roundId, settlement.roundId)).all();
   const pool = [
