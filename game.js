@@ -83,7 +83,7 @@ function sellSelectedItems(){
  if(!canCreditBalance(payoutPreview)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
  const valuable=indexes.map(i=>catalog[state.inventory[i]]).filter(item=>item.value>=10000);
  let confirmText="Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" ₽?";
- if(valuable.length)confirmText+="\\n\\nВНИМАНИЕ: среди них дорогие предметы:\\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\\n")+"\\n\\nПродажа необратима. Продолжить?";
+ if(valuable.length)confirmText+="\n\nВНИМАНИЕ: среди них дорогие предметы:\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\n")+"\n\nПродажа необратима. Продолжить?";
  if(!window.confirm(confirmText))return;
  let payout=0;upgradeSourceSelection.clear();
  indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
@@ -105,11 +105,20 @@ function runTradeUpContract(){
  if(values.some(value=>!Number.isSafeInteger(value)||value<1)){bruhFeedback("В контракте обнаружена некорректная стоимость предмета.","error");return}
  const stake=values.reduce((sum,value)=>sum+value,0);
  if(!Number.isSafeInteger(stake)||stake<1){bruhFeedback("Суммарная стоимость контракта слишком велика.","error");return}
- const cap=Math.floor(stake*.95);
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0&&x.item.value<=cap);
- if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
- const chosen=pickBalancedContractDrop(pool,stake);
- if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||chosen.item.value>cap){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0);
+ if(!pool.length){bruhFeedback("Для следующей редкости пока нет доступных наград.","error");return}
+ const distribution=getBalancedContractDistribution(pool,stake);
+ if(!isTradeUpContractAllowed(distribution,stake)){
+  const returnPct=distribution?distribution.expectedValue/stake*100:0;
+  bruhFeedback(returnPct>95?"Обмен недоступен: ожидаемый возврат выше 95%. Выбери более дорогие предметы для ставки.":"Обмен недоступен: ожидаемый возврат ниже 80%. Выбери менее дорогие предметы для ставки.","error");return
+ }
+ const selectedNames=items.map(item=>item.name).join("\n");
+ const expected=Math.round(distribution.expectedValue).toLocaleString("ru-RU");
+ const range=Math.floor(distribution.minValue).toLocaleString("ru-RU")+"–"+Math.floor(distribution.maxValue).toLocaleString("ru-RU");
+ const confirmText="Обменять 5 предметов на 1?\n\n"+selectedNames+"\n\nСтавка: "+stake.toLocaleString("ru-RU")+" ₽\nОжидаемый возврат: ~"+expected+" ₽ ("+(distribution.expectedValue/stake*100).toFixed(1).replace(".",",")+"%)\nВозможный диапазон: "+range+" ₽\n\nОбмен необратим. Продолжить?";
+ if(!window.confirm(confirmText))return;
+ const chosen=pickBalancedContractDrop(pool,stake,distribution);
+ if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||!pool.some(entry=>entry.id===chosen.id)){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
  upgradeSourceSelection.clear();
  indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
@@ -122,9 +131,9 @@ function runTradeUpContract(){
 function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor(Number(ask)||0),Math.floor(Number(item?.value)||0)))}
 
 function getBalancedContractDistribution(pool,stake){
- if(!Array.isArray(pool)||!pool.length||!Number.isFinite(stake)||stake<=0)return null;
- const values=pool.map(entry=>Number(entry?.item?.value)||0);
- if(values.some(value=>value<=0))return null;
+ if(!Array.isArray(pool)||!pool.length||!Number.isSafeInteger(stake)||stake<=0)return null;
+ const values=pool.map(entry=>entry?.item?.value);
+ if(values.some(value=>!Number.isSafeInteger(value)||value<=0))return null;
  if(pool.length===1)return {weights:[100],expectedValue:values[0],minValue:values[0],maxValue:values[0],targetValue:values[0]};
  const floors=values.map(value=>{
   const ratio=value/stake;
@@ -141,8 +150,11 @@ function getBalancedContractDistribution(pool,stake){
   weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
   return {weights,expectedValue:values.reduce((sum,value,index)=>sum+value*weights[index]/100,0),minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:minReturn};
  }
- const lowerTarget=minReturn*1.015,upperTarget=maxReturn*0.985;
- const target=lowerTarget<=upperTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):(minReturn+maxReturn)/2;
+ const equalScore=1/pool.length;
+ const equalWeights=floors.map(floor=>floor+remaining*equalScore);
+ const equalReturn=values.reduce((sum,value,index)=>sum+value*equalWeights[index]/100,0);
+ const lowerTarget=minReturn*1.015,upperTarget=Math.min(maxReturn*0.985,equalReturn);
+ const target=upperTarget>=lowerTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):equalReturn;
  const logValues=values.map(value=>Math.log(value));
  const expectedAt=alpha=>{
   const exponents=logValues.map(value=>-alpha*value),maxExponent=Math.max(...exponents);
@@ -150,8 +162,7 @@ function getBalancedContractDistribution(pool,stake){
   const total=scores.reduce((sum,value)=>sum+value,0)||1;
   return values.reduce((sum,value,index)=>sum+value*(floors[index]+remaining*scores[index]/total)/100,0);
  };
- let low=-1,high=1;
- for(let expansion=0;expansion<40&&expectedAt(low)<target;expansion++)low*=2;
+ let low=0,high=1;
  for(let expansion=0;expansion<40&&expectedAt(high)>target;expansion++)high*=2;
  for(let iteration=0;iteration<80;iteration++){
   const mid=(low+high)/2;
@@ -167,9 +178,19 @@ function getBalancedContractDistribution(pool,stake){
  return {weights,expectedValue,minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:target};
 }
 
-function pickBalancedContractDrop(pool,stake){
- const distribution=getBalancedContractDistribution(pool,stake);
- if(!distribution)return null;
+function isTradeUpContractAllowed(distribution,stake){
+ if(!distribution||!Number.isSafeInteger(stake)||stake<=0||!Array.isArray(distribution.weights)||!distribution.weights.length)return false;
+ if(distribution.weights.some(weight=>!Number.isFinite(weight)||weight<=0))return false;
+ const totalWeight=distribution.weights.reduce((sum,weight)=>sum+weight,0);
+ return Math.abs(totalWeight-100)<=0.001&&Number.isFinite(distribution.expectedValue)
+  &&Number.isFinite(distribution.minValue)&&Number.isFinite(distribution.maxValue)
+  &&distribution.minValue>0&&distribution.minValue<=distribution.expectedValue
+  &&distribution.expectedValue<=distribution.maxValue
+  &&distribution.expectedValue>=stake*.80&&distribution.expectedValue<=stake*.95;
+}
+
+function pickBalancedContractDrop(pool,stake,distribution=getBalancedContractDistribution(pool,stake)){
+ if(!Array.isArray(pool)||!distribution||distribution.weights.length!==pool.length||!isTradeUpContractAllowed(distribution,stake))return null;
  let roll=Math.random()*100;
  for(let i=0;i<pool.length;i++){roll-=distribution.weights[i];if(roll<0)return pool[i]}
  return pool[pool.length-1];
@@ -303,7 +324,7 @@ window.sellItem=i=>{
  if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}
  const payout=Math.floor(item.value);
  if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return}
- if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;
+ if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\n\n"+item.name+"\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\n\nПродажа необратима. Точно продать?"))return;
  inventorySelection.clear();upgradeSourceSelection.clear();
  const id=state.inventory.splice(i,1)[0];
  state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");
@@ -317,8 +338,10 @@ function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return false;
  const id=pendingDrop.id,caseIndex=pendingDrop.caseIndex,item=Number.isInteger(id)?catalog[id]:null,selectedCase=Number.isInteger(caseIndex)?cases[caseIndex]:null;
  if(!item||!selectedCase||!Number.isSafeInteger(item.value)||item.value<1)return false;
+ if(action==="sell"&&item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать. Сохрани его в коллекцию.","error");return false}
  const payout=item.value;
  if(action==="sell"&&!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return false}
+ if(action==="sell"&&item.value>=10000&&!window.confirm("ДОРОГОЙ ДРОП\n\n"+item.name+"\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\n\nПродажа необратима. Точно продать?"))return false;
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
  if(!keepBtn||!sellBtn)return false;
  keepBtn.disabled=true;sellBtn.disabled=true;
@@ -332,7 +355,7 @@ function decideDrop(action){
   addHistory("case","Дроп продан: "+item.name,"+"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);
   document.getElementById("dropResult").textContent="Продано: "+item.name+" • +"+payout.toLocaleString("ru-RU")+" ₽";
  }
- pendingDrop=null;save();bruhFeedback(action==="keep"?"Предмет добавлен в инвентарь":"Предмет продан · +"+payout.toLocaleString("ru-RU")+" ₽");
+ pendingDrop=null;state.pendingDrop=null;save();bruhFeedback(action==="keep"?"Предмет добавлен в инвентарь":"Предмет продан · +"+payout.toLocaleString("ru-RU")+" ₽");
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseModal").classList.add("done");
  const canOpenAgain=state.balance>=selectedCase.price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
@@ -357,7 +380,7 @@ window.openCase=(i,quick=false)=>withLock(async()=>{
   document.getElementById("caseResultText").className="case-result-line";
   document.getElementById("casePrizeReveal").className="case-prize-reveal";document.getElementById("casePrizeReveal").innerHTML="";
   document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
-  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
+  state.balance-=selected.price;charged=true;pendingDrop={id,caseIndex:i};state.pendingDrop={...pendingDrop};save();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
   if(quick){
    track.style.transition="none";track.style.transform="translateX(0)";track.style.justifyContent="center";track.innerHTML=makeReelItem(id);
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
@@ -377,7 +400,7 @@ window.openCase=(i,quick=false)=>withLock(async()=>{
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
-  if(charged&&!awarded)state.balance+=selected.price;save();
+  if(charged&&!awarded){state.balance+=selected.price;pendingDrop=null;state.pendingDrop=null;}save();
   document.getElementById("dropResult").textContent="Не удалось открыть кейс. Монеты возвращены. Попробуй ещё раз.";
   console.error("Ошибка открытия кейса:",error);
   const modal=document.getElementById("caseModal");document.getElementById("caseOpeningStage").classList.remove("is-revealing","is-complete");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");

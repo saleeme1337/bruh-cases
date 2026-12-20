@@ -1,4 +1,51 @@
 /* BRUH CASES — rendering, interface helpers and navigation */
+function setSaveToolsStatus(message){
+ const status=document.getElementById("saveToolsStatus");
+ if(status)status.textContent=message;
+}
+
+function exportGameSave(){
+ try{
+  const snapshot=JSON.parse(JSON.stringify(state));
+  const payload={format:"BRUH_CASES_SAVE",version:1,exportedAt:new Date().toISOString(),state:snapshot};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="bruh-cases-save-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setSaveToolsStatus("Резервная копия подготовлена. Сохрани скачанный JSON-файл в надёжном месте.");
+ }catch(error){
+  setSaveToolsStatus("Не удалось создать резервную копию: "+String(error?.message||error));
+ }
+}
+
+async function importGameSaveFile(file){
+ if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error("Файл больше допустимых 2 МБ.");
+  const payload=JSON.parse(await file.text()),candidate=payload?.state;
+  if(!payload||payload.format!=="BRUH_CASES_SAVE"||payload.version!==1||!candidate||typeof candidate!=="object"||Array.isArray(candidate))throw new Error("Это не файл резервной копии BRUH CASES.");
+  const schema=Number(candidate.schemaVersion),balance=Number(candidate.balance);
+  if(!Number.isInteger(schema)||schema<1||schema>3)throw new Error("Версия сохранения не поддерживается.");
+  if(!Number.isSafeInteger(balance)||balance<0)throw new Error("В сохранении некорректный баланс.");
+  if(!Array.isArray(candidate.inventory)||candidate.inventory.length>10000)throw new Error("В сохранении некорректный инвентарь.");
+  const invalidItem=candidate.inventory.some(item=>{
+   if(Number.isSafeInteger(item))return item<0||item>=catalog.length;
+   return !(item&&typeof item==="object"&&typeof item.name==="string"&&Number.isFinite(Number(item.value)));
+  });
+  if(invalidItem)throw new Error("В сохранении обнаружены неизвестные предметы.");
+  if(!window.confirm("Импорт заменит текущий прогресс BRUH CASES. Перед заменой будет создана локальная резервная копия. Продолжить?"))return;
+  const previous=localStorage.getItem("bruhDemo");
+  if(previous)localStorage.setItem("bruhDemoPreImportBackup",previous);
+  candidate.syncUpdatedAt=Date.now();
+  localStorage.setItem("bruhDemo",JSON.stringify(candidate));
+  setSaveToolsStatus("Сохранение проверено и импортировано. Перезапускаем игру…");
+  window.location.reload();
+ }catch(error){
+  setSaveToolsStatus("Импорт отменён: "+String(error?.message||error));
+ }
+}
+
 function renderProfile(){
  const tg=window.Telegram?.WebApp?.initDataUnsafe?.user;
  const name=tg?(tg.first_name||"Игрок")+(tg.last_name?" "+tg.last_name:""):"Игрок BRUH";
@@ -125,6 +172,36 @@ function renderInventory(){
  updateInventoryActions();
 }
 
+function findContractSwapSuggestion(selectedIndexes,rarity,next,pool,stake){
+ if(!Array.isArray(selectedIndexes)||selectedIndexes.length!==5||!rarity||!next||!Array.isArray(pool)||!pool.length)return null;
+ const selectedSet=new Set(selectedIndexes),currentIds=selectedIndexes.map(index=>state.inventory[index]),currentItems=currentIds.map(id=>catalog[id]);
+ if(currentItems.some(item=>!item||item.rarity!==rarity||item.seasonExclusive))return null;
+ let best=null;
+ for(const removeIndex of selectedIndexes){
+  const removedItem=catalog[state.inventory[removeIndex]];
+  for(let addIndex=0;addIndex<state.inventory.length;addIndex++){
+   if(selectedSet.has(addIndex))continue;
+   const addedItem=catalog[state.inventory[addIndex]];
+   if(!addedItem||addedItem.seasonExclusive||addedItem.rarity!==rarity||!Number.isSafeInteger(addedItem.value)||addedItem.value<1)continue;
+   const nextStake=stake-removedItem.value+addedItem.value;
+   if(!Number.isSafeInteger(nextStake)||nextStake<1)continue;
+   const distribution=getBalancedContractDistribution(pool,nextStake);
+   if(!isTradeUpContractAllowed(distribution,nextStake))continue;
+   const candidate={removeIndex,addIndex,fromName:removedItem.name,toName:addedItem.name,stake:nextStake,returnPct:distribution.expectedValue/nextStake*100,delta:Math.abs(nextStake-stake)};
+   if(!best||candidate.delta<best.delta||(candidate.delta===best.delta&&Math.abs(candidate.returnPct-87.5)<Math.abs(best.returnPct-87.5)))best=candidate;
+  }
+ }
+ return best;
+}
+
+function applyContractSwapSuggestion(removeIndex,addIndex){
+ const selected=[...inventorySelection];
+ if(selected.length!==5||!selected.includes(removeIndex)||selected.includes(addIndex)||!Number.isInteger(addIndex)||addIndex<0||addIndex>=state.inventory.length)return;
+ const from=catalog[state.inventory[removeIndex]],to=catalog[state.inventory[addIndex]];
+ if(!from||!to||from.seasonExclusive||to.seasonExclusive||from.rarity!==to.rarity)return;
+ inventorySelection.delete(removeIndex);inventorySelection.add(addIndex);renderInventory();
+}
+
 function updateInventoryActions(){
  const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
  const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
@@ -133,18 +210,37 @@ function updateInventoryActions(){
  if(clear)clear.disabled=count===0;
  const allBtn=document.getElementById("inventorySelectAll");if(allBtn){const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));allBtn.textContent=allVisible?"СНЯТЬ ВЫБОР":"ВЫБРАТЬ ВСЁ";allBtn.disabled=visible.length===0||caseOpening||upgradeRunning;}
  const ids=selected.map(i=>state.inventory[i]),rarities=ids.map(id=>catalog[id]?.rarity),same=rarities.length>0&&rarities.every(r=>r===rarities[0]);
- const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]],stake=ids.reduce((sum,id)=>sum+(catalog[id]?.value||0),0),cap=Math.floor(stake*.95);
- const pool=next?catalog.filter(x=>x.rarity===next&&!x.seasonExclusive&&x.value<=cap):[];
+ const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]],stake=ids.reduce((sum,id)=>sum+(catalog[id]?.value||0),0);
+ const pool=next?catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0):[];
  const eligible=same&&count===5&&!!next&&pool.length>0;
  const distribution=eligible?getBalancedContractDistribution(pool,stake):null;
- const minimum=next?Math.min(...catalog.filter(x=>x.rarity===next&&!x.seasonExclusive).map(x=>x.value)):0;
+ const contractAllowed=eligible&&isTradeUpContractAllowed(distribution,stake);
  const countEl=document.getElementById("contractCount"),fill=document.getElementById("contractProgressFill"),infoEl=document.getElementById("contractInfo"),btn=document.getElementById("contractBtn");
  if(countEl)countEl.textContent=count+" / 5";
  if(fill)fill.style.width=Math.min(100,count/5*100)+"%";
  const expected=distribution?Math.round(distribution.expectedValue):0,returnPct=distribution?distribution.expectedValue/Math.max(1,stake)*100:0;
- const expectedText=distribution?"Ожидаемый возврат ~"+expected.toLocaleString("ru-RU")+" ₽ ("+returnPct.toFixed(1).replace(".",",")+"%). Диапазон: "+Math.floor(distribution.minValue).toLocaleString("ru-RU")+"–"+Math.floor(distribution.maxValue).toLocaleString("ru-RU")+" ₽.":"";
- if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Суммарная стоимость слишком мала. Нужно минимум "+Math.ceil(minimum/.95).toLocaleString("ru-RU")+" ₽.":distribution?"Пул ограничен "+cap.toLocaleString("ru-RU")+" ₽ (95% ставки). "+expectedText:"Не удалось рассчитать вероятность результата.";
- if(btn)btn.disabled=!eligible||!distribution||caseOpening||upgradeRunning;
+ const expectedText=distribution?"Ожидаемый возврат ~"+expected.toLocaleString("ru-RU")+" ₽ ("+returnPct.toFixed(1).replace(".",",")+"%).":"";
+ const breakEvenPct=distribution?pool.reduce((sum,entry,index)=>sum+(entry.item.value>=stake?distribution.weights[index]:0),0):0;
+ const poolCount=document.getElementById("contractPoolCount"),poolRange=document.getElementById("contractPoolRange"),poolReturn=document.getElementById("contractPoolReturn"),poolStake=document.getElementById("contractPoolStake"),poolItems=document.getElementById("contractPoolItems"),poolDetails=document.getElementById("contractPoolDetails"),poolBreakEven=document.getElementById("contractPoolBreakEven");
+ if(poolCount)poolCount.textContent=distribution?pool.length+" предметов":"—";
+ if(poolRange)poolRange.textContent=distribution?Math.floor(distribution.minValue).toLocaleString("ru-RU")+"–"+Math.floor(distribution.maxValue).toLocaleString("ru-RU")+" ₽":"—";
+ if(poolReturn)poolReturn.textContent=distribution?returnPct.toFixed(1).replace(".",",")+"%":"—";
+ if(poolStake)poolStake.textContent=count===5&&same?stake.toLocaleString("ru-RU")+" ₽":"—";
+ if(poolBreakEven)poolBreakEven.textContent=distribution?breakEvenPct.toFixed(3).replace(".",",")+"%":"—";
+ if(poolItems)poolItems.innerHTML=distribution?pool.map((entry,index)=>({entry,weight:distribution.weights[index]})).sort((a,b)=>b.weight-a.weight).map(({entry,weight})=>'<div class="contract-pool-row"><span>'+escapeHTML(entry.item.name||"Предмет")+'</span><b>'+Math.floor(entry.item.value).toLocaleString("ru-RU")+' ₽</b><em>'+weight.toFixed(3).replace(".",",")+'%</em></div>').join(""):"";
+ if(poolDetails)poolDetails.hidden=!distribution;
+ const suggestionEl=document.getElementById("contractSuggestion");
+ const suggestion=count===5&&same&&next&&pool.length&&!contractAllowed?findContractSwapSuggestion(selected,rarities[0],next,pool,stake):null;
+ if(suggestionEl){
+  if(suggestion){
+   suggestionEl.hidden=false;
+   suggestionEl.innerHTML='<span>Подсказка: замени «'+escapeHTML(suggestion.fromName)+'» на «'+escapeHTML(suggestion.toName)+'». Новая ставка — '+suggestion.stake.toLocaleString("ru-RU")+' ₽, ожидаемый возврат — '+suggestion.returnPct.toFixed(1).replace(".",",")+'%.</span><button type="button" onclick="applyContractSwapSuggestion('+suggestion.removeIndex+','+suggestion.addIndex+')">ПРИМЕНИТЬ ЗАМЕНУ</button>';
+  }else if(count===5&&same&&next&&pool.length&&!contractAllowed){
+   suggestionEl.hidden=false;suggestionEl.textContent="Одной заменой из текущего инвентаря подходящую комбинацию не найти. Попробуй другую пятёрку предметов той же редкости.";
+  }else{suggestionEl.hidden=true;suggestionEl.textContent="";}
+ }
+ if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Для следующей редкости пока нет доступных наград.":!distribution?"Не удалось рассчитать вероятности. Попробуй другую комбинацию.":!contractAllowed?(returnPct<80?"Ожидаемый возврат ниже 80%. Выбери предметы меньшей стоимости. ":"Ожидаемый возврат выше 95%. Увеличь суммарную стоимость ставки. ")+expectedText:"Контракт доступен. В пуле все предметы следующей редкости; дорогие награды выпадают реже. "+expectedText;
+ if(btn)btn.disabled=!contractAllowed||caseOpening||upgradeRunning;
 }
 
 function renderBruhPriceRegister(){
@@ -196,7 +292,7 @@ document.addEventListener("visibilitychange",()=>{
 function render(){
  ensureDailyTasksCurrent();
  const catalogCountTag=document.getElementById("catalogCountTag"),caseCountTag=document.getElementById("caseCountTag");if(catalogCountTag)catalogCountTag.textContent="✦ "+catalog.length+" предметов";if(caseCountTag)caseCountTag.textContent="◈ "+cases.length+" кейсов";
- const caseGrid=document.getElementById("caseGrid");if(caseGrid){caseGrid.innerHTML=cases.map((c,i)=>`<div class="card case-card case-tone-${i%4} ${i>=20?"winter-case-card":""}"><div class="case-card-top"><span class="case-index">${i>=20?"❄️ WINTER EVENT":"CASE / "+String(i+1).padStart(2,"0")}</span><span class="case-mark">${i>=20?"✦ LIMITED":"✦ DROP"}</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>₽</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`).join("");}
+ const caseGrid=document.getElementById("caseGrid");if(caseGrid){caseGrid.innerHTML=cases.map((c,i)=>`<div class="card case-card case-tone-${i%4} ${i>=20?"winter-case-card":""}"><div class="case-card-top"><span class="case-index">${i>=20?"❄️ WINTER EVENT":"CASE / "+String(i+1).padStart(2,"0")}</span><span class="case-mark">${i>=20?"✦ LIMITED":"✦ DROP"}</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>₽</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`).join("");}
  document.getElementById("cases").classList.remove("case-view-active");
  document.getElementById("balance").textContent=state.balance.toLocaleString("ru-RU");
  const heroArt=document.getElementById("heroSkinArt");if(heroArt&&catalog[35])heroArt.innerHTML=itemArt(catalog[35]);
@@ -327,8 +423,8 @@ function playDropHaptic(item){
 
 function finishCaseModal(id,caseIndex){
  caseOpening=false;
- const item=catalog[id];pendingDrop={id,caseIndex};
- const modal=document.getElementById("caseModal");modal.classList.add("revealed");document.getElementById("caseOpeningStage").classList.add("is-complete");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
+ const item=catalog[id];pendingDrop={id,caseIndex};state.pendingDrop={id,caseIndex};
+ const modal=document.getElementById("caseModal");modal.classList.add("show","revealed");modal.setAttribute("aria-hidden","false");document.getElementById("cases").classList.add("case-view-active");document.querySelector(".wrap")?.classList.add("case-open-view");document.body.classList.add("case-open-view");document.getElementById("caseOpeningStage").classList.add("is-complete");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
  const prize=document.getElementById("casePrizeReveal");
  const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One",isHighValue=item.value>=10000;
  prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"")+(isHighValue?" high-value-reveal":"");
@@ -339,8 +435,8 @@ function finishCaseModal(id,caseIndex){
  document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" ₽";
  document.getElementById("caseResultText").className="case-result-line case-open-glow";
  const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
- document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽";
- document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
+ document.getElementById("sellDropBtn").textContent=item.seasonExclusive?"✦ ЭКСКЛЮЗИВ — ТОЛЬКО В КОЛЛЕКЦИЮ":"🪙 ПРОДАТЬ ЗА "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽";
+ document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=!!item.seasonExclusive;
  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
  document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
  
@@ -485,7 +581,6 @@ function setUpgradeMultiplier(value){if(upgradeRunning)return;const n=Math.max(1
 
 window.showCaseDetails=i=>{
  const c=cases[i];if(!c||caseOpening||upgradeRunning)return;caseViewOpener=document.activeElement;selectedCaseIndex=i;window.selectedCaseIndex=i;
- const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
  const modal=document.getElementById("caseModal");
  const stage=document.getElementById("caseOpeningStage");
  stage.classList.remove("is-revealing","is-complete");
@@ -493,7 +588,7 @@ window.showCaseDetails=i=>{
  document.getElementById("caseModalTitle").textContent=c.name;
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
- document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
+ document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Выпавший предмет можно оставить или продать</span>';
  document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
@@ -601,6 +696,15 @@ document.addEventListener("keydown",e=>{
 
 
 
+const saveExportButton=document.getElementById("saveExportBtn"),saveImportButton=document.getElementById("saveImportBtn"),saveImportInput=document.getElementById("saveImportInput");
+if(saveExportButton)saveExportButton.addEventListener("click",exportGameSave);
+if(saveImportButton&&saveImportInput)saveImportButton.addEventListener("click",()=>saveImportInput.click());
+if(saveImportInput)saveImportInput.addEventListener("change",event=>{
+ const file=event.target.files?.[0];
+ void importGameSaveFile(file);
+ event.target.value="";
+});
+
 document.getElementById("inventorySellSelected").onclick=()=>withLock(sellSelectedItems);
 document.getElementById("inventorySelectAll").onclick=()=>{const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));visible.forEach(x=>allVisible?inventorySelection.delete(x.index):inventorySelection.add(x.index));renderInventory()};
 document.getElementById("inventoryClearSelected").onclick=()=>{inventorySelection.clear();renderInventory()};
@@ -654,7 +758,7 @@ document.getElementById("vibrationToggle").onclick=()=>{vibrationEnabled=!vibrat
 document.getElementById("motionToggle").onclick=()=>{liteEffectsEnabled=!liteEffectsEnabled;try{localStorage.setItem("bruhLiteEffectsEnabled",String(liteEffectsEnabled))}catch(e){}syncMediaToggles();bruhFeedback(liteEffectsEnabled?"Упрощённые эффекты включены":"Полные эффекты включены","neutral")};
 syncMediaToggles();
 
-let pendingDrop=null;
+let pendingDrop=state.pendingDrop?{...state.pendingDrop}:null;
 
 
 
@@ -722,6 +826,7 @@ const initializeBruhApp=async()=>{
  if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
  const cloudResult=await(window.bruhCloudSyncReady||Promise.resolve({available:false}));
  if(cloudResult?.reloadRequired){window.location.reload();return}
+ if(pendingDrop&&state.pendingDrop)finishCaseModal(pendingDrop.id,pendingDrop.caseIndex);
  save();
  const heroGreeting=document.getElementById("heroGreeting");if(heroGreeting){const user=window.Telegram?.WebApp?.initDataUnsafe?.user,first=(user?.first_name||"").trim();heroGreeting.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋"}
 };
