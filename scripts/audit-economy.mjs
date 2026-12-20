@@ -91,6 +91,8 @@ for (const mine of [100, 1000, 10000]) {
   }
 }
 if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(game)) throw new Error("Trade-up guard helper is not used by game flow");
+if (!game.includes('action==="sell"&&item.seasonExclusive')) throw new Error("Season-exclusive case drops can be sold");
+if (!sources["ui.js"].includes('sellDropBtn").disabled=!!item.seasonExclusive')) throw new Error("Season-exclusive reward is not keep-only in the UI");
 if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(sources["ui.js"])) throw new Error("Trade-up guard helper is not used by UI");
 if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
 if (contract.isTradeUpContractAllowed(null, 1000) || contract.isTradeUpContractAllowed({ expectedValue: 799 }, 1000) || !contract.isTradeUpContractAllowed({ expectedValue: 800 }, 1000)) throw new Error("Trade-up 80% boundary test failed");
