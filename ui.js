@@ -492,7 +492,7 @@ window.showCaseDetails=i=>{
  document.getElementById("caseModalTitle").textContent=c.name;
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
- document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
+ document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Выпавший предмет можно оставить или продать</span>';
  document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
