@@ -1,0 +1,113 @@
+import { db } from 'sdk';
+import { playerProgress } from '../schema.js';
+
+const MYTHIC_IDS = [11,12,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,52,53,54,55,61,62,83,84,85,86,87,88,89,90,102,163,164,165,166,167,168,169,170,171];
+
+export async function ensurePlayerProgress(userId, profileCreatedAt) {
+  const now = Math.floor(Date.now() / 1000);
+  const created = Number.isSafeInteger(Number(profileCreatedAt)) ? Number(profileCreatedAt) : now;
+  await db.run(
+    'INSERT OR IGNORE INTO bruh_player_progress (user_id, season_ends_at, updated_at) VALUES (:user_id, :season_end, :now)',
+    { ':user_id': userId, ':season_end': created + 1209600, ':now': now },
+  );
+}
+
+export async function ensureProgressTriggers() {
+  const mythic = MYTHIC_IDS.join(',');
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_case_opened
+    AFTER INSERT ON bruh_case_openings
+    BEGIN
+      UPDATE bruh_player_progress SET
+        cases = cases + 1,
+        mythic_drops = mythic_drops + CASE WHEN NEW.item_id IN (${mythic}) THEN 1 ELSE 0 END,
+        pass_xp = MIN(5000, pass_xp + 35),
+        level_xp = MIN(49500, level_xp + 35),
+        daily_opens = CASE WHEN daily_date = date('now') THEN daily_opens + 1 ELSE 1 END,
+        daily_upgrades = CASE WHEN daily_date = date('now') THEN daily_upgrades ELSE 0 END,
+        daily_sales = CASE WHEN daily_date = date('now') THEN daily_sales ELSE 0 END,
+        daily_date = date('now'),
+        weekly_cases = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_cases + 1 ELSE 1 END,
+        weekly_upgrades = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_upgrades ELSE 0 END,
+        weekly_sales = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_sales ELSE 0 END,
+        weekly_pass_rewards = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_pass_rewards ELSE 0 END,
+        weekly_key = strftime('%Y-%W','now'),
+        season_cases = CASE WHEN unixepoch('now') < season_ends_at THEN season_cases + 1 ELSE season_cases END,
+        updated_at = unixepoch('now')
+      WHERE user_id = NEW.user_id;
+      INSERT OR IGNORE INTO bruh_player_collection (user_id, item_id, first_seen_at)
+      VALUES (NEW.user_id, NEW.item_id, NEW.created_at);
+    END;`);
+
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_upgrade
+    AFTER INSERT ON bruh_upgrade_attempts
+    BEGIN
+      UPDATE bruh_player_progress SET
+        upgrades = upgrades + 1,
+        wins = wins + CASE WHEN NEW.result = 'win' THEN 1 ELSE 0 END,
+        pass_xp = MIN(5000, pass_xp + 25),
+        level_xp = MIN(49500, level_xp + 25),
+        daily_upgrades = CASE WHEN daily_date = date('now') THEN daily_upgrades + 1 ELSE 1 END,
+        daily_opens = CASE WHEN daily_date = date('now') THEN daily_opens ELSE 0 END,
+        daily_sales = CASE WHEN daily_date = date('now') THEN daily_sales ELSE 0 END,
+        daily_date = date('now'),
+        weekly_upgrades = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_upgrades + 1 ELSE 1 END,
+        weekly_cases = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_cases ELSE 0 END,
+        weekly_sales = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_sales ELSE 0 END,
+        weekly_pass_rewards = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_pass_rewards ELSE 0 END,
+        weekly_key = strftime('%Y-%W','now'),
+        season_upgrades = CASE WHEN unixepoch('now') < season_ends_at THEN season_upgrades + 1 ELSE season_upgrades END,
+        updated_at = unixepoch('now')
+      WHERE user_id = NEW.user_id;
+      INSERT OR IGNORE INTO bruh_player_collection (user_id, item_id, first_seen_at)
+      SELECT NEW.user_id, NEW.target_item_id, NEW.created_at WHERE NEW.result = 'win';
+    END;`);
+
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_contract
+    AFTER INSERT ON bruh_contract_attempts
+    BEGIN
+      INSERT OR IGNORE INTO bruh_player_collection (user_id, item_id, first_seen_at)
+      VALUES (NEW.user_id, NEW.result_item_id, NEW.created_at);
+    END;`);
+
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_inventory_sale
+    AFTER INSERT ON bruh_inventory_sales
+    BEGIN
+      UPDATE bruh_player_progress SET
+        sales = sales + 1,
+        pass_xp = MIN(5000, pass_xp + 10),
+        level_xp = MIN(49500, level_xp + 10),
+        daily_sales = CASE WHEN daily_date = date('now') THEN daily_sales + 1 ELSE 1 END,
+        daily_opens = CASE WHEN daily_date = date('now') THEN daily_opens ELSE 0 END,
+        daily_upgrades = CASE WHEN daily_date = date('now') THEN daily_upgrades ELSE 0 END,
+        daily_date = date('now'),
+        weekly_sales = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_sales + 1 ELSE 1 END,
+        weekly_cases = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_cases ELSE 0 END,
+        weekly_upgrades = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_upgrades ELSE 0 END,
+        weekly_pass_rewards = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_pass_rewards ELSE 0 END,
+        weekly_key = strftime('%Y-%W','now'),
+        season_sales = CASE WHEN unixepoch('now') < season_ends_at THEN season_sales + 1 ELSE season_sales END,
+        updated_at = unixepoch('now')
+      WHERE user_id = NEW.user_id;
+    END;`);
+
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_market_sale
+    AFTER INSERT ON bruh_market_transactions WHEN NEW.action = 'sell'
+    BEGIN
+      UPDATE bruh_player_progress SET
+        sales = sales + 1,
+        pass_xp = MIN(5000, pass_xp + 10),
+        level_xp = MIN(49500, level_xp + 10),
+        daily_sales = CASE WHEN daily_date = date('now') THEN daily_sales + 1 ELSE 1 END,
+        daily_opens = CASE WHEN daily_date = date('now') THEN daily_opens ELSE 0 END,
+        daily_upgrades = CASE WHEN daily_date = date('now') THEN daily_upgrades ELSE 0 END,
+        daily_date = date('now'),
+        weekly_sales = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_sales + 1 ELSE 1 END,
+        weekly_cases = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_cases ELSE 0 END,
+        weekly_upgrades = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_upgrades ELSE 0 END,
+        weekly_pass_rewards = CASE WHEN weekly_key = strftime('%Y-%W','now') THEN weekly_pass_rewards ELSE 0 END,
+        weekly_key = strftime('%Y-%W','now'),
+        season_sales = CASE WHEN unixepoch('now') < season_ends_at THEN season_sales + 1 ELSE season_sales END,
+        updated_at = unixepoch('now')
+      WHERE user_id = NEW.user_id;
+    END;`);
+}
