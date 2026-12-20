@@ -163,6 +163,60 @@ try {
       return saved?.inventory?.length === 2 && saved.inventory.some(id => catalog[id]?.rarity === target);
     }, swapScenario.target, { timeout: 5000 });
 
+    const valuableSaleSetup = await page.evaluate(() => {
+      let chosen = null;
+      for (let caseIndex = 0; caseIndex < cases.length && !chosen; caseIndex++) {
+        for (const drop of cases[caseIndex].drops) {
+          const item = catalog[drop.id];
+          if (item && !item.seasonExclusive && item.value >= 10000) { chosen = { id: drop.id, caseIndex }; break; }
+        }
+      }
+      if (!chosen) throw new Error("No high-value case reward is available for sale-confirmation testing");
+      const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+      saved.inventory = [chosen.id];
+      saved.pendingDrop = null;
+      localStorage.setItem("bruhDemo", JSON.stringify(saved));
+      return chosen;
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.evaluate(() => window.switchTab("inventory", false));
+    await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 1);
+    const balanceBeforeCancel = await page.evaluate(() => state.balance);
+    let inventorySalePrompt = "";
+    page.once("dialog", async dialog => { inventorySalePrompt = dialog.message(); await dialog.dismiss(); });
+    await page.locator("#inventoryList .sell-btn").first().click();
+    assert.match(inventorySalePrompt, /\n\n/, "high-value inventory confirmation should use readable line breaks");
+    const inventoryAfterCancel = await page.evaluate(() => ({
+      ids: state.inventory.slice(),
+      balance: state.balance
+    }));
+    assert.deepEqual(inventoryAfterCancel.ids, [valuableSaleSetup.id], "cancelled high-value inventory sale must preserve the item");
+    assert.equal(inventoryAfterCancel.balance, balanceBeforeCancel, "cancelled inventory sale must not change balance");
+
+    await page.evaluate(({ id, caseIndex }) => {
+      const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+      saved.pendingDrop = { id, caseIndex };
+      localStorage.setItem("bruhDemo", JSON.stringify(saved));
+    }, valuableSaleSetup);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#caseModal.show #dropDecision:not(.hidden)", { timeout: 10000 });
+    let revealSalePrompt = "";
+    page.once("dialog", async dialog => { revealSalePrompt = dialog.message(); await dialog.dismiss(); });
+    await page.locator("#sellDropBtn").click();
+    assert.match(revealSalePrompt, /ДОРОГОЙ ДРОП/, "selling a high-value case reward should require explicit confirmation");
+    const revealAfterCancel = await page.evaluate(() => ({
+      pendingDrop: state.pendingDrop,
+      balance: state.balance
+    }));
+    assert.equal(revealAfterCancel.pendingDrop?.id, valuableSaleSetup.id, "cancelled reveal sale must preserve the pending reward");
+    assert.equal(revealAfterCancel.balance, balanceBeforeCancel, "cancelled reveal sale must not change balance");
+    await page.locator("#keepDropBtn").click();
+    await page.waitForFunction((id) => {
+      const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
+      return saved?.pendingDrop === null && saved?.inventory?.includes(id);
+    }, valuableSaleSetup.id, { timeout: 5000 });
+
     if (viewport.name === "mobile") {
       await page.evaluate(() => { void window.openCase(0, true); });
       await page.waitForFunction(() => {
