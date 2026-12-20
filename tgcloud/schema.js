@@ -170,3 +170,35 @@ export const jackpotSettlements = table('bruh_jackpot_settlements', {
 }, (t) => ({
   requestOnce: uniqueIndex('bruh_jackpot_settlements_user_request_uq').on(t.userId, t.requestId),
 }));
+
+
+// Append-only audit trail for economically meaningful server actions.
+export const serverEvents = table('bruh_server_events', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  action: text('action').notNull(),
+  entityId: integer('entity_id').notNull(),
+  details: text('details').notNull().default(''),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  byPlayer: index('bruh_server_events_user_created_idx').on(t.userId, t.createdAt),
+  byAction: index('bruh_server_events_action_created_idx').on(t.action, t.createdAt),
+}));
+
+// Atomic per-user/per-action fixed-window rate counters.
+export const rateLimits = table('bruh_rate_limits', {
+  userId: integer('user_id').notNull(),
+  action: text('action').notNull(),
+  windowStart: integer('window_start').notNull(),
+  requestCount: integer('request_count').notNull(),
+}, (t) => ({
+  playerAction: uniqueIndex('bruh_rate_limits_player_action_uq').on(t.userId, t.action),
+}));
+
+// Roles are assigned only by trusted server-side administration, never by Mini App input.
+export const adminRoles = table('bruh_admin_roles', {
+  userId: integer('user_id').primaryKey(),
+  role: text('role').notNull(),
+  assignedBy: integer('assigned_by').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
