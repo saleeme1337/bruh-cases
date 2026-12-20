@@ -443,11 +443,12 @@ function collectorItemArt(item){
   const tier=item.agentTier||"Distinguished";
   const seal=tier==="Master"?"✦":tier==="Superior"?"◆":tier==="Exceptional"?"⬟":"◇";
   const position=((col/7)*100)+"% "+((row/7)*100)+"%";
-  const name=escapeHTML(item.name||"AGENT");
+  const displayName=String(item.name||"AGENT").split(" | ")[0];
+  const name=escapeHTML(displayName);
   const faction=escapeHTML(item.faction||"SPECIAL UNIT");
   return '<div class="item-art collector-art collector-agent-portrait rarity-'+escapeHTML(item.rarity||"common")+'" data-agent-name="'+name+'" data-tier="'+escapeHTML(tier)+'" data-side="'+side+'" role="img" aria-label="'+name+' — '+escapeHTML(tier)+' — '+side+'" style="background-image:url(assets/agents/agent-roster.svg);background-size:800% 800%;background-position:'+position+'">'+
    '<span class="agent-card-topline">BRUH OPERATIVE</span><span class="agent-tier-seal" aria-label="'+escapeHTML(tier)+'">'+seal+'</span>'+
-   '<strong>'+side+'</strong><small>'+faction+'</small><i>'+escapeHTML(tier)+'</i>'+
+   '<strong>'+side+'</strong><span class="agent-card-name">'+name+'</span><small>'+faction+'</small><i>'+escapeHTML(tier)+'</i>'+
    '<span class="agent-card-serial">NO. '+String(index+1).padStart(2,"0")+' / 63</span></div>';
  }
  if(item.category==="agent"){
