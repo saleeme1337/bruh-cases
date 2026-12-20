@@ -660,7 +660,26 @@ document.getElementById("passPremiumBtn").onclick=purchasePremiumPass;
 document.getElementById("jackpotDifficulty").onchange=e=>setJackpotDifficulty(e.target.value);
  document.getElementById("jackpotBet").onchange=renderJackpot;
 document.getElementById("jackpotBet").addEventListener("input",renderJackpot);document.getElementById("jackpotJoin").onclick=joinJackpot;
-document.getElementById("jackpotSpin").onclick=async()=>{const es=state.jackpot.entries;if(jackpotSpinning||!es.some(e=>e.name==="Ты")){document.getElementById("jackpotResult").textContent="Сначала внеси ₽ в банк.";return}const round=drawJackpotWinner(jackpotPool());if(!round){document.getElementById("jackpotResult").textContent="Не удалось проверить банк. Обнови страницу и попробуй снова.";return}const {winner:w,total,center}=round,wheel=document.getElementById("jackpotWheel");jackpotSpinning=true;renderJackpot();wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;wheel.style.transition="transform 6.4s cubic-bezier(.08,.72,.08,1)";wheel.style.transform="rotate("+(360*7-center)+"deg)";document.getElementById("jackpotResult").textContent="🎰 Рулетка вращается...";await new Promise(resolve=>setTimeout(resolve,6600));const mine=es.filter(e=>e.name==="Ты").reduce((s,e)=>s+e.amount,0);document.getElementById("jackpotResult").textContent=settleJackpotRound(w,total,mine)};
+document.getElementById("jackpotSpin").onclick=async()=>{
+ const entries=state.jackpot.entries;
+ if(jackpotSpinning||!entries.some(e=>e.name==="Ты")){document.getElementById("jackpotResult").textContent="Сначала внеси ₽ в банк.";return}
+ const round=drawJackpotWinner(jackpotPool());
+ if(!round){document.getElementById("jackpotResult").textContent="Не удалось проверить банк. Обнови страницу и попробуй снова.";return}
+ const {winner,total,mine,center}=round,wheel=document.getElementById("jackpotWheel");
+ jackpotSpinning=true;renderJackpot();
+ // Settle and persist BEFORE animation. A reload can no longer replay this pot.
+ const result=settleJackpotRound(winner,total,mine);
+ if(!result){jackpotSpinning=false;document.getElementById("jackpotResult").textContent="Не удалось безопасно завершить раунд. Ставки сохранены.";renderJackpot();return}
+ try{
+  wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
+  wheel.style.transition="transform 6.4s cubic-bezier(.08,.72,.08,1)";
+  wheel.style.transform="rotate("+(360*7-center)+"deg)";
+  document.getElementById("jackpotResult").textContent="🎰 Рулетка вращается...";
+  await new Promise(resolve=>setTimeout(resolve,6600));
+  document.getElementById("jackpotResult").textContent=result;
+ }catch(error){console.warn("Jackpot animation failed after the round was saved",error);document.getElementById("jackpotResult").textContent=result}
+ finally{jackpotSpinning=false;renderJackpot()}
+};
 document.getElementById("adminGive").onclick=()=>adminChange(1);document.getElementById("adminTake").onclick=()=>adminChange(-1);
 
 const initializeBruhApp=async()=>{
