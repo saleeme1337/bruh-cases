@@ -119,3 +119,53 @@ export const marketTransactions = table('bruh_market_transactions', {
   requestOnce: uniqueIndex('bruh_market_transactions_user_request_uq').on(t.userId, t.requestId),
   byPlayer: index('bruh_market_transactions_user_created_idx').on(t.userId, t.createdAt),
 }));
+
+
+// Server-owned jackpot rounds against three configured bots.
+export const jackpotRounds = table('bruh_jackpot_rounds', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  activeKey: text('active_key').unique(),
+  difficulty: text('difficulty').notNull(),
+  botRatio1: real('bot_ratio_1').notNull(),
+  botRatio2: real('bot_ratio_2').notNull(),
+  botRatio3: real('bot_ratio_3').notNull(),
+  playerStake: integer('player_stake').notNull().default(0),
+  botAmount1: integer('bot_amount_1').notNull().default(0),
+  botAmount2: integer('bot_amount_2').notNull().default(0),
+  botAmount3: integer('bot_amount_3').notNull().default(0),
+  status: text('status').notNull().default('active'),
+  winner: text('winner'),
+  total: integer('total').notNull().default(0),
+  payout: integer('payout').notNull().default(0),
+  createdAt: integer('created_at').notNull(),
+  settledAt: integer('settled_at'),
+}, (t) => ({
+  byPlayer: index('bruh_jackpot_player_status_idx').on(t.userId, t.status),
+}));
+
+export const jackpotEntries = table('bruh_jackpot_entries', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  roundId: integer('round_id').notNull(),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  amount: integer('amount').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestOnce: uniqueIndex('bruh_jackpot_entries_user_request_uq').on(t.userId, t.requestId),
+  byRound: index('bruh_jackpot_entries_round_idx').on(t.roundId, t.createdAt),
+}));
+
+export const jackpotSettlements = table('bruh_jackpot_settlements', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  roundId: integer('round_id').notNull().unique(),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  winner: text('winner').notNull(),
+  total: integer('total').notNull(),
+  mine: integer('mine').notNull(),
+  payout: integer('payout').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestOnce: uniqueIndex('bruh_jackpot_settlements_user_request_uq').on(t.userId, t.requestId),
+}));
