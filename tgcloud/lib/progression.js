@@ -1,7 +1,7 @@
 import { db } from 'sdk';
 import { playerProgress } from '../schema.js';
 
-const MYTHIC_IDS = [11,12,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,52,53,54,55,61,62,83,84,85,86,87,88,89,90,102,163,164,165,166,167,168,169,170,171];
+const MYTHIC_IDS = [11,12,34,35,36,37,38,39,42,43,44,45,46,47,48,49,50,51,52,53,54,55,61,62,83,84,85,86,87,88,89,102,163,164,165,166,167,168,169,170,171];
 
 export async function ensurePlayerProgress(userId, profileCreatedAt) {
   const now = Math.floor(Date.now() / 1000);
