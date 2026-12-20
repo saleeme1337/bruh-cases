@@ -51,7 +51,7 @@ let bruhCloudGeneration=0;
 const bruhCloudChecksum=value=>{let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);return(hash>>>0).toString(16)};
 const bruhCloudGet=key=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("CloudStorage get timeout"))}},4500);try{bruhCloudApi.getItem(key,(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);if(error)reject(new Error(String(error)));else resolve(value||"")})}catch(error){clearTimeout(timer);reject(error)}});
 const bruhCloudSet=(key,value)=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("CloudStorage set timeout"))}},4500);try{bruhCloudApi.setItem(key,value,(error,stored)=>{if(settled)return;settled=true;clearTimeout(timer);if(error)reject(new Error(String(error)));else if(stored===false)reject(new Error("CloudStorage did not confirm the write"));else resolve(true)})}catch(error){clearTimeout(timer);reject(error)}});
-const bruhCloudRemove=key=>new Promise(resolve=>{try{bruhCloudApi.removeItem(key,error=>resolve(!error))}catch(e){resolve(false)}});
+const bruhCloudRemove=key=>new Promise(resolve=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;resolve(false)}},1500);try{bruhCloudApi.removeItem(key,error=>{if(settled)return;settled=true;clearTimeout(timer);resolve(!error)})}catch(e){clearTimeout(timer);resolve(false)}});
 const bruhCloudQueueSnapshot=serialized=>{bruhCloudPendingSnapshot=serialized;if(!bruhCloudWriteActive)void bruhCloudPumpWrites()};
 const bruhCloudPumpWrites=async()=>{
  if(bruhCloudWriteActive||!bruhCloudWritesReady||!bruhCloudApi)return;
