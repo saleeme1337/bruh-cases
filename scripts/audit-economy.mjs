@@ -33,7 +33,7 @@ const nextRarity = { rare: "epic", epic: "legend", legend: "mythic" };
 const contractChecks = [];
 for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   const basePool = catalog.map((item, id) => ({ item, id }))
-    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive && item.contractEligible !== false && item.contractEligible !== false
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive && item.contractEligible !== false
       && Number.isSafeInteger(item.value) && item.value > 0);
   for (const stake of [1000, 5000, 10000, 50000, 100000, 500000]) {
     const pool = basePool;
@@ -68,7 +68,7 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive && item.contractEligible !== false
     && Number.isSafeInteger(item.value) && item.value > 0);
   const rewardPool = catalog.map((item, id) => ({ item, id }))
-    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive && item.contractEligible !== false
       && Number.isSafeInteger(item.value) && item.value > 0);
   const stakeCounts = new Map();
   const visit = (start, depth, stake) => {
