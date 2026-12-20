@@ -8,6 +8,10 @@ const SELLERS = ['MarketBot', 'SkinDealer', 'TradeHub', 'BRUH Trader'];
 const BOT_TARGET = 24;
 
 export async function ensureMarketTriggers() {
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_market_bot_stock_limit
+    BEFORE INSERT ON bruh_market_listings
+    WHEN NEW.owner_type = 'bot' AND (SELECT COUNT(*) FROM bruh_market_listings WHERE owner_type = 'bot') >= 24
+    BEGIN SELECT RAISE(IGNORE); END;`);
   await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_market_transactions_apply
     AFTER INSERT ON bruh_market_transactions
     BEGIN
