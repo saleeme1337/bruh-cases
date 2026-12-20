@@ -20,7 +20,7 @@ async function ensureContractTrigger() {
       DELETE FROM bruh_inventory WHERE id = NEW.source_inventory_id_5 AND user_id = NEW.user_id AND item_id = NEW.source_item_id_5;
       SELECT CASE WHEN changes() <> 1 THEN RAISE(ABORT, 'contract_source_not_owned') END;
       INSERT INTO bruh_inventory (user_id, item_id, opening_id, created_at)
-      VALUES (NEW.user_id, NEW.result_item_id, -NEW.id, NEW.created_at);
+      VALUES (NEW.user_id, NEW.result_item_id, -1000000000000 - NEW.id, NEW.created_at);
     END;`);
 }
 
@@ -33,7 +33,7 @@ async function getResult(userId, attempt, duplicate) {
   const profile = await db.select().from(profiles).where(eq(profiles.userId, userId)).get();
   if (!profile) throw new Error('Player profile disappeared after contract');
   const reward = await db.select().from(inventoryItems)
-    .where(and(eq(inventoryItems.userId, userId), eq(inventoryItems.openingId, -attempt.id))).get();
+    .where(and(eq(inventoryItems.userId, userId), eq(inventoryItems.openingId, -1000000000000 - attempt.id))).get();
   return {
     completed: true,
     duplicate,
