@@ -128,7 +128,7 @@ if (!sources["ui.js"].includes('contractPoolCount') || !sources["ui.js"].include
   || !sources["ui.js"].includes('contractPoolReturn') || !sources["ui.js"].includes('contractPoolStake')) {
   throw new Error("Trade-up preview values are not updated by inventory UI");
 }
-if (!/не менее 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
+if (!/80–95%/.test(sources["index.html"])) throw new Error("Contract 80–95% return disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
 
 console.log(JSON.stringify({
