@@ -41,6 +41,36 @@ try {
         viewport.name + " horizontal overflow on " + tab + ": " + JSON.stringify(widths));
     }
 
+    await page.evaluate(() => {
+      const rareItems = catalog.map((item, id) => ({ item, id }))
+        .filter(({ item }) => item.rarity === "rare" && !item.seasonExclusive)
+        .sort((a, b) => b.item.value - a.item.value)
+        .slice(0, 5)
+        .map(({ id }) => id);
+      if (rareItems.length !== 5) throw new Error("Not enough rare items for trade-up preview test");
+      const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+      saved.inventory = rareItems;
+      saved.pendingDrop = null;
+      localStorage.setItem("bruhDemo", JSON.stringify(saved));
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.evaluate(() => window.switchTab("inventory", false));
+    await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 5);
+    const contractCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
+    for (let index = 0; index < 5; index++) await contractCheckboxes.nth(index).check();
+    await page.waitForFunction(() => document.getElementById("contractPoolStake")?.textContent !== "—");
+    const contractPreview = await page.evaluate(() => ({
+      stake: document.getElementById("contractPoolStake").textContent,
+      count: document.getElementById("contractPoolCount").textContent,
+      returned: document.getElementById("contractPoolReturn").textContent,
+      range: document.getElementById("contractPoolRange").textContent
+    }));
+    assert.match(contractPreview.stake, /₽/, "trade-up preview should show the stake");
+    assert.match(contractPreview.count, /предметов/, "trade-up preview should show pool size");
+    assert.match(contractPreview.returned, /%/, "trade-up preview should show expected return");
+    assert.match(contractPreview.range, /–/, "trade-up preview should show the payout range");
+
     if (viewport.name === "mobile") {
       await page.evaluate(() => { void window.openCase(0, true); });
       await page.waitForFunction(() => {
