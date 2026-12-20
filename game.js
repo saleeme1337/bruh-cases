@@ -137,3 +137,48 @@ function decideDrop(action){
  document.getElementById("caseModal").classList.add("done");
  const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
 }
+
+
+/* Case opening flow */
+window.openCase=(i,quick=false)=>withLock(async()=>{
+ const selected=cases[i];if(caseOpening||upgradeRunning)return;
+ if(!selected||state.balance<selected.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}
+ caseOpening=true;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);document.getElementById("caseDetailsOpenBtn").disabled=true;document.getElementById("caseQuickOpenBtn").disabled=true;
+ let awarded=false,charged=false;
+ try{
+  const id=rollDrop(selected.drops),track=document.getElementById("caseReelTrack"),modal=document.getElementById("caseModal"),stage=document.getElementById("caseOpeningStage");
+  stage.classList.remove("is-revealing","is-complete");
+  void stage.offsetWidth;
+  stage.classList.add("is-revealing");
+  modal.classList.remove("revealed","done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");const oldWindow=modal.querySelector(".reel-window");if(oldWindow)oldWindow.classList.remove("is-spinning","is-landed","is-tension");track.querySelectorAll(".reel-item").forEach(el=>el.classList.remove("is-focused","is-winner","landed"));
+  document.getElementById("caseModalTitle").textContent=selected.name+" — открытие";
+  document.getElementById("caseResultText").textContent="Крутим рулетку...";
+  document.getElementById("caseResultText").className="case-result-line";
+  document.getElementById("casePrizeReveal").className="case-prize-reveal";document.getElementById("casePrizeReveal").innerHTML="";
+  document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
+  state.balance-=selected.price;charged=true;render();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
+  if(quick){
+   track.style.transition="none";track.style.transform="translateX(0)";track.style.justifyContent="center";track.innerHTML=makeReelItem(id);
+   document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
+   await new Promise(resolve=>setTimeout(resolve,window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:360));const quickWinner=track.firstElementChild;if(quickWinner)quickWinner.classList.add("is-winner","winner-"+catalog[id].rarity);
+  }else{
+   const sequence=Array.from({length:56},()=>rollDrop(selected.drops)),winnerIndex=49;
+   sequence[winnerIndex]=id;track.style.justifyContent="flex-start";track.style.transition="none";track.style.transform="translateX(0)";track.innerHTML=sequence.map(makeReelItem).join("");
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)await new Promise(resolve=>setTimeout(resolve,360));
+   const card=track.children[winnerIndex],reelWindow=modal.querySelector(".reel-window");
+   if(!card||!reelWindow)throw new Error("Не удалось подготовить рулетку");
+   const reelRect=reelWindow.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+   const delta=reelRect.left+reelRect.width/2-(cardRect.left+cardRect.width/2);
+   track.style.transition="none";track.style.transform="translateX(0px)";void track.offsetWidth;
+   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;track.style.transition=reduceMotion?"none":"transform 8.2s cubic-bezier(.075,.72,.12,1)";void track.offsetWidth;reelWindow.classList.add("is-spinning");track.style.transform="translateX("+Math.round(delta)+"px)";
+   await playReelTicks(track,reelWindow,reduceMotion?0:8300);card.classList.add("is-winner","landed","winner-"+catalog[id].rarity);reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+catalog[id].rarity);playCaseSound("land",0,catalog[id].rarity);
+  }
+  awarded=true;finishCaseModal(id,i);
+ }catch(error){
+  if(charged&&!awarded)state.balance+=selected.price;save();
+  document.getElementById("dropResult").textContent="Не удалось открыть кейс. Монеты возвращены. Попробуй ещё раз.";
+  console.error("Ошибка открытия кейса:",error);
+  const modal=document.getElementById("caseModal");document.getElementById("caseOpeningStage").classList.remove("is-revealing","is-complete");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
+ }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.disabled=state.balance<selected.price}}
+});
