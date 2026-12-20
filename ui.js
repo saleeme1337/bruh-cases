@@ -436,7 +436,20 @@ function seasonSkinArt(item){
 }
 
 function collectorItemArt(item){
- if(item.category==="agent" && Number.isInteger(item.agentArtIndex)){const col=item.agentArtIndex%8,row=Math.floor(item.agentArtIndex/8);return '<div class="item-art collector-art collector-agent-portrait rarity-'+escapeHTML(item.rarity||"rare")+'" data-agent-name="'+escapeHTML(item.name||"AGENT")+'" data-tier="'+escapeHTML(item.agentTier||"Distinguished")+'" data-side="'+(item.agentSide==="CT"?"CT":"T")+'" style="background-image:url(assets/agents/agent-roster.svg);background-size:800% 800%;background-position:'+((col/7)*100)+'% '+((row/7)*100)+'%"><span class="agent-card-topline">BRUH OPERATIVE</span><span class="agent-tier-seal" aria-label="Agent rarity">\'+(item.agentTier==="Master"?"✦":item.agentTier==="Superior"?"◆":item.agentTier==="Exceptional"?"⬟":"◇")+\'</span><strong>'+(item.agentSide==="CT"?"CT":"T")+'</strong><small>'+escapeHTML(item.faction||"")+'</small><i>'+escapeHTML(item.agentTier||"")+'</i><span class="agent-card-serial">NO. '+String(item.agentArtIndex+1).padStart(2,"0")+' / 63</span></div>';}
+ if(item.category==="agent" && Number.isInteger(item.agentArtIndex)){
+  const index=item.agentArtIndex;
+  const col=index%8,row=Math.floor(index/8);
+  const side=item.agentSide==="CT"?"CT":"T";
+  const tier=item.agentTier||"Distinguished";
+  const seal=tier==="Master"?"✦":tier==="Superior"?"◆":tier==="Exceptional"?"⬟":"◇";
+  const position=((col/7)*100)+"% "+((row/7)*100)+"%";
+  const name=escapeHTML(item.name||"AGENT");
+  const faction=escapeHTML(item.faction||"SPECIAL UNIT");
+  return '<div class="item-art collector-art collector-agent-portrait rarity-'+escapeHTML(item.rarity||"common")+'" data-agent-name="'+name+'" data-tier="'+escapeHTML(tier)+'" data-side="'+side+'" role="img" aria-label="'+name+' — '+escapeHTML(tier)+' — '+side+'" style="background-image:url(assets/agents/agent-roster.svg);background-size:800% 800%;background-position:'+position+'">'+
+   '<span class="agent-card-topline">BRUH OPERATIVE</span><span class="agent-tier-seal" aria-label="'+escapeHTML(tier)+'">'+seal+'</span>'+
+   '<strong>'+side+'</strong><small>'+faction+'</small><i>'+escapeHTML(tier)+'</i>'+
+   '<span class="agent-card-serial">NO. '+String(index+1).padStart(2,"0")+' / 63</span></div>';
+ }
  if(item.category==="agent"){
   const seed=Array.from(item.name||"AGENT").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
   const hue=seed%360,skin=["#d9a17c","#edbd98","#a96f50","#e4b18d","#79513e"][seed%5],hair=["#20232c","#49352d","#b7a18a","#17191f","#704a32"][Math.floor(seed/5)%5],gear=["#263b4b","#4b3b31","#263d34","#343747","#5a4433"][Math.floor(seed/11)%5];
