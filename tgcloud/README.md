@@ -14,6 +14,7 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 | tradeUpContract | Five-item trade-up contract |
 | getMarket | Market listings and bot stock |
 | marketAction | List, cancel, buy bot listing, sell to bot |
+| sellInventory | Single or bulk inventory sale |
 | getJackpot | Active jackpot and history |
 | setJackpotDifficulty | Set bot difficulty before a round |
 | joinJackpot | Debit a stake and update server bot entries |
