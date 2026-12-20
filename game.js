@@ -290,14 +290,18 @@ window.selectUpgradeTarget=n=>{if(upgradeRunning||!Number.isInteger(n)||!catalog
 window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
 
 function decideDrop(action){
- if(!pendingDrop||!["keep","sell"].includes(action))return;
- const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value);
+ if(!pendingDrop||!["keep","sell"].includes(action))return false;
+ const id=pendingDrop.id,caseIndex=pendingDrop.caseIndex,item=Number.isInteger(id)?catalog[id]:null,selectedCase=Number.isInteger(caseIndex)?cases[caseIndex]:null;
+ if(!item||!selectedCase||!Number.isSafeInteger(item.value)||item.value<1)return false;
+ const payout=item.value;
+ if(action==="sell"&&!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return false}
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
+ if(!keepBtn||!sellBtn)return false;
  keepBtn.disabled=true;sellBtn.disabled=true;
  state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");ensureDailyTasksCurrent();state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
  if(action==="keep"){
   state.inventory.push(id);
-  addHistory("case","Открыт кейс: "+cases[caseIndex].name,item.name+" • "+item.value.toLocaleString("ru-RU")+" ₽",item.rarity);
+  addHistory("case","Открыт кейс: "+selectedCase.name,item.name+" • "+item.value.toLocaleString("ru-RU")+" ₽",item.rarity);
   document.getElementById("dropResult").textContent="Оставлено в инвентаре: "+item.name;
  }else{
   state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
@@ -307,7 +311,8 @@ function decideDrop(action){
  pendingDrop=null;save();bruhFeedback(action==="keep"?"Предмет добавлен в инвентарь":"Предмет продан · +"+payout.toLocaleString("ru-RU")+" ₽");
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseModal").classList.add("done");
- const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
+ const canOpenAgain=state.balance>=selectedCase.price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
+ return true;
 }
 
 
