@@ -324,6 +324,7 @@ function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return false;
  const id=pendingDrop.id,caseIndex=pendingDrop.caseIndex,item=Number.isInteger(id)?catalog[id]:null,selectedCase=Number.isInteger(caseIndex)?cases[caseIndex]:null;
  if(!item||!selectedCase||!Number.isSafeInteger(item.value)||item.value<1)return false;
+ if(action==="sell"&&item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать. Сохрани его в коллекцию.","error");return false}
  const payout=item.value;
  if(action==="sell"&&!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return false}
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
