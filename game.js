@@ -503,6 +503,7 @@ function joinJackpot(){
 
 /* Market listing and weekly state actions */
 function createMarketListing(){
+ if(caseOpening||upgradeRunning)return false;
  const select=document.getElementById("marketItem"),priceInput=document.getElementById("marketPrice");
  const rawIndex=select?.value??"",index=rawIndex===""?-1:Number(rawIndex),price=Number(priceInput?.value);
  if(!Number.isSafeInteger(index)||index<0||index>=state.inventory.length||!Number.isSafeInteger(price)||price<1){
