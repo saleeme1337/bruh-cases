@@ -721,6 +721,7 @@ const initializeBruhApp=async()=>{
  if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
  const cloudResult=await(window.bruhCloudSyncReady||Promise.resolve({available:false}));
  if(cloudResult?.reloadRequired){window.location.reload();return}
+ if(pendingDrop&&state.pendingDrop)finishCaseModal(pendingDrop.id,pendingDrop.caseIndex);
  save();
  const heroGreeting=document.getElementById("heroGreeting");if(heroGreeting){const user=window.Telegram?.WebApp?.initDataUnsafe?.user,first=(user?.first_name||"").trim();heroGreeting.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋"}
 };
