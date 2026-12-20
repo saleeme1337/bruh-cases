@@ -85,19 +85,23 @@ function getBalancedContractDistribution(pool,stake){
  }
  const lowerTarget=minReturn*1.015,upperTarget=maxReturn*0.985;
  const target=lowerTarget<=upperTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):(minReturn+maxReturn)/2;
- const baseLog=Math.log(Math.min(...values));
+ const logValues=values.map(value=>Math.log(value));
  const expectedAt=alpha=>{
-  const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
+  const exponents=logValues.map(value=>-alpha*value),maxExponent=Math.max(...exponents);
+  const scores=exponents.map(value=>Math.exp(value-maxExponent));
   const total=scores.reduce((sum,value)=>sum+value,0)||1;
   return values.reduce((sum,value,index)=>sum+value*(floors[index]+remaining*scores[index]/total)/100,0);
  };
- let low=-8,high=8;
- for(let iteration=0;iteration<72;iteration++){
+ let low=-1,high=1;
+ for(let expansion=0;expansion<40&&expectedAt(low)<target;expansion++)low*=2;
+ for(let expansion=0;expansion<40&&expectedAt(high)>target;expansion++)high*=2;
+ for(let iteration=0;iteration<80;iteration++){
   const mid=(low+high)/2;
   if(expectedAt(mid)>target)low=mid;else high=mid;
  }
  const alpha=(low+high)/2;
- const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
+ const exponents=logValues.map(value=>-alpha*value),maxExponent=Math.max(...exponents);
+ const scores=exponents.map(value=>Math.exp(value-maxExponent));
  const total=scores.reduce((sum,value)=>sum+value,0)||1;
  const weights=floors.map((floor,index)=>floor+remaining*scores[index]/total);
  weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
