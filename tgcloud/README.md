@@ -8,6 +8,7 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 | Endpoint | Purpose |
 |---|---|
 | getProfile | Authenticated profile and server inventory |
+| archiveLegacySave | Store a sanitized, unverified legacy progress archive; never imports currency, items or entitlements |
 | getProgress | Server stats, XP, levels, daily/weekly/season progress and collection |
 | claimProgressReward | Server-validated daily, weekly, season, collection, achievement, level and Battle Pass rewards |
 | purchasePremiumPass | Buy Premium Pass for the fixed 50,000 ₽ price, once per season |
@@ -42,6 +43,8 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 - The inventory opening_id column uses separate negative ID namespaces for contracts, upgrades, market cancellations and market purchases; case opening IDs remain positive.
 - Admin roles are assigned only through trusted server-side database administration. There is intentionally no public role-grant endpoint.
 - Telegram Serverless runtime compatibility for raw SQLite trigger DDL must still be verified in the actual app environment. Local SQLite tests do not replace that integration test.
+- `archiveLegacySave` stores only a size-limited summary of old schema-v3 progress for reference. It is explicitly unverified and is never read by progression, reward or economy logic. Balance, inventory, market listings, jackpot, history and Premium entitlement are excluded.
+- The original local save must remain untouched until the user confirms the new server profile works. No old balance or items are granted automatically.
 - Do not switch the public UI from localStorage/CloudStorage to server state until migration, recovery and concurrency tests pass.
 
 See SERVER_AUTHORITY.md for the rollout checklist and trust boundaries.
