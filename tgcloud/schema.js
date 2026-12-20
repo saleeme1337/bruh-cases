@@ -1,4 +1,4 @@
-import { table, integer, text, uniqueIndex } from 'sdk/db';
+import { table, integer, text, uniqueIndex, index } from 'sdk/db';
 
 /*
  * BRUH CASES — server-owned player profiles.
@@ -36,4 +36,6 @@ export const inventoryItems = table('bruh_inventory', {
   itemId: integer('item_id').notNull(),
   openingId: integer('opening_id').notNull().unique(),
   createdAt: integer('created_at').notNull(),
-});
+}, (t) => ({
+  byPlayer: index('bruh_inventory_user_created_idx').on(t.userId, t.createdAt),
+}));
