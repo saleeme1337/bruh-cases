@@ -527,10 +527,14 @@ function ensureWeeklyTasksCurrent(){if(!state.weeklyTasks||state.weeklyTasks.wee
 
 
 
-function settleJackpotRound(winner,total,mine){
- if(!winner||typeof winner.name!=="string"||!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(mine)||mine<1||mine>total||!Array.isArray(state.jackpot?.entries)||!state.jackpot.entries.length)return null;
- const actualMine=state.jackpot.entries.filter(e=>e&&e.name==="Ты").reduce((sum,e)=>sum+e.amount,0);
- if(actualMine!==mine)return null;
+function settleJackpotRound(winner,total,mine,roundPool){
+ const allowedNames=new Set(["Ты",...jackpotBotNames]);
+ if(!winner||typeof winner.name!=="string"||!allowedNames.has(winner.name)||!Number.isSafeInteger(winner.amount)||winner.amount<1||!Array.isArray(roundPool)||!roundPool.length||roundPool.length>23||roundPool.some(e=>!e||typeof e.name!=="string"||!allowedNames.has(e.name)||!Number.isSafeInteger(e.amount)||e.amount<1)||!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(mine)||mine<1||mine>total||!Array.isArray(state.jackpot?.entries)||!state.jackpot.entries.length)return null;
+ const poolTotal=roundPool.reduce((sum,e)=>sum+e.amount,0);
+ const actualMine=roundPool.filter(e=>e.name==="Ты").reduce((sum,e)=>sum+e.amount,0);
+ const storedMine=state.jackpot.entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
+ const winnerInPool=roundPool.some(e=>e.name===winner.name&&e.amount===winner.amount);
+ if(!Number.isSafeInteger(poolTotal)||poolTotal!==total||!Number.isSafeInteger(actualMine)||actualMine!==mine||storedMine!==mine||!winnerInPool)return null;
  if(winner.name==="Ты"){
   const payout=Math.floor(total*.95),fee=total-payout;
   if(!Number.isSafeInteger(payout)||payout<1)return null;
@@ -548,7 +552,7 @@ function settleJackpotRound(winner,total,mine){
   state.jackpot.lastResult="Победитель: "+winner.name+". Твой вклад проиграл в этом демо-раунде.";
   addHistory("loss","Джекпот проигран","Победитель: "+winner.name);
  }
- state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
+ state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute":"2-digit"})});
  state.jackpot.history=state.jackpot.history.slice(0,10);state.jackpot.entries=[];state.jackpot.botRatios=null;save();
  return state.jackpot.lastResult;
 }
@@ -563,7 +567,7 @@ function drawJackpotWinner(pool){
  let roll=Math.random()*total,winner=pool[pool.length-1],winnerIndex=pool.length-1;
  for(let i=0;i<pool.length;i++){roll-=pool[i].amount;if(roll<0){winner=pool[i];winnerIndex=i;break}}
  const before=pool.slice(0,winnerIndex).reduce((sum,e)=>sum+e.amount,0),center=(before+winner.amount/2)/total*360;
- return Number.isSafeInteger(before)&&Number.isFinite(center)?{winner,total,mine,center}:null;
+ return Number.isSafeInteger(before)&&Number.isFinite(center)?{winner,total,mine,center,pool:pool.map(e=>({name:e.name,amount:e.amount}))}:null;
 }
 
 
