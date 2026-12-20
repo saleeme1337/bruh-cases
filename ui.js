@@ -436,7 +436,21 @@ function seasonSkinArt(item){
 }
 
 function collectorItemArt(item){
- if(item.category==="agent" && Number.isInteger(item.agentArtIndex)){const col=item.agentArtIndex%8,row=Math.floor(item.agentArtIndex/8);return '<div class="item-art collector-art collector-agent-portrait" style="background-image:url(assets/agents/agent-roster.svg);background-size:800% 800%;background-position:'+((col/7)*100)+'% '+((row/7)*100)+'%"><strong>'+(item.agentSide==="CT"?"CT":"T")+'</strong><small>'+escapeHTML(item.faction||"")+'</small><i>'+escapeHTML(item.agentTier||"")+'</i></div>';}
+ if(item.category==="agent" && Number.isInteger(item.agentArtIndex)){
+  const index=item.agentArtIndex;
+  const col=index%8,row=Math.floor(index/8);
+  const side=item.agentSide==="CT"?"CT":"T";
+  const tier=item.agentTier||"Distinguished";
+  const seal=tier==="Master"?"✦":tier==="Superior"?"◆":tier==="Exceptional"?"⬟":"◇";
+  const position=((col/7)*100)+"% "+((row/7)*100)+"%";
+  const displayName=String(item.name||"AGENT").split(" | ")[0];
+  const name=escapeHTML(displayName);
+  const faction=escapeHTML(item.faction||"SPECIAL UNIT");
+  return '<div class="item-art collector-art collector-agent-portrait rarity-'+escapeHTML(item.rarity||"common")+'" data-agent-name="'+name+'" data-tier="'+escapeHTML(tier)+'" data-side="'+side+'" role="img" aria-label="'+name+' — '+escapeHTML(tier)+' — '+side+'" style="background-image:url(assets/agents/agent-roster.svg);background-size:800% 800%;background-position:'+position+'">'+
+   '<span class="agent-card-topline">BRUH OPERATIVE</span><span class="agent-tier-seal" aria-label="'+escapeHTML(tier)+'">'+seal+'</span>'+
+   '<strong>'+side+'</strong><span class="agent-card-name">'+name+'</span><small>'+faction+'</small><i>'+escapeHTML(tier)+'</i>'+
+   '<span class="agent-card-serial">NO. '+String(index+1).padStart(2,"0")+' / 63</span></div>';
+ }
  if(item.category==="agent"){
   const seed=Array.from(item.name||"AGENT").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
   const hue=seed%360,skin=["#d9a17c","#edbd98","#a96f50","#e4b18d","#79513e"][seed%5],hair=["#20232c","#49352d","#b7a18a","#17191f","#704a32"][Math.floor(seed/5)%5],gear=["#263b4b","#4b3b31","#263d34","#343747","#5a4433"][Math.floor(seed/11)%5];
@@ -447,7 +461,7 @@ function collectorItemArt(item){
   const beardShape=beard?'<path d="M72 137 Q90 157 108 137 L103 153 Q90 166 77 153Z" fill="'+hair+'"/>':'';
   const glasses=goggles?'<rect x="69" y="91" width="18" height="10" rx="4" fill="#111923" stroke="#9db6c6"/><rect x="93" y="91" width="18" height="10" rx="4" fill="#111923" stroke="#9db6c6"/><path d="M87 95 H93" stroke="#9db6c6" stroke-width="2"/>':'';
   const faction=escapeHTML(item.faction||"SPECIAL UNIT"),name=escapeHTML(item.name||"AGENT");
-  return '<div class="item-art collector-art collector-agent-portrait" style="--agent-hue:'+hue+'"><svg viewBox="0 0 180 220" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+seed+'" x2="0" y2="1"><stop stop-color="hsl('+hue+' 65% 38%)"/><stop offset="1" stop-color="#101722"/></linearGradient><radialGradient id="gl'+seed+'"><stop stop-color="hsl('+hue+' 90% 68%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl('+hue+' 90% 40%)" stop-opacity="0"/></radialGradient></defs><rect width="180" height="220" fill="url(#ag'+seed+')"/><circle cx="90" cy="85" r="95" fill="url(#gl'+seed+')"/><path d="M20 220 Q25 163 62 151 L90 143 L118 151 Q155 163 160 220Z" fill="'+gear+'" stroke="#8798a6" stroke-width="2"/><path d="M65 150 L90 171 L115 150 L123 220 H57Z" fill="#17232e"/><path d="M79 139 H101 V163 Q90 174 79 163Z" fill="'+skin+'"/><path d="M64 83 Q64 55 90 53 Q116 55 116 83 V113 Q116 142 90 148 Q64 142 64 113Z" fill="'+skin+'" stroke="#3a2b27" stroke-width="2"/><path d="M65 99 Q73 91 83 98 M97 98 Q107 91 115 99" stroke="#28252a" stroke-width="4" fill="none"/><path d="M86 117 L90 120 L94 117" stroke="#754b3c" stroke-width="2" fill="none"/>'+face+beardShape+headgear+glasses+'<path d="M30 183 L56 163 M150 183 L124 163" stroke="#b8c6cf" stroke-opacity=".35" stroke-width="3"/><path d="M0 193 H180" stroke="hsl('+hue+' 90% 75%)" stroke-opacity=".6" stroke-width="2"/></svg><strong>'+side+'</strong><small>'+faction+'</small><i>'+tier+'</i></div>';
+  return '<div class="item-art collector-art collector-agent-portrait rarity-'+escapeHTML(item.rarity||"rare")+'" data-agent-name="'+name+'" style="--agent-hue:'+hue+'"><svg viewBox="0 0 180 220" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+seed+'" x2="0" y2="1"><stop stop-color="hsl('+hue+' 65% 38%)"/><stop offset="1" stop-color="#101722"/></linearGradient><radialGradient id="gl'+seed+'"><stop stop-color="hsl('+hue+' 90% 68%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl('+hue+' 90% 40%)" stop-opacity="0"/></radialGradient></defs><rect width="180" height="220" fill="url(#ag'+seed+')"/><circle cx="90" cy="85" r="95" fill="url(#gl'+seed+')"/><path d="M20 220 Q25 163 62 151 L90 143 L118 151 Q155 163 160 220Z" fill="'+gear+'" stroke="#8798a6" stroke-width="2"/><path d="M65 150 L90 171 L115 150 L123 220 H57Z" fill="#17232e"/><path d="M79 139 H101 V163 Q90 174 79 163Z" fill="'+skin+'"/><path d="M64 83 Q64 55 90 53 Q116 55 116 83 V113 Q116 142 90 148 Q64 142 64 113Z" fill="'+skin+'" stroke="#3a2b27" stroke-width="2"/><path d="M65 99 Q73 91 83 98 M97 98 Q107 91 115 99" stroke="#28252a" stroke-width="4" fill="none"/><path d="M86 117 L90 120 L94 117" stroke="#754b3c" stroke-width="2" fill="none"/>'+face+beardShape+headgear+glasses+'<path d="M30 183 L56 163 M150 183 L124 163" stroke="#b8c6cf" stroke-opacity=".35" stroke-width="3"/><path d="M0 193 H180" stroke="hsl('+hue+' 90% 75%)" stroke-opacity=".6" stroke-width="2"/></svg><strong>'+side+'</strong><small>'+faction+'</small><i>'+tier+'</i></div>';
  }
  const palettes={graffiti:["#ff6bd6","#3c174a"],pin:["#f6d477","#4b3515"],music:["#a88cff","#211b4b"]},p=palettes[item.category]||palettes.pin;
  const symbol={smile:"☻",skull:"☠",dragon:"♨",gold:"★",ice:"❄",crown:"♛",night:"♫",round:"◖",anthem:"♪"}[item.art]||item.emoji;
@@ -485,7 +499,7 @@ function setUpgradeMultiplier(value){if(upgradeRunning)return;const n=Math.max(1
 
 window.showCaseDetails=i=>{
  const c=cases[i];if(!c||caseOpening||upgradeRunning)return;caseViewOpener=document.activeElement;selectedCaseIndex=i;window.selectedCaseIndex=i;
- const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
+ const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0,houseEdge=100-expectedReturn;
  const modal=document.getElementById("caseModal");
  const stage=document.getElementById("caseOpeningStage");
  stage.classList.remove("is-revealing","is-complete");
@@ -493,7 +507,7 @@ window.showCaseDetails=i=>{
  document.getElementById("caseModalTitle").textContent=c.name;
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
- document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средний возврат: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
+ document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Средняя выплата: <b>'+Math.round(expectedValue).toLocaleString("ru-RU")+' ₽</b></span><span>Возврат игроку: <b>'+expectedReturn.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Маржа кейса: <b>'+houseEdge.toLocaleString("ru-RU",{maximumFractionDigits:1})+'%</b></span><span>Продажа предмета: <b>100%</b></span>';
  document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
