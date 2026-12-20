@@ -3,10 +3,12 @@ import { eq, and } from 'sdk/db';
 import { profiles, jackpotRounds, jackpotEntries, jackpotSettlements } from '../schema.js';
 import { requireTelegramUser, ensureProfile } from '../lib/profile.js';
 import { JACKPOT_BOTS } from '../lib/jackpot.js';
+import { consumeRateLimit } from '../lib/limits.js';
 
 export default async function (_input, ctx) {
   const user = requireTelegramUser(ctx);
   const profile = await ensureProfile(user);
+  await consumeRateLimit(user.id, 'jackpot_read', 60);
   const active = await db.select().from(jackpotRounds)
     .where(and(eq(jackpotRounds.userId, user.id), eq(jackpotRounds.status, 'active'))).get();
   let current = null;
