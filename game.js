@@ -51,7 +51,7 @@ function runTradeUpContract(){
  const stake=items.reduce((sum,item)=>sum+item.value,0),cap=Math.floor(stake*.95);
  const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item.rarity===next&&!x.item.seasonExclusive&&x.item.value<=cap);
  if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
- const chosen=pool[Math.floor(Math.random()*pool.length)];
+ const chosen=pickBalancedContractDrop(pool,stake);if(!chosen)return;
  upgradeSourceSelection.clear();
  indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
@@ -62,6 +62,43 @@ function runTradeUpContract(){
 }
 
 function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor(Number(ask)||0),Math.floor(Number(item?.value)||0)))}
+
+function pickBalancedContractDrop(pool,stake){
+ if(!Array.isArray(pool)||!pool.length||!Number.isFinite(stake)||stake<=0)return null;
+ if(pool.length===1)return pool[0];
+ const values=pool.map(entry=>Number(entry.item?.value)||0);
+ if(values.some(value=>value<=0))return null;
+ const floors=values.map(value=>{
+  const ratio=value/stake;
+  return ratio<=5?0.04:ratio<=20?0.02:ratio<=80?0.005:0.001;
+ });
+ const floorTotal=floors.reduce((sum,value)=>sum+value,0);
+ const remaining=100-floorTotal;
+ const baseReturn=values.reduce((sum,value,index)=>sum+value*floors[index],0)/100;
+ const minReturn=baseReturn+remaining*Math.min(...values)/100;
+ const maxReturn=baseReturn+remaining*Math.max(...values)/100;
+ const target=Math.min(maxReturn,Math.max(minReturn,stake*0.90));
+ const baseLog=Math.log(Math.min(...values));
+ const expectedAt=alpha=>{
+  const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
+  const total=scores.reduce((sum,value)=>sum+value,0)||1;
+  return values.reduce((sum,value,index)=>sum+value*(floors[index]+remaining*scores[index]/total)/100,0);
+ };
+ let low=-8,high=8;
+ for(let iteration=0;iteration<72;iteration++){
+  const mid=(low+high)/2;
+  if(expectedAt(mid)>target)low=mid;else high=mid;
+ }
+ const alpha=(low+high)/2;
+ const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
+ const total=scores.reduce((sum,value)=>sum+value,0)||1;
+ const weights=floors.map((floor,index)=>floor+remaining*scores[index]/total);
+ const correction=100-weights.reduce((sum,value)=>sum+value,0);
+ weights[0]+=correction;
+ let roll=Math.random()*100;
+ for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<0)return pool[i]}
+ return pool[pool.length-1];
+}
 
 function formatUpgradeChance(value){
  const n=Math.max(0,Number(value)||0);
