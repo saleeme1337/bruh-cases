@@ -67,7 +67,7 @@ const resolved = box.drops.map((drop) => {
 assert(resolved.every((drop) => drop.item && Number.isSafeInteger(drop.item.value) && drop.item.value > 0), "One or more drops have an invalid catalog value");
 
 const clientContext = { window: {} };
-vm.runInNewContext(clientSource + "\\nglobalThis.__BRUH_DATA__ = { cases, catalog };", clientContext);
+vm.runInNewContext(clientSource + "\nglobalThis.__BRUH_DATA__ = { cases, catalog };", clientContext);
 const clientData = clientContext.__BRUH_DATA__;
 const clientBox = clientData.cases.find((entry) => entry.name === "Коллекционер BRUH");
 assert(Boolean(clientBox), "Client data.js is missing Коллекционер BRUH");
