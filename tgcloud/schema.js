@@ -1,4 +1,4 @@
-import { table, integer, text } from 'sdk/db';
+import { table, integer, text, uniqueIndex } from 'sdk/db';
 
 /*
  * BRUH CASES — server-owned player profiles.
@@ -13,4 +13,27 @@ export const profiles = table('bruh_profiles', {
   lastDaily: text('last_daily'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
+});
+
+
+// Idempotent server-side record for each case opening.
+export const caseOpenings = table('bruh_case_openings', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  caseId: integer('case_id').notNull(),
+  itemId: integer('item_id').notNull(),
+  price: integer('price').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestOnce: uniqueIndex('bruh_case_openings_user_request_uq').on(t.userId, t.requestId),
+}));
+
+// Every inventory row points to exactly one successful opening.
+export const inventoryItems = table('bruh_inventory', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  itemId: integer('item_id').notNull(),
+  openingId: integer('opening_id').notNull().unique(),
+  createdAt: integer('created_at').notNull(),
 });
