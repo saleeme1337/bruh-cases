@@ -2736,6 +2736,17 @@ function updateChance(){
 
 window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){alert("Сезонный эксклюзив нельзя продать.");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
 function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error("У кейса нет списка предметов");const valid=drops.filter(d=>d&&Number.isInteger(d.id)&&catalog[d.id]&&Number.isFinite(d.weight)&&d.weight>0);const total=valid.reduce((sum,d)=>sum+d.weight,0);if(!total)throw new Error("Некорректные веса дропа");let roll=Math.random()*total;for(const drop of valid){roll-=drop.weight;if(roll<0)return drop.id}return valid[valid.length-1].id}
+let actionLocked=false;
+function withLock(fn){
+ if(actionLocked)return;
+ actionLocked=true;
+ let result;
+ try{result=fn()}
+ catch(error){actionLocked=false;throw error}
+ if(result&&typeof result.then==="function")return result.finally(()=>{actionLocked=false});
+ actionLocked=false;
+ return result;
+}
 let caseOpening=false;
 let soundEnabled=true,vibrationEnabled=true,liteEffectsEnabled=false;
 try{soundEnabled=localStorage.getItem("bruhSoundEnabled")!=="false";vibrationEnabled=localStorage.getItem("bruhVibrationEnabled")!=="false";liteEffectsEnabled=localStorage.getItem("bruhLiteEffectsEnabled")==="true"}catch(e){}
@@ -2885,7 +2896,7 @@ window.showCaseDetails=i=>{
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
  requestAnimationFrame(()=>document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
 };
-window.openCase=async (i,quick=false)=>{
+window.openCase=(i,quick=false)=>withLock(async()=>{
  const selected=cases[i];if(caseOpening||upgradeRunning)return;
  if(!selected||state.balance<selected.price){document.getElementById("dropResult").textContent="Не хватает монет!";return}
  caseOpening=true;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=true);document.getElementById("caseDetailsOpenBtn").disabled=true;document.getElementById("caseQuickOpenBtn").disabled=true;
@@ -2926,7 +2937,7 @@ window.openCase=async (i,quick=false)=>{
   console.error("Ошибка открытия кейса:",error);
   const modal=document.getElementById("caseModal");document.getElementById("caseOpeningStage").classList.remove("is-revealing","is-complete");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
  }finally{if(!awarded){caseOpening=false;document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);const openBtn=document.getElementById("caseDetailsOpenBtn");openBtn.disabled=state.balance<selected.price}}
-};
+});
 const pageMeta={profile:["PLAYER HUB","Профиль игрока","Твоя статистика, достижения и личная витрина предметов."],modes:["GAME MODES","Игровые режимы","Выбирай режим и переходи к любимым игровым активностям."],upgrade:["UPGRADE LAB","Апгрейд предметов","Выбери предметы, настрой шанс и попробуй собрать более дорогой дроп."],inventory:["MY INVENTORY","Твой инвентарь","Управляй предметами, отбирай лучшие и продавай ненужное."],collection:["COLLECTOR ARMORY","Коллекция","Отслеживай собранные предметы и открывай награды коллекционера."],ref:["INVITE PROGRAM","Реферальная программа","Приглашай друзей и получай игровые награды за приглашения."],pass:["SEASON 01 • PROGRESSION","Боевой пропуск","Зарабатывай опыт, выполняй задания и открывай сезонные награды."],jackpot:["COMMUNITY POT","Джекпот","Внеси ставку в демо-раунд и следи за шансами участников."],market:["COMMUNITY MARKET","Торговая площадка","Выставляй предметы и изучай предложения внутриигрового рынка."],daily:["DAILY REWARDS","Ежедневные награды","Забирай ежедневный бонус и закрывай задания."],admin:["SYSTEM CONTROL","Панель управления","Инструменты тестирования демо-экономики и локального баланса."]};
 function ensurePageIntros(){Object.entries(pageMeta).forEach(([id,meta])=>{const panel=document.getElementById(id);if(!panel||panel.querySelector(":scope > .page-intro"))return;const intro=document.createElement("header");intro.className="page-intro";intro.innerHTML='<div><span class="page-kicker">'+meta[0]+'</span><h1>'+meta[1]+'</h1><p>'+meta[2]+'</p></div><div class="page-intro-mark"><span>BRUH</span><b>✦</b></div>'+(id!=="cases"?'<button type="button" class="page-window-close" aria-label="Закрыть раздел" onclick="window.closeGameWindow()">✕</button>':'');panel.insertBefore(intro,panel.firstChild);});}
 let currentTab="cases";
@@ -2976,7 +2987,7 @@ async function playUpgradeWheel(chance,won){
  machine.classList.add(won?"success":"fail");
  document.getElementById("upgradeStatus").textContent=won?"✨ Успех! Колесо остановилось в зелёной зоне":"💥 Неудача. Колесо остановилось в тёмной зоне";
 }
-document.getElementById("upgradeBtn").onclick=async()=>{
+document.getElementById("upgradeBtn").onclick=()=>withLock(async()=>{
  if(upgradeRunning||caseOpening)return;
  const indexes=[...new Set([...upgradeSourceSelection])].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive).sort((a,b)=>a-b);
  const batch=Number(document.getElementById("upgradeBatchSize").value||1),targetRaw=document.getElementById("targetItem").value,ti=targetRaw===""?-1:Number(targetRaw),target=Number.isInteger(ti)?catalog[ti]:null;
@@ -3030,7 +3041,7 @@ document.getElementById("upgradeBtn").onclick=async()=>{
  finally{
   upgradeRunning=false;btn.disabled=false;sourceSelect.disabled=false;targetSelect.disabled=false;document.getElementById("upgradeBatchSize").disabled=false;document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.disabled=false);document.getElementById("upgradeCustomMultiplier").disabled=false;document.getElementById("upgradeTargetRarity").disabled=false;document.getElementById("upgradeTargetSearch").disabled=false;document.getElementById("upgradeInsurance").disabled=false;updateChance();
  }
-};
+});
 document.getElementById("profileTitleSelect").onchange=e=>{state.achievements.title=e.target.value;save()};document.getElementById("profileFrameSelect").onchange=e=>{state.achievements.frame=e.target.value;save()};
 document.getElementById("dailyBtn").onclick=()=>{if(state.lastDaily===new Date().toDateString())return;state.balance+=50;state.lastDaily=new Date().toDateString();addHistory("bonus","Получен ежедневный бонус","+50 ₽");document.getElementById("dailyMsg").textContent="50 ₽ начислено!";bruhFeedback("Ежедневный бонус · +50 ₽");save()};
 document.getElementById("weeklyTasksList").addEventListener("click",e=>{const btn=e.target.closest("[data-claim-weekly]");if(!btn)return;const id=btn.dataset.claimWeekly,task=weeklyQuestDefs.find(t=>t.id===id),w=state.weeklyTasks;if(!task||w.claimed[id]||(w[id]||0)<task.goal)return;w.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);addHistory("bonus","Еженедельное задание: "+task.title,"+"+task.reward+" ₽ · +"+task.xp+" XP");bruhFeedback("Задание выполнено · +"+task.reward+" ₽");save()});
