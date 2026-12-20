@@ -41,21 +41,30 @@ try {
         viewport.name + " horizontal overflow on " + tab + ": " + JSON.stringify(widths));
     }
 
-    await page.evaluate(() => {
+    const tradeUpSetup = await page.evaluate(() => {
       const transitions = [{ source: "rare", target: "epic" }, { source: "epic", target: "legend" }, { source: "legend", target: "mythic" }];
-      const viable = transitions.map(({ source, target }) => {
+      let viable = null;
+      for (const { source, target } of transitions) {
         const sourceItems = catalog.map((item, id) => ({ item, id }))
-          .filter(({ item }) => item.rarity === source && !item.seasonExclusive && Number.isSafeInteger(item.value))
-          .sort((a, b) => b.item.value - a.item.value);
-        const targetMin = Math.min(...catalog.filter(item => item.rarity === target && !item.seasonExclusive).map(item => item.value));
-        return sourceItems[0] && Number.isFinite(targetMin) && sourceItems[0].item.value * 5 * .95 >= targetMin
-          ? { id: sourceItems[0].id, source } : null;
-      }).filter(Boolean);
-      if (!viable.length) throw new Error("No viable rarity transition for trade-up preview test");
+          .filter(({ item }) => item && item.rarity === source && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0)
+          .sort((a, b) => a.item.value - b.item.value);
+        const targetPool = catalog.filter(item => item && item.rarity === target && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0);
+        for (const candidate of sourceItems) {
+          const stake = candidate.item.value * 5;
+          const distribution = getBalancedContractDistribution(targetPool, stake);
+          if (isTradeUpContractAllowed(distribution, stake)) {
+            viable = { id: candidate.id, source, target, stake };
+            break;
+          }
+        }
+        if (viable) break;
+      }
+      if (!viable) throw new Error("No valid 80–95% trade-up scenario exists in the catalog");
       const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
-      saved.inventory = Array(5).fill(viable[0].id);
+      saved.inventory = Array(5).fill(viable.id);
       saved.pendingDrop = null;
       localStorage.setItem("bruhDemo", JSON.stringify(saved));
+      return viable;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
@@ -74,6 +83,7 @@ try {
     assert.match(contractPreview.count, /предметов/, "trade-up preview should show pool size");
     assert.match(contractPreview.returned, /%/, "trade-up preview should show expected return");
     assert.match(contractPreview.range, /–/, "trade-up preview should show the payout range");
+    assert.equal(await page.locator("#contractBtn").isDisabled(), false, "valid trade-up contract should be enabled");
     await page.locator("#contractPoolDetails summary").click();
     const rewardRows = page.locator("#contractPoolItems .contract-pool-row");
     const rewardCount = await rewardRows.count();
@@ -82,6 +92,13 @@ try {
       .reduce((sum, label) => sum + Number(label.replace("%", "").replace(",", ".")), 0);
     assert.ok(Math.abs(probabilityTotal - 100) < 0.25,
       "displayed trade-up reward probabilities should total 100%, got " + probabilityTotal);
+
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#contractBtn").click();
+    await page.waitForFunction((target) => {
+      const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
+      return saved?.inventory?.length === 1 && catalog[saved.inventory[0]]?.rarity === target;
+    }, tradeUpSetup.target, { timeout: 5000 });
 
     if (viewport.name === "mobile") {
       await page.evaluate(() => { void window.openCase(0, true); });
