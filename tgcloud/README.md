@@ -9,6 +9,7 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 |---|---|
 | getProfile | Authenticated profile and server inventory |
 | archiveLegacySave | Store a sanitized, unverified legacy progress archive; never imports currency, items or entitlements |
+| getLegacySaveStatus | Check whether a legacy archive exists without returning the full snapshot |
 | getProgress | Server stats, XP, levels, daily/weekly/season progress and collection |
 | claimProgressReward | Server-validated daily, weekly, season, collection, achievement, level and Battle Pass rewards |
 | purchasePremiumPass | Buy Premium Pass for the fixed 50,000 ₽ price, once per season |
