@@ -21,9 +21,11 @@ export async function ensureMarketTriggers() {
       WHERE NEW.action = 'list' AND id = NEW.inventory_id AND user_id = NEW.user_id AND item_id = NEW.item_id;
       SELECT CASE WHEN NEW.action = 'list' AND changes() <> 1 THEN RAISE(ABORT, 'market_item_not_owned') END;
       SELECT CASE WHEN NEW.action = 'list' AND (SELECT COUNT(*) FROM bruh_market_listings) >= 500 THEN RAISE(ABORT, 'market_listing_limit') END;
-      INSERT INTO bruh_market_listings (id, item_id, price, owner_type, owner_user_id, seller_label, bot_mistake, bot_key, created_at)
-      SELECT NEW.id, NEW.item_id, NEW.price, 'player', NEW.user_id, 'Игрок', 0, NULL, NEW.created_at
+      INSERT INTO bruh_market_listings (item_id, price, owner_type, owner_user_id, seller_label, bot_mistake, bot_key, created_at)
+      SELECT NEW.item_id, NEW.price, 'player', NEW.user_id, 'Игрок', 0, NULL, NEW.created_at
       WHERE NEW.action = 'list';
+      UPDATE bruh_market_transactions SET listing_id = last_insert_rowid()
+      WHERE id = NEW.id AND NEW.action = 'list';
 
       DELETE FROM bruh_market_listings
       WHERE NEW.action = 'cancel' AND id = NEW.listing_id AND owner_type = 'player' AND owner_user_id = NEW.user_id AND item_id = NEW.item_id;
@@ -57,7 +59,7 @@ export async function getMarketAction(userId, requestId) {
 }
 
 export function assertReplay(action, row, expected) {
-  if (!row || row.action !== action || row.listingId !== expected.listingId ||
+  if (!row || row.action !== action || (action !== 'list' && row.listingId !== expected.listingId) ||
       row.inventoryId !== (expected.inventoryId || 0) || row.itemId !== expected.itemId ||
       row.price !== expected.price || row.payout !== (expected.payout || 0)) {
     throw new EndpointError('Request ID was already used for a different market action');
@@ -67,12 +69,12 @@ export function assertReplay(action, row, expected) {
 export async function marketResult(userId, tx, duplicate) {
   const profile = await db.select().from(profiles).where(eq(profiles.userId, userId)).get();
   if (!profile) throw new Error('Player profile disappeared after market action');
-  const listing = tx.action === 'list' ? await db.select().from(marketListings).where(eq(marketListings.id, tx.id)).get() : null;
+  const listing = tx.action === 'list' ? await db.select().from(marketListings).where(eq(marketListings.id, tx.listingId)).get() : null;
   const inventory = ['cancel', 'buy'].includes(tx.action) ? await db.select().from(inventoryItems)
     .where(and(eq(inventoryItems.userId, userId), eq(inventoryItems.openingId, (tx.action === 'cancel' ? -3000000000000 : -4000000000000) - tx.id))).get() : null;
   return {
     completed: true, duplicate, action: tx.action, transactionId: tx.id,
-    listingId: tx.action === 'list' ? tx.id : tx.listingId,
+    listingId: tx.listingId,
     itemId: tx.itemId, price: tx.price, payout: tx.payout || 0,
     listing: listing ? { id: listing.id, itemId: listing.itemId, price: listing.price, owner: listing.ownerType, seller: listing.sellerLabel } : null,
     inventory: inventory ? { inventoryId: inventory.id, itemId: inventory.itemId } : null,
