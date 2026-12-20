@@ -175,14 +175,14 @@ function renderInventory(){
 function findContractSwapSuggestion(selectedIndexes,rarity,next,pool,stake){
  if(!Array.isArray(selectedIndexes)||selectedIndexes.length!==5||!rarity||!next||!Array.isArray(pool)||!pool.length)return null;
  const selectedSet=new Set(selectedIndexes),currentIds=selectedIndexes.map(index=>state.inventory[index]),currentItems=currentIds.map(id=>catalog[id]);
- if(currentItems.some(item=>!item||item.rarity!==rarity||item.seasonExclusive))return null;
+ if(currentItems.some(item=>!item||item.rarity!==rarity||item.seasonExclusive||item.contractEligible===false))return null;
  let best=null;
  for(const removeIndex of selectedIndexes){
   const removedItem=catalog[state.inventory[removeIndex]];
   for(let addIndex=0;addIndex<state.inventory.length;addIndex++){
    if(selectedSet.has(addIndex))continue;
    const addedItem=catalog[state.inventory[addIndex]];
-   if(!addedItem||addedItem.seasonExclusive||addedItem.rarity!==rarity||!Number.isSafeInteger(addedItem.value)||addedItem.value<1)continue;
+   if(!addedItem||addedItem.seasonExclusive||addedItem.contractEligible===false||addedItem.rarity!==rarity||!Number.isSafeInteger(addedItem.value)||addedItem.value<1)continue;
    const nextStake=stake-removedItem.value+addedItem.value;
    if(!Number.isSafeInteger(nextStake)||nextStake<1)continue;
    const distribution=getBalancedContractDistribution(pool,nextStake);
@@ -198,7 +198,7 @@ function applyContractSwapSuggestion(removeIndex,addIndex){
  const selected=[...inventorySelection];
  if(selected.length!==5||!selected.includes(removeIndex)||selected.includes(addIndex)||!Number.isInteger(addIndex)||addIndex<0||addIndex>=state.inventory.length)return;
  const from=catalog[state.inventory[removeIndex]],to=catalog[state.inventory[addIndex]];
- if(!from||!to||from.seasonExclusive||to.seasonExclusive||from.rarity!==to.rarity)return;
+ if(!from||!to||from.seasonExclusive||to.seasonExclusive||from.contractEligible===false||to.contractEligible===false||from.rarity!==to.rarity)return;
  inventorySelection.delete(removeIndex);inventorySelection.add(addIndex);renderInventory();
 }
 
@@ -211,7 +211,7 @@ function updateInventoryActions(){
  const allBtn=document.getElementById("inventorySelectAll");if(allBtn){const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));allBtn.textContent=allVisible?"СНЯТЬ ВЫБОР":"ВЫБРАТЬ ВСЁ";allBtn.disabled=visible.length===0||caseOpening||upgradeRunning;}
  const ids=selected.map(i=>state.inventory[i]),rarities=ids.map(id=>catalog[id]?.rarity),same=rarities.length>0&&rarities.every(r=>r===rarities[0]);
  const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]],stake=ids.reduce((sum,id)=>sum+(catalog[id]?.value||0),0);
- const pool=next?catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0):[];
+ const pool=next?catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&x.item.contractEligible!==false&&Number.isSafeInteger(x.item.value)&&x.item.value>0):[];
  const eligible=same&&count===5&&!!next&&pool.length>0;
  const distribution=eligible?getBalancedContractDistribution(pool,stake):null;
  const contractAllowed=eligible&&isTradeUpContractAllowed(distribution,stake);
