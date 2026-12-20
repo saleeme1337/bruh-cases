@@ -1,4 +1,4 @@
-import { db, EndpointError } from 'sdk';
+import { db } from 'sdk';
 import { eq, and } from 'sdk/db';
 import { profiles, playerProgress, premiumPassPurchases } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
