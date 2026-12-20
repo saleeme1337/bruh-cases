@@ -9,8 +9,6 @@ import { ensureAuditTriggers } from '../lib/audit.js';
 async function settlementResult(userId, settlement, duplicate, overflowRefund = false) {
   const profile = await db.select().from(profiles).where(eq(profiles.userId, userId)).get();
   if (!profile) throw new Error('Player profile missing after jackpot settlement');
-  await consumeRateLimit(user.id, 'jackpot_settle', 5);
-  await ensureAuditTriggers();
   const round = await db.select().from(jackpotRounds).where(eq(jackpotRounds.id, settlement.roundId)).get();
   const entries = await db.select().from(jackpotEntries).where(eq(jackpotEntries.roundId, settlement.roundId)).all();
   const pool = [
@@ -45,6 +43,8 @@ export default async function (input, ctx) {
     return settlementResult(user.id, previous, true, previous.winner === 'Ты' && previous.payout === previous.mine);
   }
 
+  await consumeRateLimit(user.id, 'jackpot_settle', 5);
+  await ensureAuditTriggers();
   const round = await db.select().from(jackpotRounds)
     .where(and(eq(jackpotRounds.id, roundId), eq(jackpotRounds.userId, user.id))).get();
   if (!round) return { completed: false, reason: 'round_not_found' };
