@@ -1,6 +1,10 @@
 import { db } from 'sdk';
 
 export async function ensureAuditTriggers() {
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_audit_admin_role
+    AFTER INSERT ON bruh_admin_roles
+    BEGIN INSERT INTO bruh_server_events (user_id, action, entity_id, details, created_at)
+      VALUES (NEW.assigned_by, 'admin_role_granted', NEW.user_id, 'role=' || NEW.role, NEW.created_at); END;`);
   await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_audit_daily_bonus
     AFTER UPDATE ON bruh_profiles
     WHEN NEW.last_daily IS NOT OLD.last_daily AND NEW.last_daily IS NOT NULL
