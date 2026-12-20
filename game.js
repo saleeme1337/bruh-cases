@@ -61,7 +61,17 @@ function claimPassReward(track,i,persist=true){
  return true;
 }
 
-function syncJackpotBots(){const mine=state.jackpot.entries.filter(e=>e.name==="Ты").reduce((s,e)=>s+e.amount,0);if(!mine){state.jackpot.botRatios=null;return[]}if(!state.jackpot.botRatios){const profile=jackpotBotProfiles[state.jackpot.difficulty]||jackpotBotProfiles.normal;state.jackpot.botRatios=profile.map(([min,max])=>min+Math.random()*(max-min))}return jackpotBotNames.map((name,i)=>({name,amount:Math.max(1,Math.round(mine*state.jackpot.botRatios[i]))}))}
+function syncJackpotBots(){
+ const entries=Array.isArray(state.jackpot?.entries)?state.jackpot.entries:[];
+ const mine=entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(mine)||mine<1){state.jackpot.botRatios=null;return[]}
+ if(!Array.isArray(state.jackpot.botRatios)||state.jackpot.botRatios.length!==3||state.jackpot.botRatios.some(r=>!Number.isFinite(r)||r<=0||r>2.5)){
+  const profile=jackpotBotProfiles[state.jackpot.difficulty]||jackpotBotProfiles.normal;
+  state.jackpot.botRatios=profile.map(([min,max])=>min+Math.random()*(max-min));
+ }
+ const bots=jackpotBotNames.map((name,i)=>({name,amount:Math.max(1,Math.round(mine*state.jackpot.botRatios[i]))}));
+ return bots.every(bot=>Number.isSafeInteger(bot.amount))?bots:[];
+}
 
 function jackpotPool(){return state.jackpot.entries.length?[...state.jackpot.entries,...syncJackpotBots()]:[]}
 
@@ -91,10 +101,15 @@ function runTradeUpContract(){
  if(items.some(item=>!item||item.seasonExclusive)){bruhFeedback("Сезонные эксклюзивы защищены от контрактов обмена.","error");return}
  const rarity=items[0].rarity,next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
  if(!next||!items.every(item=>item.rarity===rarity))return;
- const stake=items.reduce((sum,item)=>sum+item.value,0),cap=Math.floor(stake*.95);
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item.rarity===next&&!x.item.seasonExclusive&&x.item.value<=cap);
+ const values=items.map(item=>Number(item.value));
+ if(values.some(value=>!Number.isSafeInteger(value)||value<1)){bruhFeedback("В контракте обнаружена некорректная стоимость предмета.","error");return}
+ const stake=values.reduce((sum,value)=>sum+value,0);
+ if(!Number.isSafeInteger(stake)||stake<1){bruhFeedback("Суммарная стоимость контракта слишком велика.","error");return}
+ const cap=Math.floor(stake*.95);
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0&&x.item.value<=cap);
  if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
- const chosen=pickBalancedContractDrop(pool,stake);if(!chosen)return;
+ const chosen=pickBalancedContractDrop(pool,stake);
+ if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||chosen.item.value>cap){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
  upgradeSourceSelection.clear();
  indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
@@ -465,7 +480,18 @@ function purchasePremiumPass(){
  state.balance-=PASS_PREMIUM_PRICE;state.battlePass.premium=true;addHistory("bonus","Открыт Premium Battle Pass","-"+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽");save();return true;
 }
 function setJackpotDifficulty(value){if(jackpotSpinning||state.jackpot.entries.length)return false;state.jackpot.difficulty=["calm","normal","aggressive"].includes(value)?value:"normal";state.jackpot.botRatios=null;renderJackpot();save();return true}
-function joinJackpot(){const input=document.getElementById("jackpotBet"),amount=Number(input.value);if(jackpotSpinning||!Number.isSafeInteger(amount)||amount<1||state.balance<amount||state.jackpot.entries.length>=20)return false;state.balance-=amount;state.jackpot.entries.push({name:"Ты",amount});syncJackpotBots();input.value="";document.getElementById("jackpotResult").textContent="Ставка "+amount.toLocaleString("ru-RU")+" ₽ принята. Доля в банке добавлена на рулетку.";renderJackpot();save();return true}
+function joinJackpot(){
+ const input=document.getElementById("jackpotBet"),amount=Number(input?.value),entries=state.jackpot?.entries;
+ if(jackpotSpinning||!Array.isArray(entries)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(state.balance)||state.balance<amount||entries.length>=20)return false;
+ const currentMine=entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(currentMine+amount)){bruhFeedback("Сумма ставок превышает допустимый предел.","error");return false}
+ const projectedMine=currentMine+amount,projectedTotal=Math.ceil(projectedMine*4.75);
+ if(!Number.isSafeInteger(projectedTotal)){bruhFeedback("Банк слишком велик для безопасного расчёта.","error");return false}
+ state.balance-=amount;entries.push({name:"Ты",amount});syncJackpotBots();
+ if(input)input.value="";
+ document.getElementById("jackpotResult").textContent="Ставка "+amount.toLocaleString("ru-RU")+" ₽ принята. Доля в банке добавлена на рулетку.";
+ renderJackpot();save();return true;
+}
 
 
 
@@ -501,10 +527,44 @@ function ensureWeeklyTasksCurrent(){if(!state.weeklyTasks||state.weeklyTasks.wee
 
 
 
-function settleJackpotRound(winner,total,mine){if(!winner||!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(mine)||mine<1)return null;if(winner.name==="Ты"){const payout=Math.floor(total*.95),fee=total-payout;state.balance+=payout;state.jackpot.lastResult="🏆 ПОБЕДА! Выплата: "+payout.toLocaleString("ru-RU")+" ₽ (комиссия 5%: "+fee.toLocaleString("ru-RU")+" ₽)";addHistory("win","Выигран джекпот","+"+payout.toLocaleString("ru-RU")+" ₽ · банк "+total.toLocaleString("ru-RU")+" ₽ · комиссия "+fee.toLocaleString("ru-RU")+" ₽")}else{state.jackpot.lastResult="Победитель: "+winner.name+". Твой вклад проиграл в этом демо-раунде.";addHistory("loss","Джекпот проигран","Победитель: "+winner.name)}state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});state.jackpot.history=state.jackpot.history.slice(0,10);state.jackpot.entries=[];state.jackpot.botRatios=null;jackpotSpinning=false;save();return state.jackpot.lastResult}
+function settleJackpotRound(winner,total,mine){
+ if(!winner||typeof winner.name!=="string"||!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(mine)||mine<1||mine>total||!Array.isArray(state.jackpot?.entries)||!state.jackpot.entries.length)return null;
+ const actualMine=state.jackpot.entries.filter(e=>e&&e.name==="Ты").reduce((sum,e)=>sum+e.amount,0);
+ if(actualMine!==mine)return null;
+ if(winner.name==="Ты"){
+  const payout=Math.floor(total*.95),fee=total-payout;
+  if(!Number.isSafeInteger(payout)||payout<1)return null;
+  if(canCreditBalance(payout)){
+   state.balance+=payout;
+   state.jackpot.lastResult="🏆 ПОБЕДА! Выплата: "+payout.toLocaleString("ru-RU")+" ₽ (комиссия 5%: "+fee.toLocaleString("ru-RU")+" ₽)";
+   addHistory("win","Выигран джекпот","+"+payout.toLocaleString("ru-RU")+" ₽ · банк "+total.toLocaleString("ru-RU")+" ₽ · комиссия "+fee.toLocaleString("ru-RU")+" ₽");
+  }else{
+   if(!canCreditBalance(mine))return null;
+   state.balance+=mine;
+   state.jackpot.lastResult="Ставка возвращена: выплата превышает безопасный предел баланса.";
+   addHistory("bonus","Возврат ставки джекпота","+"+mine.toLocaleString("ru-RU")+" ₽ · превышен предел выплаты");
+  }
+ }else{
+  state.jackpot.lastResult="Победитель: "+winner.name+". Твой вклад проиграл в этом демо-раунде.";
+  addHistory("loss","Джекпот проигран","Победитель: "+winner.name);
+ }
+ state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
+ state.jackpot.history=state.jackpot.history.slice(0,10);state.jackpot.entries=[];state.jackpot.botRatios=null;save();
+ return state.jackpot.lastResult;
+}
 
 
-function drawJackpotWinner(pool){if(!Array.isArray(pool)||!pool.length||pool.some(e=>!e||!Number.isSafeInteger(e.amount)||e.amount<1))return null;const total=pool.reduce((sum,e)=>sum+e.amount,0);if(!Number.isSafeInteger(total)||total<1)return null;let roll=Math.random()*total,winner=pool[pool.length-1],winnerIndex=pool.length-1;for(let i=0;i<pool.length;i++){roll-=pool[i].amount;if(roll<0){winner=pool[i];winnerIndex=i;break}}const before=pool.slice(0,winnerIndex).reduce((sum,e)=>sum+e.amount,0),center=(before+winner.amount/2)/total*360;return {winner,total,center}}
+function drawJackpotWinner(pool){
+ if(!Array.isArray(pool)||!pool.length||pool.length>23||pool.some(e=>!e||typeof e.name!=="string"||!Number.isSafeInteger(e.amount)||e.amount<1))return null;
+ const total=pool.reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(total)||total<1)return null;
+ const mine=pool.filter(e=>e.name==="Ты").reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(mine)||mine<1||mine>total)return null;
+ let roll=Math.random()*total,winner=pool[pool.length-1],winnerIndex=pool.length-1;
+ for(let i=0;i<pool.length;i++){roll-=pool[i].amount;if(roll<0){winner=pool[i];winnerIndex=i;break}}
+ const before=pool.slice(0,winnerIndex).reduce((sum,e)=>sum+e.amount,0),center=(before+winner.amount/2)/total*360;
+ return Number.isSafeInteger(before)&&Number.isFinite(center)?{winner,total,mine,center}:null;
+}
 
 
 /* Game configuration: achievements, progression, tasks, pass and jackpot bots */
