@@ -72,7 +72,7 @@ function itemArt(item){
  if(item.collectorItem)return collectorItemArt(item);
  if(item.seasonExclusive)return seasonSkinArt(item);
  const fallback=escapeHTML(item.emoji||"◇");
- if(item.bruhOriginal){
+ if(item.bruhOriginal&&!item.image){
   const hue=Array.from(item.name||"BRUH").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%360;
   return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'" role="img" aria-label="'+escapeHTML(item.name||"Авторский предмет BRUH")+'"><span>'+fallback+'</span><i></i><b>BRUH</b></div>';
  }
