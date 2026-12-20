@@ -17,6 +17,13 @@ function addSeasonProgress(id,n=1){const q=eventQuestDefs.find(x=>x.id===id);if(
 
 function addWeeklyProgress(id,amount=1){if(!state.weeklyTasks||state.weeklyTasks.week!==currentWeekKey())state.weeklyTasks={week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};const def=weeklyQuestDefs.find(x=>x.id===id);if(def)state.weeklyTasks[id]=Math.min(def.goal,(Number(state.weeklyTasks[id])||0)+Math.max(0,Math.floor(Number(amount)||0)))}
 
+function ensureDailyTasksCurrent(){
+ const today=new Date().toDateString();
+ if(!state.dailyTasks||state.dailyTasks.date!==today)state.dailyTasks={date:today,opens:0,upgrades:0,sells:0,claimed:{}};
+ if(!state.dailyTasks.claimed||typeof state.dailyTasks.claimed!=="object"||Array.isArray(state.dailyTasks.claimed))state.dailyTasks.claimed={};
+ return state.dailyTasks;
+}
+
 function claimPassReward(track,i,persist=true){
  if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>49||!state.battlePass)return false;
  const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];
@@ -52,7 +59,7 @@ function sellSelectedItems(){
  if(!window.confirm(confirmText))return;
  let payout=0;upgradeSourceSelection.clear();
  indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
- state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+ state.balance+=payout;ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Массовая продажа: "+indexes.length+" предметов","+"+payout.toLocaleString("ru-RU")+" ₽");
  inventorySelection.clear();document.getElementById("dropResult").textContent="Продано предметов: "+indexes.length+" • +"+payout.toLocaleString("ru-RU")+" ₽";
  save();
@@ -217,7 +224,7 @@ window.sellMarketListingToBot=id=>{
  addSeasonProgress("sales");
  addPassXP(10);
  addWeeklyProgress("sales");
- state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+ ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Продажа скина боту",item.name+" · +"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);
  document.getElementById("dropResult").textContent="Бот купил "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ (без комиссии)";
  save();
@@ -247,20 +254,20 @@ window.selectUpgradeSource=n=>{
 
 window.selectUpgradeTarget=n=>{if(upgradeRunning||!Number.isInteger(n)||!catalog[n]||catalog[n].seasonExclusive)return;const selected=[...upgradeSourceSelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive);if(!selected.length)return;const floor=Math.max(...selected.map(i=>catalog[state.inventory[i]].value))*upgradeMultiplier;if(catalog[n].value<floor)return;document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
+window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
 
 function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return;
  const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value);
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
  keepBtn.disabled=true;sellBtn.disabled=true;
- state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
+ state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");ensureDailyTasksCurrent();state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
  if(action==="keep"){
   state.inventory.push(id);
   addHistory("case","Открыт кейс: "+cases[caseIndex].name,item.name+" • "+item.value.toLocaleString("ru-RU")+" ₽",item.rarity);
   document.getElementById("dropResult").textContent="Оставлено в инвентаре: "+item.name;
  }else{
-  state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+  state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
   addHistory("case","Дроп продан: "+item.name,"+"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);
   document.getElementById("dropResult").textContent="Продано: "+item.name+" • +"+payout.toLocaleString("ru-RU")+" ₽";
  }
@@ -355,7 +362,7 @@ window.performUpgrade=()=>withLock(async()=>{
    if(attemptFee)state.balance-=attemptFee;
    state.inventory.splice(currentIndex,1);
    state.stats.upgrades++;addSeasonProgress("upgrades");addPassXP(25);addWeeklyProgress("upgrades");
-   state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
+   ensureDailyTasksCurrent();state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
    if(won){
     state.inventory.push(ti);markCollectionItem(ti);state.stats.wins++;wins++;
     addHistory("win","Апгрейд успешен: "+target.name,source.name+" → "+target.name+" • шанс "+formatUpgradeChance(chance),target.rarity);
@@ -417,7 +424,7 @@ function claimCollectionReward(n){
  state.collectionRewards.push(n);state.balance+=r.rub;addPassXP(r.xp);addHistory("bonus","Награда коллекционера: "+n+"%","+"+r.rub+" ₽ · +"+r.xp+" XP");bruhFeedback("Коллекция · +"+r.rub+" ₽");save();return true;
 }
 function claimDailyTask(id){
- const tasks={opens:{goal:2,reward:50,xp:50},upgrades:{goal:1,reward:75,xp:75},sells:{goal:1,reward:50,xp:25}},task=tasks[id],daily=state.dailyTasks;
+ const tasks={opens:{goal:2,reward:50,xp:50},upgrades:{goal:1,reward:75,xp:75},sells:{goal:1,reward:50,xp:25}},task=tasks[id],daily=ensureDailyTasksCurrent();
  if(!task||!daily||daily.date!==new Date().toDateString()||!daily.claimed||daily.claimed[id]||(daily[id]||0)<task.goal||!canCreditBalance(task.reward))return false;
  daily.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);
  addHistory("bonus","Задание выполнено: "+({opens:"Открой 2 кейса",upgrades:"Проведи 1 апгрейд",sells:"Продай 1 предмет"}[id]),"+"+task.reward+" ₽ · +"+task.xp+" XP");save();return true;
