@@ -236,7 +236,7 @@ function updateChance(){
  chanceLine.textContent=chance===null?(selected.length===batch?"Выбери подходящий дроп из списка справа.":"Выбери "+batch+" исходных предмет(а), затем дроп из списка справа."):"Выбран дроп ×"+upgradeMultiplier+" • шанс: "+(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high))+" • шанс рассчитан по фактической цене выбранного дропа."; 
  document.getElementById("upgradeChanceBig").textContent=chance===null?"—%":(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high));
  const insuranceHint=document.getElementById("upgradeInsuranceHint");
- if(insuranceHint){if(chance===null||chances.length!==selected.length)insuranceHint.textContent="Выбери исходные предметы и цель, чтобы рассчитать цену.";else{const fee=Math.ceil(selected.reduce((sum,index,position)=>sum+catalog[state.inventory[index]].value*.15*(1-chances[position]/100)*1.10,0));insuranceHint.textContent="15% шанс спасти каждый проигравший предмет · страховка: "+fee.toLocaleString("ru-RU")+" ₽."}}
+ if(insuranceHint){if(chance===null||chances.length!==selected.length)insuranceHint.textContent="Выбери исходные предметы и цель, чтобы рассчитать цену.";else{const fee=selected.reduce((sum,index,position)=>sum+Math.ceil(catalog[state.inventory[index]].value*.15*(1-chances[position]/100)*1.10),0);insuranceHint.textContent="15% шанс спасти каждый проигравший предмет · страховка: "+fee.toLocaleString("ru-RU")+" ₽."}}
  btn.disabled=chance===null||selected.length!==batch||upgradeRunning;
  renderUpgradePanels();
 }
