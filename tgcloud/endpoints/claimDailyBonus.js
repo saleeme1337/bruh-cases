@@ -2,10 +2,14 @@ import { db } from 'sdk';
 import { eq } from 'sdk/db';
 import { profiles } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 export default async function (_input, ctx) {
   const user = requireTelegramUser(ctx);
   await ensureProfile(user);
+  await consumeRateLimit(user.id, 'daily_bonus', 5);
+  await ensureAuditTriggers();
 
   // UTC date is calculated on the server, never accepted from the client.
   const day = new Date().toISOString().slice(0, 10);
