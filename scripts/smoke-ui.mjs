@@ -90,6 +90,17 @@ try {
     assert.ok(upgradePreview.moreVisible, "large target lists should offer pagination");
     await page.locator("#upgradeTargetMore").click();
     assert.equal(await page.locator("#upgradeTargetGrid .upgrade-choice").count(), 96, "target pagination should append the next page");
+    await page.locator('[data-upgrade-multiplier="1.5"]').click();
+    const lowRiskTarget = await page.evaluate((sourceValue) => {
+      const id = catalog.findIndex(item => item && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value >= sourceValue * 1.5);
+      if (id < 0) throw new Error("No valid 1.5x upgrade target exists");
+      window.selectUpgradeTarget(id);
+      return id;
+    }, upgradeSetup.sourceValue);
+    const lowRiskChance = await page.evaluate(({ sourceValue, targetId }) =>
+      Number(document.getElementById("upgradeChanceBig").textContent.replace(",", ".").replace("%", "")), 
+      { sourceValue: upgradeSetup.sourceValue, targetId: lowRiskTarget });
+    assert.ok(lowRiskChance <= 66.666667 && lowRiskChance > 0, "1.5x preset should cap success chance at two thirds");
     await page.evaluate(() => {
       const checkbox = document.getElementById("upgradeInsurance");
       checkbox.checked = true;
