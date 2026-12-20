@@ -37,4 +37,60 @@ state.inventory=(Array.isArray(state.inventory)?state.inventory:[]).map(item=>{
  const n=Number(item);return Number.isInteger(n)&&catalog[n]?n:null;
 }).filter(x=>x!==null);state.inventory.forEach(markCollectionItem);
 
-const save=()=>{syncAchievements();syncPlayerLevelRewards();const serialized=JSON.stringify(state);try{const previous=localStorage.getItem("bruhDemo");if(previous){try{const parsed=JSON.parse(previous);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))localStorage.setItem("bruhDemoBackup",previous)}catch(e){}}}catch(e){console.warn("Не удалось обновить резервную копию сохранения",e)}try{localStorage.setItem("bruhDemo",serialized)}catch(e){console.warn("Не удалось сохранить локальное состояние игры",e)}render()};
+state.syncUpdatedAt=Math.max(0,Number(state.syncUpdatedAt)||0);
+
+/* Telegram CloudStorage sync — optional cross-device backup for Mini App users. */
+const bruhCloudApi=(()=>{try{return window.Telegram?.WebApp?.CloudStorage||null}catch(e){return null}})();
+const bruhCloudPrefix="bruh_state_v1";
+const bruhCloudChunkSize=3500;
+const bruhCloudMaxChunks=48;
+let bruhCloudWritesReady=false;
+let bruhCloudPendingSnapshot=null;
+let bruhCloudWriteActive=false;
+let bruhCloudGeneration=0;
+const bruhCloudChecksum=value=>{let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);return(hash>>>0).toString(16)};
+const bruhCloudGet=key=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("CloudStorage get timeout"))}},4500);try{bruhCloudApi.getItem(key,(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);if(error)reject(new Error(String(error)));else resolve(value||"")})}catch(error){clearTimeout(timer);reject(error)}});
+const bruhCloudSet=(key,value)=>new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("CloudStorage set timeout"))}},4500);try{bruhCloudApi.setItem(key,value,(error,stored)=>{if(settled)return;settled=true;clearTimeout(timer);if(error)reject(new Error(String(error)));else if(stored===false)reject(new Error("CloudStorage did not confirm the write"));else resolve(true)})}catch(error){clearTimeout(timer);reject(error)}});
+const bruhCloudRemove=key=>new Promise(resolve=>{try{bruhCloudApi.removeItem(key,error=>resolve(!error))}catch(e){resolve(false)}});
+const bruhCloudQueueSnapshot=serialized=>{bruhCloudPendingSnapshot=serialized;if(!bruhCloudWriteActive)void bruhCloudPumpWrites()};
+const bruhCloudPumpWrites=async()=>{
+ if(bruhCloudWriteActive||!bruhCloudWritesReady||!bruhCloudApi)return;
+ bruhCloudWriteActive=true;
+ while(bruhCloudPendingSnapshot){
+  const payload=bruhCloudPendingSnapshot;bruhCloudPendingSnapshot=null;
+  try{
+   if(payload.length>bruhCloudChunkSize*bruhCloudMaxChunks)throw new Error("Save is too large for Telegram CloudStorage");
+   const chunks=[];for(let i=0;i<payload.length;i+=bruhCloudChunkSize)chunks.push(payload.slice(i,i+bruhCloudChunkSize));
+   const previousRaw=await bruhCloudGet(bruhCloudPrefix+"_meta").catch(()=> "");
+   const generation=Date.now().toString(36)+"_"+(++bruhCloudGeneration).toString(36);
+   for(let i=0;i<chunks.length;i++)await bruhCloudSet(bruhCloudPrefix+"_"+generation+"_"+i,chunks[i]);
+   const snapshot=JSON.parse(payload);
+   const manifest={version:1,generation,chunks:chunks.length,length:payload.length,checksum:bruhCloudChecksum(payload),updatedAt:Number(snapshot.syncUpdatedAt)||Date.now()};
+   await bruhCloudSet(bruhCloudPrefix+"_meta",JSON.stringify(manifest));
+   if(previousRaw){try{const previous=JSON.parse(previousRaw);if(previous.generation&&Number.isInteger(previous.chunks)&&previous.chunks>0&&previous.chunks<=bruhCloudMaxChunks){for(let i=0;i<previous.chunks;i++)await bruhCloudRemove(bruhCloudPrefix+"_"+previous.generation+"_"+i)}}catch(e){}}
+  }catch(error){console.warn("Не удалось синхронизировать сохранение с Telegram CloudStorage",error)}
+ }
+ bruhCloudWriteActive=false;
+ if(bruhCloudPendingSnapshot)void bruhCloudPumpWrites();
+};
+window.bruhCloudSyncReady=(async()=>{
+ if(!bruhCloudApi||typeof bruhCloudApi.getItem!=="function"||typeof bruhCloudApi.setItem!=="function")return{available:false,mode:"local-only"};
+ try{
+  const rawManifest=await bruhCloudGet(bruhCloudPrefix+"_meta");
+  if(rawManifest){
+   const manifest=JSON.parse(rawManifest);
+   if(manifest.version!==1||typeof manifest.generation!=="string"||!Number.isInteger(manifest.chunks)||manifest.chunks<1||manifest.chunks>bruhCloudMaxChunks||!Number.isInteger(manifest.length)||manifest.length<1||manifest.length>bruhCloudChunkSize*bruhCloudMaxChunks)throw new Error("Invalid CloudStorage manifest");
+   let payload="";for(let i=0;i<manifest.chunks;i++){const part=await bruhCloudGet(bruhCloudPrefix+"_"+manifest.generation+"_"+i);if(!part)throw new Error("CloudStorage snapshot is incomplete");payload+=part}
+   if(payload.length!==manifest.length||bruhCloudChecksum(payload)!==manifest.checksum)throw new Error("CloudStorage snapshot checksum mismatch");
+   const remote=JSON.parse(payload);
+   if(!remote||typeof remote!=="object"||Array.isArray(remote)||!Number.isFinite(Number(remote.schemaVersion))||Number(remote.schemaVersion)>3)throw new Error("CloudStorage snapshot has an unsupported format");
+   const remoteTime=Math.max(0,Number(manifest.updatedAt)||Number(remote.syncUpdatedAt)||0);
+   if(remoteTime>state.syncUpdatedAt){
+    try{const local=localStorage.getItem("bruhDemo");if(local)localStorage.setItem("bruhDemoBackup",local);localStorage.setItem("bruhDemo",payload);return{available:true,mode:"cloud-restored",reloadRequired:true}}catch(error){console.warn("Не удалось восстановить сохранение из Telegram CloudStorage",error)}
+   }
+  }
+  bruhCloudWritesReady=true;
+  return{available:true,mode:"cloud-ready"};
+ }catch(error){console.warn("Telegram CloudStorage недоступен, продолжаем с локальным сохранением",error);bruhCloudWritesReady=true;return{available:true,mode:"local-fallback"}}
+})();
+const save=()=>{syncAchievements();syncPlayerLevelRewards();state.syncUpdatedAt=Math.max(Date.now(),Number(state.syncUpdatedAt||0)+1);const serialized=JSON.stringify(state);try{const previous=localStorage.getItem("bruhDemo");if(previous){try{const parsed=JSON.parse(previous);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))localStorage.setItem("bruhDemoBackup",previous)}catch(e){}}}catch(e){console.warn("Не удалось обновить резервную копию сохранения",e)}try{localStorage.setItem("bruhDemo",serialized)}catch(e){console.warn("Не удалось сохранить локальное состояние игры",e)}if(bruhCloudWritesReady)bruhCloudQueueSnapshot(serialized);else bruhCloudPendingSnapshot=serialized;render()};
