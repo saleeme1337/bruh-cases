@@ -362,7 +362,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], "browser runtime should not throw page errors");
-  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: 23,
+  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: 26,
     caseOddsHidden: true, interruptedOpeningRecovery: true, pageErrors }, null, 2));
 } finally {
   await browser.close();
