@@ -327,7 +327,8 @@ function closeCaseModal(){
  document.getElementById("cases").classList.remove("case-view-active");
  caseOpening=false;
  document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);
- 
+ const opener=caseViewOpener;caseViewOpener=null;
+ if(opener&&opener.isConnected&&typeof opener.focus==="function")requestAnimationFrame(()=>opener.focus({preventScroll:true}));
 }
 
 function ensurePageIntros(){Object.entries(pageMeta).forEach(([id,meta])=>{const panel=document.getElementById(id);if(!panel||panel.querySelector(":scope > .page-intro"))return;const intro=document.createElement("header");intro.className="page-intro";intro.innerHTML='<div><span class="page-kicker">'+meta[0]+'</span><h1>'+meta[1]+'</h1><p>'+meta[2]+'</p></div><div class="page-intro-mark"><span>BRUH</span><b>✦</b></div>'+(id!=="cases"?'<button type="button" class="page-window-close" aria-label="Закрыть раздел" onclick="window.closeGameWindow()">✕</button>':'');panel.insertBefore(intro,panel.firstChild);});}
@@ -444,7 +445,7 @@ function updateMarketPriceLimit(){const select=document.getElementById("marketIt
 function setUpgradeMultiplier(value){if(upgradeRunning)return;const n=Math.max(1,Math.min(100,Math.floor(Number(value)||1)));upgradeMultiplier=n;document.getElementById("upgradeCustomMultiplier").value=String(n);document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.classList.toggle("active",Number(b.dataset.upgradeMultiplier)===n));document.getElementById("targetItem").value="";document.getElementById("upgradeResult").textContent="";updateChance()}
 
 window.showCaseDetails=i=>{
- const c=cases[i];if(!c||caseOpening||upgradeRunning)return;selectedCaseIndex=i;window.selectedCaseIndex=i;
+ const c=cases[i];if(!c||caseOpening||upgradeRunning)return;caseViewOpener=document.activeElement;selectedCaseIndex=i;window.selectedCaseIndex=i;
  const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
  const modal=document.getElementById("caseModal");
  const stage=document.getElementById("caseOpeningStage");
@@ -474,7 +475,7 @@ window.showCaseDetails=i=>{
  document.querySelector(".wrap")?.classList.add("case-open-view");
  document.body.classList.add("case-open-view");
  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
- requestAnimationFrame(()=>document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+ requestAnimationFrame(()=>{document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});document.getElementById("caseModalTitle")?.focus({preventScroll:true})});
 };
 
 window.openContractMode=()=>{switchTab("inventory",false);requestAnimationFrame(()=>{const target=document.getElementById("contractPanel");if(target)target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});};
@@ -539,6 +540,7 @@ let inventoryRarity="all";
 let inventorySelection=new Set();
 
 let inventoryModalOpener=null;
+let caseViewOpener=null;
 
 
 document.getElementById("inventoryItemModal").addEventListener("click",e=>{if(e.target===e.currentTarget)window.closeInventoryItem()});
