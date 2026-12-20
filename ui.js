@@ -408,10 +408,10 @@ function updateChance(){
   big.textContent="—%";
  }else{
   const ratio=target.value/source.value;
-  chanceLine.textContent="Цена ставки ÷ цена цели. ×"+ratio.toFixed(2).replace(".",",")+" даёт шанс "+formatUpgradeChance(chance)+". Ожидаемая стоимость награды — 100% ставки до страховки.";
+  chanceLine.textContent="Цена ставки ÷ цена цели. ×"+ratio.toFixed(2).replace(".",",")+" даёт шанс "+formatUpgradeChance(chance)+". Ожидаемая стоимость награды — 100% ставки до страховки."+(document.getElementById("upgradeInsurance").checked&&fee>state.balance?" Недостаточно средств на страховку.":"");
   big.textContent=formatUpgradeChance(chance);
  }
- btn.disabled=!valid||chance===null||upgradeRunning;
+ btn.disabled=!valid||chance===null||upgradeRunning||(insurance&&fee>state.balance);
  renderUpgradePanels();
 }
 
