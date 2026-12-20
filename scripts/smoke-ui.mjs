@@ -20,9 +20,27 @@ try {
     });
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 27, null, { timeout: 15000 });
 
-    assert.equal(await page.locator("#caseGrid .case-card").count(), 23, "all cases should render");
+    assert.equal(await page.locator("#caseGrid .case-card").count(), 27, "all cases should render");
+    const collectibleAudit = await page.evaluate(() => ({
+      graffiti: catalog.filter(item => item.category === "graffiti").length,
+      pins: catalog.filter(item => item.category === "pin").length,
+      graffitiCase: cases.find(box => box.name === "Граффити")?.drops.length,
+      pinCase: cases.find(box => box.name === "Значки")?.drops.length
+    }));
+    assert.ok(collectibleAudit.graffiti >= 2144, "all CS2 graffiti should be in the catalog and case");
+    assert.ok(collectibleAudit.pins >= 45, "all CS2 pins should be in the catalog and case");
+    assert.equal(collectibleAudit.graffitiCase, collectibleAudit.graffiti, "graffiti case should include the complete catalog");
+    assert.equal(collectibleAudit.pinCase, collectibleAudit.pins, "pin case should include the complete catalog");
+    await page.evaluate(() => window.showCaseDetails(cases.findIndex(box => box.name === "Граффити")));
+    await page.waitForSelector("#caseMoreDropsBtn");
+    assert.equal(await page.locator("#caseDetailsGrid .drop-preview-card").count(), 80, "large case preview should render in batches");
+    await page.locator("#caseMoreDropsBtn").click();
+    assert.equal(await page.locator("#caseDetailsGrid .drop-preview-card").count(), 160, "large case preview should append the next batch");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
+
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
     await page.locator("#caseGrid .case-open-btn").first().click();
