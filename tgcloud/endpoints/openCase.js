@@ -1,5 +1,5 @@
 import { db, EndpointError } from 'sdk';
-import { eq } from 'sdk/db';
+import { eq, and } from 'sdk/db';
 import { profiles, caseOpenings } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
 import { findCase, rollCaseDrop } from '../lib/cases.js';
@@ -46,10 +46,9 @@ export default async function (input, ctx) {
     throw new EndpointError('Invalid request ID');
   }
 
-  const existing = await db.select().from(caseOpenings)
-    .where(eq(caseOpenings.userId, user.id))
-    .all();
-  const replay = existing.find(row => row.requestId === requestId);
+  const replay = await db.select().from(caseOpenings)
+    .where(and(eq(caseOpenings.userId, user.id), eq(caseOpenings.requestId, requestId)))
+    .get();
   if (replay) {
     if (replay.caseId !== caseId) throw new EndpointError('Request ID was already used for another case');
     return getResult(user.id, replay, true);
@@ -68,17 +67,15 @@ export default async function (input, ctx) {
   );
 
   if (Number(inserted?.rowsAffected) === 1) {
-    const opening = await db.select().from(caseOpenings)
-      .where(eq(caseOpenings.userId, user.id)).all();
-    const created = opening.find(row => row.requestId === requestId);
+    const created = await db.select().from(caseOpenings)
+      .where(and(eq(caseOpenings.userId, user.id), eq(caseOpenings.requestId, requestId))).get();
     if (!created) throw new Error('Case opening record missing after insert');
     return getResult(user.id, created, false);
   }
 
   // A concurrent request may have won the unique key while this call waited.
-  const latest = await db.select().from(caseOpenings)
-    .where(eq(caseOpenings.userId, user.id)).all();
-  const concurrentReplay = latest.find(row => row.requestId === requestId);
+  const concurrentReplay = await db.select().from(caseOpenings)
+    .where(and(eq(caseOpenings.userId, user.id), eq(caseOpenings.requestId, requestId))).get();
   if (concurrentReplay) {
     if (concurrentReplay.caseId !== caseId) throw new EndpointError('Request ID was already used for another case');
     return getResult(user.id, concurrentReplay, true);
