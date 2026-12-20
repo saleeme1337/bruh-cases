@@ -17,7 +17,7 @@ export default async function (_input, ctx) {
 
   // A single conditional UPDATE makes concurrent/replayed claims safe.
   const result = await db.run(
-    'UPDATE bruh_profiles SET balance = balance + 50, last_daily = :day, updated_at = :now WHERE user_id = :user_id AND (last_daily IS NULL OR last_daily <> :day)',
+    'UPDATE bruh_profiles SET balance = balance + 50, last_daily = :day, updated_at = :now WHERE user_id = :user_id AND balance <= 9007199254740991 - 50 AND (last_daily IS NULL OR last_daily <> :day)',
     { ':day': day, ':now': now, ':user_id': user.id },
   );
 
