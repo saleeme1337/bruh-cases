@@ -10,6 +10,7 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 | getProfile | Authenticated profile and server inventory |
 | getProgress | Server stats, XP, levels, daily/weekly/season progress and collection |
 | claimProgressReward | Server-validated daily, weekly, season, collection, achievement, level and Battle Pass rewards |
+| purchasePremiumPass | Buy Premium Pass for the fixed 50,000 ₽ price, once per season |
 | claimDailyBonus | Server-date daily reward |
 | openCase | Server-priced case opening and server RNG |
 | upgradeItem | One server-side upgrade attempt |
