@@ -101,20 +101,16 @@ try {
       Number(document.getElementById("upgradeChanceBig").textContent.replace(",", ".").replace("%", "")), 
       { sourceValue: upgradeSetup.sourceValue, targetId: lowRiskTarget });
     assert.ok(lowRiskChance <= 66.666667 && lowRiskChance > 0, "1.5x preset should cap success chance at two thirds");
-    await page.locator("#upgradeInsurance").uncheck();
-    await page.locator("#upgradeInsurance").check();
-    await page.waitForFunction(() => document.getElementById("upgradeInsuranceHint").textContent.includes("Премия"));
+    await page.locator("#upgradeInsuranceToggle").click();
     const insurancePreview = await page.evaluate(() => ({
       checked: document.getElementById("upgradeInsurance").checked,
-      hint: document.getElementById("upgradeInsuranceHint").textContent
+      hint: document.getElementById("upgradeInsuranceHint").textContent,
+      pressed: document.getElementById("upgradeInsuranceToggle").getAttribute("aria-pressed")
     }));
     assert.equal(insurancePreview.checked, true, "insurance toggle should stay enabled");
+    assert.equal(insurancePreview.pressed, "true", "insurance toggle should expose its enabled state");
     assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch");
-    await page.evaluate(() => {
-      const checkbox = document.getElementById("upgradeInsurance");
-      checkbox.checked = false;
-      checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    await page.locator("#upgradeInsuranceToggle").click();
     for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
