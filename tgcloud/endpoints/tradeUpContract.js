@@ -4,6 +4,8 @@ import { profiles, inventoryItems, contractAttempts } from '../schema.js';
 import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profile.js';
 import { findItem } from '../lib/catalog.js';
 import { getContractNextRarity, pickBalancedContractDrop } from '../lib/contracts.js';
+import { consumeRateLimit } from '../lib/limits.js';
+import { ensureAuditTriggers } from '../lib/audit.js';
 
 async function ensureContractTrigger() {
   await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_contract_attempts_apply
@@ -66,6 +68,8 @@ export default async function (input, ctx) {
     return getResult(user.id, previous, true);
   }
 
+  await consumeRateLimit(user.id, 'contract', 10);
+  await ensureAuditTriggers();
   const sourceRows = [];
   for (const inventoryId of inventoryIds) {
     const row = await db.select().from(inventoryItems)
