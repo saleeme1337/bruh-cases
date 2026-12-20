@@ -203,12 +203,20 @@ const agentTierData={Master:{value:5200,rarity:"legend"},Superior:{value:2400,ra
 collectorItems.slice(0,3).forEach((item,i)=>{const [name,side,faction,tier]=cs2AgentCatalog[i];const data=agentTierData[tier];Object.assign(item,{name:name+" | "+faction,value:data.value,rarity:data.rarity,category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:i,image:"assets/agents/agent-roster.svg"});});
 const collectorItemIds=collectorItems.map(item=>{const id=catalog.length;catalog.push({...item,image:"",collectorItem:true});return id;});
 cs2AgentCatalog.slice(3).forEach(([name,side,faction,tier],index)=>{const data=agentTierData[tier];const id=catalog.length;catalog.push({name:name+" | "+faction,value:data.value,rarity:data.rarity,emoji:"🪖",category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:index+3,image:"assets/agents/agent-roster.svg",collectorItem:true});collectorItemIds.push(id);});
+/* Full CS2 graffiti and pin catalog snapshot. Values are game-balance values, not live market quotes. */
+const cs2GraffitiPinIds=[];
+(window.BRUH_CS2_COLLECTIBLES||[]).forEach(item=>{
+ if(!item||!item.name||!item.image||catalog.some(existing=>existing.name===item.name))return;
+ const id=catalog.length;
+ catalog.push({name:item.name,image:item.image,value:item.value,rarity:item.rarity,emoji:item.category==="graffiti"?"🎨":"🏅",category:item.category,art:item.category,collectorItem:true,collectorSource:"CS2"});
+ cs2GraffitiPinIds.push(id);collectorItemIds.push(id);
+});
 const agentCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="agent");
 const graffitiCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="graffiti");
 const pinCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="pin");
 const musicCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="music");
 cases.push({name:"Коллекция агентов",price:1320,emoji:"🎒",collectorCase:true,drops:agentCollectorIds.map(id=>{const item=catalog[id];return {id,weight:({Master:.6,Superior:1.5,Exceptional:4,Distinguished:9}[item.agentTier]||1)}})});
-const addCollectibleCase=(name,price,emoji,ids,weights)=>cases.push({name,price,emoji,collectorCase:true,collectibleCase:true,drops:ids.map((id,index)=>({id,weight:weights[index]}))});
+const addCollectibleCase=(name,price,emoji,ids,weights)=>cases.push({name,price,emoji,collectibleCase:true,drops:ids.map((id,index)=>({id,weight:weights[index]??1}))});
 addCollectibleCase("Граффити",550,"🎨",graffitiCollectorIds,[70,25,5]);
 addCollectibleCase("Значки",850,"🏅",pinCollectorIds,[70,25,5]);
 addCollectibleCase("Музыкальные наборы",3800,"🎵",musicCollectorIds,[70,25,5]);
