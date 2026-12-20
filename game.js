@@ -83,7 +83,7 @@ function sellSelectedItems(){
  if(!canCreditBalance(payoutPreview)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
  const valuable=indexes.map(i=>catalog[state.inventory[i]]).filter(item=>item.value>=10000);
  let confirmText="Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" ₽?";
- if(valuable.length)confirmText+="\\n\\nВНИМАНИЕ: среди них дорогие предметы:\\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\\n")+"\\n\\nПродажа необратима. Продолжить?";
+ if(valuable.length)confirmText+="\n\nВНИМАНИЕ: среди них дорогие предметы:\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\n")+"\n\nПродажа необратима. Продолжить?";
  if(!window.confirm(confirmText))return;
  let payout=0;upgradeSourceSelection.clear();
  indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
@@ -324,7 +324,7 @@ window.sellItem=i=>{
  if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}
  const payout=Math.floor(item.value);
  if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return}
- if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;
+ if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\n\n"+item.name+"\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\n\nПродажа необратима. Точно продать?"))return;
  inventorySelection.clear();upgradeSourceSelection.clear();
  const id=state.inventory.splice(i,1)[0];
  state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");
@@ -341,6 +341,7 @@ function decideDrop(action){
  if(action==="sell"&&item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать. Сохрани его в коллекцию.","error");return false}
  const payout=item.value;
  if(action==="sell"&&!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return false}
+ if(action==="sell"&&item.value>=10000&&!window.confirm("ДОРОГОЙ ДРОП\n\n"+item.name+"\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\n\nПродажа необратима. Точно продать?"))return false;
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
  if(!keepBtn||!sellBtn)return false;
  keepBtn.disabled=true;sellBtn.disabled=true;
