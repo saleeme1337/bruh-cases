@@ -5,11 +5,29 @@ function bruhScore(){return state.stats.cases*10+state.stats.wins*35+state.stats
 
 function achievementValue(def){return def.stat==="passXP"?state.battlePass.xp:Number(state.stats[def.stat])||0}
 
-function syncAchievements(){if(!state.achievements||!Array.isArray(state.achievements.unlocked))state.achievements={unlocked:[],title:"",frame:""};let changed=false;for(const a of achievementDefs){if(achievementValue(a)>=a.goal&&!state.achievements.unlocked.includes(a.id)){state.achievements.unlocked.push(a.id);state.balance+=a.reward;addHistory("bonus","🏆 Достижение: "+a.name,"Награда +"+a.reward.toLocaleString("ru-RU")+" ₽");changed=true}}return changed}
+function syncAchievements(){
+ if(!state.achievements||!Array.isArray(state.achievements.unlocked))state.achievements={unlocked:[],title:"",frame:""};
+ let changed=false;
+ for(const a of achievementDefs){
+  if(achievementValue(a)<a.goal||state.achievements.unlocked.includes(a.id))continue;
+  if(!Number.isSafeInteger(a.reward)||a.reward<0||!canCreditBalance(a.reward))continue;
+  state.achievements.unlocked.push(a.id);state.balance+=a.reward;
+  addHistory("bonus","🏆 Достижение: "+a.name,"Награда +"+a.reward.toLocaleString("ru-RU")+" ₽");changed=true;
+ }
+ return changed;
+}
 
 function playerLevel(){return Math.min(100,Math.floor(state.progression.xp/500)+1)}
 
-function syncPlayerLevelRewards(){for(const level of playerMilestoneLevels)if(playerLevel()>=level&&!state.progression.claimedLevels.includes(level)){state.progression.claimedLevels.push(level);const reward=level*20;state.balance+=reward;addHistory("bonus","Уровень игрока "+level,"Награда за уровень: +"+reward.toLocaleString("ru-RU")+" ₽")}}
+function syncPlayerLevelRewards(){
+ for(const level of playerMilestoneLevels){
+  if(playerLevel()<level||state.progression.claimedLevels.includes(level))continue;
+  const reward=level*20;
+  if(!Number.isSafeInteger(reward)||reward<0||!canCreditBalance(reward))continue;
+  state.progression.claimedLevels.push(level);state.balance+=reward;
+  addHistory("bonus","Уровень игрока "+level,"Награда за уровень: +"+reward.toLocaleString("ru-RU")+" ₽");
+ }
+}
 
 function addPassXP(n){const amount=Math.max(0,Math.floor(Number(n)||0));state.battlePass.xp=Math.min(5000,state.battlePass.xp+amount);state.progression.xp=Math.min(49500,state.progression.xp+amount)}
 
