@@ -654,7 +654,7 @@ document.getElementById("vibrationToggle").onclick=()=>{vibrationEnabled=!vibrat
 document.getElementById("motionToggle").onclick=()=>{liteEffectsEnabled=!liteEffectsEnabled;try{localStorage.setItem("bruhLiteEffectsEnabled",String(liteEffectsEnabled))}catch(e){}syncMediaToggles();bruhFeedback(liteEffectsEnabled?"Упрощённые эффекты включены":"Полные эффекты включены","neutral")};
 syncMediaToggles();
 
-let pendingDrop=null;
+let pendingDrop=state.pendingDrop?{...state.pendingDrop}:null;
 
 
 
