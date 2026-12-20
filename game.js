@@ -357,7 +357,7 @@ window.openCase=(i,quick=false)=>withLock(async()=>{
   document.getElementById("caseResultText").className="case-result-line";
   document.getElementById("casePrizeReveal").className="case-prize-reveal";document.getElementById("casePrizeReveal").innerHTML="";
   document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
-  state.balance-=selected.price;charged=true;save();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
+  state.balance-=selected.price;charged=true;pendingDrop={id,caseIndex:i};state.pendingDrop={...pendingDrop};save();modal.classList.add("show");modal.setAttribute("aria-hidden","false");playCaseSound("open");
   if(quick){
    track.style.transition="none";track.style.transform="translateX(0)";track.style.justifyContent="center";track.innerHTML=makeReelItem(id);
    document.getElementById("caseResultText").textContent="⚡ Быстрое открытие...";
