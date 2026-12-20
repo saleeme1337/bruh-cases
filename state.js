@@ -22,19 +22,19 @@ state.dailyTasks=oldTasks.date===todayKey?{date:todayKey,opens:Math.max(0,Math.f
 function currentWeekKey(date=new Date()){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const oldWeekly=state.weeklyTasks&&typeof state.weeklyTasks==="object"?state.weeklyTasks:{};state.weeklyTasks=oldWeekly.week===currentWeekKey()?{week:oldWeekly.week,cases:Math.max(0,Math.floor(Number(oldWeekly.cases)||0)),upgrades:Math.max(0,Math.floor(Number(oldWeekly.upgrades)||0)),sales:Math.max(0,Math.floor(Number(oldWeekly.sales)||0)),passRewards:Math.max(0,Math.floor(Number(oldWeekly.passRewards)||0)),claimed:oldWeekly.claimed&&typeof oldWeekly.claimed==="object"&&!Array.isArray(oldWeekly.claimed)?oldWeekly.claimed:{},grandClaimed:!!oldWeekly.grandClaimed}:{week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};
 state.market=state.market&&typeof state.market==="object"&&!Array.isArray(state.market)?state.market:{listings:[],nextId:1};
-const marketSeenIds=new Set(),rawMarketListings=Array.isArray(state.market.listings)?state.market.listings:[];
+const marketSeenIds=new Set(),marketSeenItems=new Map(),rawMarketListings=Array.isArray(state.market.listings)?state.market.listings:[];
 state.market.listings=[];
 rawMarketListings.forEach(x=>{
  if(!x||typeof x!=="object"||Array.isArray(x))return;
  const owner=x.owner,itemId=Number(x.itemId),id=Number(x.id),item=Number.isSafeInteger(itemId)?catalog[itemId]:null;
- if(Number.isSafeInteger(id)&&id>0&&marketSeenIds.has(id))return;
+ if(Number.isSafeInteger(id)&&id>0&&marketSeenIds.has(id)){if(owner==="player"&&item&&marketSeenItems.get(id)!==itemId)state.inventory.push(itemId);return}
  const restorePlayerItem=()=>{if(owner==="player"&&item)state.inventory.push(itemId)};
  if(!Number.isSafeInteger(id)||id<1||!Number.isSafeInteger(itemId)||!item||item.seasonExclusive||!["player","bot"].includes(owner)){restorePlayerItem();return}
  const rawPrice=Number(x.price);
  if(!Number.isSafeInteger(rawPrice)||rawPrice<1){restorePlayerItem();return}
  if(owner==="player"&&rawPrice>Math.floor(item.value*1.2)){restorePlayerItem();return}
  if(state.market.listings.length>=500){restorePlayerItem();return}
- marketSeenIds.add(id);
+ marketSeenIds.add(id);marketSeenItems.set(id,itemId);
  const botMistake=owner==="bot"&&x.botMistake===true;
  const price=owner==="bot"?(botMistake?Math.max(1,Math.floor(item.value*.05)):Math.max(1,Math.floor(item.value))):rawPrice;
  state.market.listings.push({id,itemId,price,botMistake,seller:String(x.seller||"Игрок").slice(0,40),owner});
