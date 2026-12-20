@@ -8,6 +8,8 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 | Endpoint | Purpose |
 |---|---|
 | getProfile | Authenticated profile and server inventory |
+| getProgress | Server stats, XP, levels, daily/weekly/season progress and collection |
+| claimProgressReward | Server-validated daily, weekly, season, collection, achievement, level and Battle Pass rewards |
 | claimDailyBonus | Server-date daily reward |
 | openCase | Server-priced case opening and server RNG |
 | upgradeItem | One server-side upgrade attempt |
@@ -34,6 +36,7 @@ The current GitHub Pages frontend is still a local/demo client. No endpoint in t
 - Every endpoint derives the player from verified ctx.initData.user. Do not trust initDataUnsafe or a client-supplied Telegram user ID.
 - Client input never supplies balances, item values, market ownership, case drops, upgrade outcomes, jackpot winners or payouts.
 - Economic writes use idempotency keys and SQLite triggers to keep debit/ownership/grant changes atomic.
+- Progress counters are updated only by successful server-side case, upgrade, sale and contract events. Reward claims use unique keys and atomic SQL triggers.
 - Rate limits and audit triggers are installed idempotently by endpoint helpers. All schema migrations must be applied before invoking endpoints.
 - The inventory opening_id column uses separate negative ID namespaces for contracts, upgrades, market cancellations and market purchases; case opening IDs remain positive.
 - Admin roles are assigned only through trusted server-side database administration. There is intentionally no public role-grant endpoint.
