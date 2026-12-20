@@ -1,0 +1,369 @@
+/* BRUH CASES — rendering, interface helpers and navigation */
+function renderProfile(){
+ const tg=window.Telegram?.WebApp?.initDataUnsafe?.user;
+ const name=tg?(tg.first_name||"Игрок")+(tg.last_name?" "+tg.last_name:""):"Игрок BRUH";
+ const handle=tg?.username?"@"+tg.username:"Локальный профиль";
+ document.getElementById("profileName").textContent=name;
+ document.getElementById("profileHandle").textContent=handle+(tg?.id?" • Telegram":" • данные только в этом браузере");
+ const avatar=document.getElementById("profileAvatar");avatar.textContent=(tg?.first_name||"B").trim().charAt(0).toUpperCase();
+ document.getElementById("profileScore").textContent=bruhScore().toLocaleString("ru-RU");renderPlayerProgression();
+ const showcase=state.inventory.map(id=>catalog[id]).filter(Boolean).sort((a,b)=>b.value-a.value).slice(0,3);
+ const showcaseGrid=document.getElementById("profileShowcaseGrid");
+ document.getElementById("profileShowcaseCount").textContent=state.inventory.length+" в инвентаре";
+ showcaseGrid.innerHTML=showcase.length?showcase.map((item,i)=>'<article class="profile-showcase-item bruh-skin-card rarity-'+item.rarity+'">'+skinCardBody(item,{status:"ТОП "+(i+1),priceLabel:"СТОИМОСТЬ"})+'</article>').join(""):'<div class="inventory-empty">Витрина пока пуста. Открой кейс и найди свой первый предмет!</div>'
+ document.getElementById("profileCases").textContent=state.stats.cases;
+ document.getElementById("profileUpgrades").textContent=state.stats.upgrades;
+ document.getElementById("profileWins").textContent=state.stats.wins;
+ document.getElementById("profileSales").textContent=state.stats.sales;
+ const winRate=state.stats.upgrades?Math.round(state.stats.wins/state.stats.upgrades*100):0;
+ document.getElementById("profileBreakdown").innerHTML=[["Успешность апгрейдов",winRate+"%"],["Поражения",state.stats.losses],["Предметов в инвентаре",state.inventory.length],["Стоимость инвентаря",state.inventory.reduce((s,id)=>s+catalog[id].value,0).toLocaleString("ru-RU")+" ₽"],["Баланс",state.balance.toLocaleString("ru-RU")+" ₽"]].map(([k,v])=>'<div class="profile-stat-row"><span>'+k+'</span><b>'+v+'</b></div>').join("");
+  const earned=achievementDefs.filter(a=>state.achievements.unlocked.includes(a.id));renderAchievementCollection();
+ const titleOptions=earned.filter(a=>a.title),frameOptions=earned.filter(a=>a.frame),titleSelect=document.getElementById("profileTitleSelect"),frameSelect=document.getElementById("profileFrameSelect");titleSelect.innerHTML='<option value="">Без титула</option>'+titleOptions.map(a=>'<option value="'+a.title+'">'+a.title+'</option>').join("");frameSelect.innerHTML='<option value="">Стандартная</option>'+frameOptions.map(a=>'<option value="'+a.frame+'">'+({bronze:"Бронзовая",electric:"Электрическая",mythic:"Мифическая"}[a.frame]||a.frame)+'</option>').join("");titleSelect.value=titleOptions.some(a=>a.title===state.achievements.title)?state.achievements.title:"";frameSelect.value=frameOptions.some(a=>a.frame===state.achievements.frame)?state.achievements.frame:"";const titleEl=document.getElementById("profileTitle");titleEl.hidden=!titleSelect.value;titleEl.textContent=titleSelect.value;avatar.classList.remove("frame-bronze","frame-electric","frame-mythic");if(frameSelect.value)avatar.classList.add("frame-"+frameSelect.value);
+ document.getElementById("profileHistory").innerHTML=state.history.length?state.history.map(h=>'<div class="profile-history-row"><span class="history-dot '+(h.type||"")+'"></span><div><b>'+escapeHTML(h.title)+'</b><small>'+escapeHTML(h.detail)+'</small></div><time>'+new Date(h.time).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</time></div>').join(""):'<div class="inventory-empty">Пока нет событий. Открой кейс, попробуй апгрейд или продай предмет.</div>';
+ const league=getPlayerLeague(bruhScore());document.getElementById("profileLeaderboard").innerHTML='<div class="leaderboard-self"><span>'+league.icon+'</span><div><b>'+escapeHTML(name)+'</b><small>'+league.name+' · до следующей: '+league.next+'</small></div><strong>'+bruhScore().toLocaleString("ru-RU")+' BP</strong></div>';
+}
+
+function setAchievementFilter(filter){achievementFilter=["all","common","rare","epic","legendary"].includes(filter)?filter:"all";document.querySelectorAll("[data-ach-filter]").forEach(b=>b.classList.toggle("active",b.dataset.achFilter===achievementFilter));renderAchievementCollection()}
+
+function renderAchievementCollection(){const unlocked=state.achievements.unlocked,earned=achievementDefs.filter(a=>unlocked.includes(a.id)),pct=Math.round(earned.length/achievementDefs.length*100);document.getElementById("achievementCount").textContent=earned.length+"/"+achievementDefs.length+" открыто";document.getElementById("achievementPercent").textContent=pct+"%";document.getElementById("achievementProgressBar").style.width=pct+"%";document.getElementById("profileAchievements").innerHTML=achievementDefs.filter(a=>achievementFilter==="all"||a.rarity===achievementFilter).map(a=>{const ok=unlocked.includes(a.id),value=Math.min(a.goal,achievementValue(a)),hidden=a.secret&&!ok,label={common:"ОБЫЧНОЕ",rare:"РЕДКОЕ",epic:"ЭПИЧЕСКОЕ",legendary:"ЛЕГЕНДАРНОЕ"}[a.rarity];return '<div class="profile-achievement rarity-'+a.rarity+' '+(ok?"earned":"")+'"><span>'+(ok?"✓":hidden?"?":"◇")+'</span><div><b>'+(hidden?"Секретное достижение":a.name)+'</b><small>'+(hidden?"Открой его сам, без подсказок":a.desc+" · "+value+"/"+a.goal)+" · Награда "+a.reward.toLocaleString("ru-RU")+" ₽"+'</small></div><strong class="achievement-rarity">'+label+'</strong></div>'}).join("")||'<div class="inventory-empty">В этой категории пока нет достижений.</div>';}
+
+function renderPlayerProgression(){const level=playerLevel(),within=state.progression.xp%500,league=getPlayerLeague(bruhScore());document.getElementById("playerLevelName").textContent="Уровень "+level+" / 100";document.getElementById("playerLevelXp").textContent=level===100?"МАКСИМУМ":within+" / 500 XP";document.getElementById("playerLevelBar").style.width=(level===100?100:within/5)+"%";document.getElementById("playerLeague").textContent="Лига: "+league.name;const next=playerMilestoneLevels.find(x=>x>level);document.getElementById("playerNextReward").textContent=next?"Награда на "+next+" уровне: "+(next*20).toLocaleString("ru-RU")+" ₽":"Все награды получены"}
+
+function renderSeasonEvent(){const ev=state.seasonEvent,remaining=Math.max(0,ev.endsAt-Date.now()),days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000);document.getElementById("eventReset").textContent="Осталось "+days+" дн. "+hours+" ч.";document.getElementById("seasonEventTasks").innerHTML=eventQuestDefs.map(q=>{const progress=Math.min(q.goal,ev[q.id]||0),claimed=ev.claimed.includes(q.id),ready=progress>=q.goal;return '<div class="weekly-task '+(claimed?"is-claimed":ready?"is-ready":"")+'"><div><b>'+q.title+'</b><small>'+progress+'/'+q.goal+' · +'+q.reward.toLocaleString("ru-RU")+' ₽ · +'+q.xp+' XP</small><div class="weekly-progress"><i style="width:'+(progress/q.goal*100)+'%"></i></div></div><button data-claim-event="'+q.id+'" '+(!ready||claimed?'disabled':'')+'>'+(claimed?'✓ Получено':ready?'ЗАБРАТЬ':'В ПРОЦЕССЕ')+'</button></div>'}).join("");const done=eventQuestDefs.filter(q=>(ev[q.id]||0)>=q.goal).length;document.getElementById("eventGrandInfo").textContent=done+"/3 испытания завершено. Финальная награда: 300 ₽ + 300 XP.";const b=document.getElementById("eventGrandClaim");b.disabled=done!==3||ev.grandClaimed;b.textContent=ev.grandClaimed?"✓ ПОЛУЧЕНО":done===3?"ЗАБРАТЬ 600 ₽ + 300 XP":"ВЫПОЛНИ ВСЕ ИСПЫТАНИЯ"}
+
+function renderCollectionRewards(owned,total){const pct=total?Math.floor(owned/total*100):0;document.getElementById("collectionPercent").textContent=pct+"%";document.getElementById("collectionCount").textContent=owned+" / "+total+" предметов";const rewards=[{n:25,bc:250,xp:100},{n:50,bc:500,xp:200},{n:75,bc:1000,xp:300},{n:100,bc:2000,xp:500}];document.getElementById("collectionRewardList").innerHTML=rewards.map(r=>{const done=state.collectionRewards.includes(r.n),ready=pct>=r.n;return '<div class="weekly-task"><div><b>'+r.n+'% коллекции</b><small>Награда: +'+r.bc.toLocaleString("ru-RU")+' ₽ · +'+r.xp+' XP</small></div><button data-claim-collection="'+r.n+'" '+(!ready||done?'disabled':'')+'>'+(done?'✓ Получено':ready?'ЗАБРАТЬ':'ЗАКРЫТО')+'</button></div>'}).join("")}
+
+function renderWeeklyTasks(){if(state.weeklyTasks.week!==currentWeekKey())state.weeklyTasks={week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};const w=state.weeklyTasks,done=weeklyQuestDefs.filter(t=>(w[t.id]||0)>=t.goal).length;document.getElementById("weeklyTasksList").innerHTML=weeklyQuestDefs.map(t=>{const progress=Math.min(t.goal,w[t.id]||0),claimed=!!w.claimed[t.id],ready=progress>=t.goal;return '<div class="weekly-task '+(claimed?"is-claimed":ready?"is-ready":"")+'"><div><b>'+t.title+'</b><small>'+t.desc+' · '+progress+'/'+t.goal+'</small><div class="weekly-progress"><i style="width:'+(progress/t.goal*100)+'%"></i></div><small>Награда: +'+t.reward.toLocaleString("ru-RU")+' ₽ · +'+t.xp+' XP</small></div><button data-claim-weekly="'+t.id+'" '+(!ready||claimed?'disabled':'')+' class="'+(ready&&!claimed?'primary':'')+'">'+(claimed?'✓ Получено':ready?'ЗАБРАТЬ':'В ПРОЦЕССЕ')+'</button></div>'}).join("");const grand=done===weeklyQuestDefs.length,btn=document.getElementById("weeklyGrandClaim");document.getElementById("weeklyGrandInfo").textContent=done+'/4 заданий завершено. Бонус: 500 ₽ + 400 XP.';document.getElementById("weeklyGrandBar").style.width=(done/4*100)+'%';btn.disabled=!grand||w.grandClaimed;btn.textContent=w.grandClaimed?"✓ СУПЕРПРИЗ ПОЛУЧЕН":grand?"ЗАБРАТЬ СУПЕРПРИЗ":"ВЫПОЛНИ ВСЕ ЗАДАНИЯ";const now=new Date(),days=(7-(now.getDay()||7))%7,next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+days);next.setHours(23,59,59,999);const remaining=next.getTime()-now.getTime(),hours=Math.floor(remaining/3600000),mins=Math.floor(remaining%3600000/60000);document.getElementById("weeklyReset").textContent="Сброс через "+(days?days+" дн. ":"")+hours+" ч "+mins+" мин";}
+
+function renderPass(){renderSeasonEvent();
+ const xp=state.battlePass.xp,level=Math.min(50,Math.max(1,Math.ceil(xp/100))),progress=xp>=5000?100:xp%100;
+ document.getElementById("passLevel").textContent=xp>=5000?"МАКСИМАЛЬНЫЙ УРОВЕНЬ":"УРОВЕНЬ "+level;
+ document.getElementById("passXp").textContent=(xp>=5000?100:progress)+" / 100 XP";
+ document.getElementById("passBar").style.width=progress+"%";
+ document.getElementById("passTotalXp").textContent=xp.toLocaleString("ru-RU")+" / 5 000 XP";
+ document.getElementById("passPremiumStatus").textContent=state.battlePass.premium?"✦ PREMIUM ОТКРЫТ":"Премиум-ветка закрыта";
+ const premiumBtn=document.getElementById("passPremiumBtn");
+ premiumBtn.textContent=state.battlePass.premium?"✦ PREMIUM АКТИВЕН":"ОТКРЫТЬ PREMIUM • "+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽";
+ premiumBtn.disabled=state.battlePass.premium||state.balance<PASS_PREMIUM_PRICE;
+ const rewardNames=Array.from({length:50},(_,i)=>i<10?["Стартовый запас","Усиление баланса","Редкий дроп","Кейс-бонус","Запас монет","Эпический дроп","Большой бонус","Легендарный дроп","Крупный запас","Финальная награда"][i]:(i%10===9?"НАГРАДА МАСТЕРА":i%5===4?"СЕЗОННЫЙ БОНУС":"НАГРАДА СЕЗОНА"));
+ 
+ let claimable=0;
+ document.getElementById("passRewards").innerHTML=passFree.map((v,i)=>{
+  const freeClaimed=state.battlePass.claimedFree.includes(i),premiumClaimed=state.battlePass.claimedPremium.includes(i),unlocked=xp>=(i+1)*100;
+  if(unlocked&&!freeClaimed)claimable++;
+  if(unlocked&&state.battlePass.premium&&!premiumClaimed)claimable++;
+  const freeExclusive=seasonExclusive.free[i],premiumExclusive=seasonExclusive.premium[i];
+  const freeLabel=v?v.toLocaleString("ru-RU")+" ₽":freeExclusive?freeExclusive.name+" • ЭКСКЛЮЗИВ":"НАГРАДА";
+  const premiumLabel=passPremium[i]?passPremium[i].toLocaleString("ru-RU")+" ₽":premiumExclusive?premiumExclusive.name+" • ЭКСКЛЮЗИВ":"НАГРАДА";
+  const status=unlocked?"ДОСТУПНО":"НУЖНО "+((i+1)*100)+" XP";
+  return '<article class="pass-level '+(unlocked?"is-unlocked":"is-locked")+(unlocked&&(!freeClaimed||(state.battlePass.premium&&!premiumClaimed))?" is-claimable":"")+'"><div class="pass-level-head"><b>УРОВЕНЬ '+String(i+1).padStart(2,"0")+'</b><span>'+(unlocked?"✓ "+status:"🔒 "+status)+'</span></div><div class="pass-level-name">'+rewardNames[i]+'</div><div class="pass-reward-row"><span class="pass-free-label"><i></i><b>FREE</b><small>'+freeLabel+'</small></span><button data-pass-claim="free" data-pass-index="'+i+'" '+(!unlocked||freeClaimed?"disabled":"")+'>'+(freeClaimed?"✓ Забрано":unlocked?"Забрать":"Закрыто")+'</button></div><div class="pass-reward-row premium-row"><span class="pass-premium-label"><i></i><b>PREMIUM</b><small>'+premiumLabel+'</small></span><button data-pass-claim="premium" data-pass-index="'+i+'" '+(!unlocked||premiumClaimed||!state.battlePass.premium?"disabled":"")+'>'+(premiumClaimed?"✓ Забрано":!state.battlePass.premium?"Нужен Premium":unlocked?"Забрать":"Закрыто")+'</button></div></article>';
+ }).join("");
+ const claimAll=document.getElementById("passClaimAllBtn");
+ claimAll.disabled=claimable===0;
+ claimAll.textContent=claimable?"ЗАБРАТЬ ДОСТУПНЫЕ НАГРАДЫ ("+claimable+")":"НЕТ ДОСТУПНЫХ НАГРАД";
+ renderWeeklyTasks();
+}
+
+function renderJackpot(){const es=state.jackpot.entries,pool=jackpotPool(),total=pool.reduce((s,e)=>s+e.amount,0),mine=es.filter(e=>e.name==="Ты").reduce((s,e)=>s+e.amount,0),wheel=document.getElementById("jackpotWheel");document.getElementById("jackpotPot").textContent=total.toLocaleString("ru-RU")+" ₽";document.getElementById("jackpotChance").textContent="Твой шанс: "+(total?Math.round(mine/total*10000)/100:0)+"%";if(pool.length){const colors=["#e5b84f","#4c91d5","#a477e8","#39b98b","#e36d78","#71839d","#d58c49","#58b6c8"],parts=[];let cursor=0;pool.forEach((e,i)=>{const end=cursor+e.amount/total*360;parts.push(colors[i%colors.length]+" "+cursor.toFixed(3)+"deg "+end.toFixed(3)+"deg");cursor=end});wheel.style.background="conic-gradient("+parts.join(",")+")"}else wheel.style.background="conic-gradient(#39465b 0 25%,#202938 25% 50%,#56647a 50% 75%,#202938 75%)";document.getElementById("jackpotEntries").innerHTML=pool.length?pool.map((e,i)=>{const color=["#e5b84f","#4c91d5","#a477e8","#39b98b","#e36d78","#71839d","#d58c49","#58b6c8"][i%8],share=total?e.amount/total*100:0;return '<div class="jackpot-entry"><div class="jackpot-entry-main"><i class="jackpot-entry-dot" style="color:'+color+';background:'+color+'"></i><span>'+escapeHTML(e.name)+'<small>'+share.toFixed(1)+'% шанса</small></span></div><b>'+e.amount.toLocaleString("ru-RU")+' ₽</b></div>'}).join(""):'<p class="muted">Пока нет участников — внеси ставку, чтобы запустить раунд.</p>';const betInput=document.getElementById("jackpotBet"),betAmount=Number(betInput.value);document.getElementById("jackpotJoin").disabled=jackpotSpinning||!Number.isSafeInteger(betAmount)||betAmount<1||state.balance<betAmount||es.length>=20;betInput.disabled=jackpotSpinning;betInput.max=String(state.balance);document.getElementById("jackpotSpin").disabled=jackpotSpinning||!es.some(e=>e.name==="Ты");const difficulty=document.getElementById("jackpotDifficulty");difficulty.value=state.jackpot.difficulty;difficulty.disabled=jackpotSpinning||es.length>0;document.getElementById("jackpotHistory").innerHTML=state.jackpot.history.length?state.jackpot.history.map((h,i)=>'<div class="jackpot-history-row"><span><b>#'+(state.jackpot.history.length-i)+' · '+escapeHTML(h.winner)+'</b><small>'+escapeHTML(h.date)+' · твоя ставка: '+Number(h.mine||0).toLocaleString("ru-RU")+' ₽</small></span><strong>'+Number(h.pot).toLocaleString("ru-RU")+' ₽</strong></div>').join(""):'<p class="muted">История появится после первого розыгрыша.</p>'}
+
+function rarityName(value){return rarityLabels[value]||String(value||"").toUpperCase()}
+
+function itemArt(item){if(item.collectorItem)return collectorItemArt(item);if(item.seasonExclusive)return seasonSkinArt(item);if(item.bruhOriginal){const hue=Array.from(item.name).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%360;return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'"><span>'+item.emoji+'</span><i></i><b>BRUH</b></div>'}return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+escapeHTML(item.name)+'" loading="lazy" decoding="async" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
+
+function skinWearLabel(item){const wear=item.marketQuote?.wear;if(wear)return (wear==="Minimal Wear"?"MW · НЕМНОГО ПОНОШЕННОЕ":wear==="Field-Tested"?"FT · ПОСЛЕ ПОЛЕВЫХ":wear.toUpperCase())+(item.marketPriceStatus==="reference"?" · ОРИЕНТИР":"");if(item.seasonExclusive)return "SEASON 01";if(item.bruhOriginal)return "BRUH ORIGINAL";if(item.collectorItem)return "COLLECTOR DROP";if(item.marketPriceStatus==="out_of_stock")return "НЕТ В НАЛИЧИИ";if(item.marketPriceStatus==="needs_verification")return "ИЗНОС НЕ УТОЧНЁН";return "ИЗНОС НЕ УКАЗАН"}
+
+function skinCardBody(item,opts={}){const rarity=item.rarity||"common",name=String(item.name||"Предмет"),model=name.split("|")[0].replace(/^★\s*/,"").trim()||"CS2 ITEM",kind=item.seasonExclusive?"SEASON EXCLUSIVE":item.bruhOriginal?"BRUH ORIGINAL":item.collectorItem?(item.category==="agent"?"AGENT":"COLLECTOR ITEM"):"CS2 SKIN",status=opts.status?'<span class="bruh-skin-status">'+escapeHTML(opts.status)+'</span>':"",value=Number(opts.price??item.value)||0,price=opts.showPrice===false?"":'<div class="bruh-skin-value"><small>'+escapeHTML(opts.priceLabel||"СТОИМОСТЬ")+'</small><strong>'+Math.floor(value).toLocaleString("ru-RU")+' <i>₽</i></strong></div>',extra=opts.extra?'<div class="bruh-skin-extra">'+opts.extra+'</div>':"";return '<div class="bruh-skin-body"><div class="bruh-skin-topline"><span>'+kind+'</span><b class="bruh-skin-rarity '+rarity+'">'+escapeHTML(rarityName(rarity))+'</b></div><div class="bruh-skin-stage '+rarity+'">'+itemArt(item)+'</div><div class="bruh-skin-name-wrap"><small>'+escapeHTML(model)+'</small><strong>'+escapeHTML(name)+'</strong></div><div class="bruh-skin-badges"><span class="bruh-skin-wear">'+escapeHTML(skinWearLabel(item))+'</span>'+status+'</div>'+price+extra+'</div>'}
+
+function caseArtwork(index){
+ const t=caseThemes[index%caseThemes.length],n=String(index+1).padStart(2,"0");
+ const art={
+  crate:'<path d="M47 48 110 24 174 48 110 74Z" fill="url(#metal)" stroke="#dce6f2" stroke-opacity=".65" stroke-width="2"/><path d="M47 48 110 74V132L47 106Z" fill="'+t.b+'" stroke="#dce6f2" stroke-opacity=".5" stroke-width="2"/><path d="m110 74 64-26v58l-64 26Z" fill="url(#metal)" stroke="#dce6f2" stroke-opacity=".5" stroke-width="2"/><path d="m62 54 48 19v43l-48-19Z" fill="#111a28" stroke="'+t.a+'" stroke-width="3"/><path d="m110 73 49-20v42l-49 21Z" fill="#111a28" stroke="'+t.a+'" stroke-width="3"/><path d="M81 63v51m58-58v51M47 78l63 28 64-26" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5"/><path d="M94 88h32v18H94z" fill="'+t.a+'" stroke="#fff" stroke-opacity=".5"/><text x="110" y="101" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">BRUH</text>',
+  ammo:'<path d="M55 49h110v78H55z" rx="8" fill="url(#metal)" stroke="#dce6f2" stroke-width="2"/><path d="M49 49h122v15H49z" fill="'+t.a+'" stroke="#fff" stroke-opacity=".5"/><path d="M68 45V33h18v12m48 0V33h18v12" fill="none" stroke="#dce6f2" stroke-width="5"/><g fill="#e9c77d" stroke="#fff" stroke-opacity=".6"><path d="M76 83v-22q0-12 9-12t9 12v22z"/><path d="M101 83V56q0-12 9-12t9 12v27z"/><path d="M126 83V61q0-12 9-12t9 12v22z"/></g><path d="M65 94h90v21H65z" fill="#111a28" stroke="'+t.a+'" stroke-width="2"/><text x="110" y="108" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">AMMO</text>',
+  target:'<circle cx="110" cy="79" r="55" fill="#101722" stroke="'+t.a+'" stroke-width="8"/><circle cx="110" cy="79" r="38" fill="none" stroke="#e8eef7" stroke-width="7"/><circle cx="110" cy="79" r="20" fill="'+t.a+'" stroke="#fff" stroke-width="3"/><circle cx="110" cy="79" r="7" fill="#fff"/><path d="M110 12v27m0 80v27M43 79h27m80 0h27" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="m143 45 27-22" stroke="'+t.a+'" stroke-width="6" stroke-linecap="round"/><path d="m163 18 13 3-4 13" fill="none" stroke="'+t.a+'" stroke-width="4"/>',
+  scope:'<circle cx="110" cy="80" r="53" fill="#101722" stroke="#a9b5c8" stroke-width="9"/><circle cx="110" cy="80" r="40" fill="#17283a" stroke="'+t.a+'" stroke-width="3"/><circle cx="110" cy="80" r="23" fill="none" stroke="#d8e6f4" stroke-opacity=".7" stroke-width="2"/><path d="M110 20v47m0 26v47M50 80h47m26 0h47" stroke="'+t.a+'" stroke-width="3"/><circle cx="110" cy="80" r="6" fill="'+t.a+'"/><path d="M74 44 91 61m38 38 17 17m0-72-17 17m-38 38-17 17" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>',
+  swords:'<path d="m64 32 17-10 67 91-12 12z" fill="#dce6f2" stroke="#fff" stroke-width="2"/><path d="m156 32-17-10-67 91 12 12z" fill="#9fb4ca" stroke="#fff" stroke-width="2"/><path d="m53 111 27 27m-5-35-16 16m88-8-27 27m5-35 16 16" stroke="'+t.a+'" stroke-width="10" stroke-linecap="round"/><path d="m83 34 54 72m-54 0 54-72" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>',
+  diamond:'<path d="m110 20 57 42-57 82-57-82z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="m53 62 57 82 57-82M81 22l29 122 29-122M53 62h114" fill="none" stroke="'+t.a+'" stroke-width="3"/><path d="m110 20 29 2 28 40-57 82-57-82 28-40z" fill="#fff" fill-opacity=".08"/>',
+  knife:'<path d="m105 20 37 75-24 22-33-83z" fill="url(#metal)" stroke="#fff" stroke-width="2"/><path d="m85 34 33 83-16 13-38-25z" fill="'+t.a+'" stroke="#fff" stroke-width="2"/><path d="m67 104 31 27-16 15-31-27z" fill="#1a2433" stroke="#d9e3ef" stroke-width="3"/><path d="m118 117 21 21m-32-14 21 21" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m105 20 37 75-24 22" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>',
+  crown:'<path d="m42 54 34 28 34-51 34 51 34-28-13 78H55z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="M55 111h110v21H55z" fill="'+t.a+'" stroke="#fff" stroke-width="2"/><circle cx="42" cy="51" r="9" fill="#fff"/><circle cx="110" cy="27" r="10" fill="#fff"/><circle cx="178" cy="51" r="9" fill="#fff"/><path d="m76 82 34 29 34-29" fill="none" stroke="'+t.a+'" stroke-width="5"/>',
+  pistol:'<path d="M38 52h131l13 17-15 17h-45l-9 47H82l3-48H57z" fill="url(#metal)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M83 85h38l-8 43H84z" fill="'+t.b+'" stroke="'+t.a+'" stroke-width="3"/><path d="M42 59h117m-82 14h43" stroke="#fff" stroke-opacity=".6" stroke-width="4"/><path d="M150 52v-9h22v9" fill="none" stroke="'+t.a+'" stroke-width="4"/>',
+  medal:'<path d="m77 18 33 42 33-42 17 10-24 54H84L60 28z" fill="'+t.a+'" stroke="#fff" stroke-width="2"/><circle cx="110" cy="91" r="43" fill="url(#metal)" stroke="#fff" stroke-width="4"/><circle cx="110" cy="91" r="30" fill="'+t.b+'" stroke="#f8d77d" stroke-width="3"/><path d="m110 65 8 17 19 3-14 13 4 19-17-9-17 9 4-19-14-13 19-3z" fill="#f8d77d"/><path d="M91 130 82 151l28-11 28 11-9-21" fill="'+t.a+'" stroke="#fff" stroke-width="2"/>',
+  mask:'<path d="M55 48q55-38 110 0l-7 56q-48 54-96 0z" fill="url(#metal)" stroke="#dce6f2" stroke-width="3"/><path d="M67 71q19-15 38 0l-7 16H74zm48 0q19-15 38 0l-7 16h-24z" fill="#090e17" stroke="'+t.a+'" stroke-width="3"/><path d="M91 111h38l-7 17h-24z" fill="#090e17" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M55 55 38 43m127 12 17-12" stroke="'+t.a+'" stroke-width="6" stroke-linecap="round"/>',
+  dagger:'<path d="m110 15 27 77-27 35-27-35z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="m110 15 0 112m-27-35 54 0" stroke="'+t.a+'" stroke-width="3"/><path d="m110 127 0 20m-17-10h34" stroke="#d7e1ed" stroke-width="9" stroke-linecap="round"/><path d="m96 136 14-9 14 9-14 11z" fill="'+t.a+'" stroke="#fff" stroke-width="2"/>',
+  gem:'<path d="m72 27 76 0 35 42-73 75-73-75z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="m72 27 38 117 38-117m-111 42h146M72 27l-35 42m111-42 35 42" fill="none" stroke="'+t.a+'" stroke-width="4"/><path d="m110 144-73-75 146 0z" fill="#fff" fill-opacity=".1"/>',
+  crest:'<path d="M110 18 166 42v42q-8 40-56 62Q62 124 54 84V42z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="M110 35 151 52v30q-7 29-41 47Q76 111 69 82V52z" fill="#451722" stroke="'+t.a+'" stroke-width="4"/><path d="M85 76 99 62l11 12 11-12 14 14-8 28h-34z" fill="'+t.a+'" stroke="#fff" stroke-width="2"/><circle cx="110" cy="88" r="8" fill="#fff"/>',
+  trophy:'<path d="M80 25h60v34q0 43-30 52-30-9-30-52z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="M80 39H52q-4 35 29 42m59-42h28q4 35-29 42" fill="none" stroke="'+t.a+'" stroke-width="10"/><path d="M110 111v22m-28 9h56v-9H82z" fill="'+t.a+'" stroke="#fff" stroke-width="3"/><path d="m110 43 7 15 17 2-13 12 4 17-15-9-15 9 4-17-13-12 17-2z" fill="#fff" fill-opacity=".85"/>',
+  ingot:'<path d="m49 72 24-38h74l24 38-14 64H63z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="m49 72 61 24 61-24m-61 24v40" fill="none" stroke="'+t.a+'" stroke-width="4"/><path d="m73 34 37 62 37-62" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><text x="110" y="119" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">999</text>',
+  emperor:'<path d="m48 50 31 21 31-39 31 39 31-21-9 44H57z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="M63 97h94v44H63z" fill="'+t.b+'" stroke="'+t.a+'" stroke-width="3"/><path d="M75 100v36m23-36v36m24-36v36m23-36v36" stroke="#e8d59c" stroke-width="8"/><path d="M55 143h110" stroke="#fff" stroke-width="5"/><circle cx="110" cy="31" r="8" fill="#fff"/>',
+  dragon:'<path d="M44 111q10-40 48-43l-8-25 34 14 20-28 5 35q35 12 39 48l-26-8-10 25-23-15-24 20-9-25-25 8z" fill="url(#metal)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="m84 66-21-30 39 13m26 4 27-30-4 42" fill="'+t.a+'" stroke="#fff" stroke-width="3"/><circle cx="137" cy="79" r="5" fill="#fff"/><path d="m153 95 25 7-22 8" fill="none" stroke="'+t.a+'" stroke-width="5"/>',
+  vault:'<circle cx="110" cy="83" r="62" fill="url(#metal)" stroke="#fff" stroke-width="5"/><circle cx="110" cy="83" r="47" fill="#111a27" stroke="'+t.a+'" stroke-width="5"/><circle cx="110" cy="83" r="31" fill="none" stroke="#d8e2ef" stroke-width="6"/><circle cx="110" cy="83" r="10" fill="'+t.a+'"/><path d="M110 36v94m-47-47h94m-80-33 66 66m0-66-66 66" stroke="#dce6f2" stroke-width="5" stroke-linecap="round"/><path d="M110 21v18m0 88v18M48 83h18m88 0h18" stroke="'+t.a+'" stroke-width="7"/>',
+  gift:'<path d="M45 70h130v70H45z" fill="url(#metal)" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><path d="M38 57h144v22H38z" fill="'+t.a+'" stroke="#fff" stroke-opacity=".65" stroke-width="2"/><path d="M99 57c-32-5-42-34-22-37 18-3 29 20 33 37m-9 0c32-5 42-34 22-37-18-3-29 20-33 37" fill="none" stroke="#ffe8a6" stroke-width="9"/><path d="M101 80h18v60h-18z" fill="#ffe5a0"/><path d="M45 105h130" stroke="#ffe5a0" stroke-width="5"/><circle cx="110" cy="111" r="13" fill="#f8d77b" stroke="#fff" stroke-width="2"/><path d="M110 100v22m-11-11h22" stroke="#9d273e" stroke-width="4"/><path d="M52 48l8-18 8 18m96 0 8-18 8 18" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>',
+  snowglobe:'<circle cx="110" cy="78" r="61" fill="url(#metal)" stroke="#d9f6ff" stroke-width="4"/><path d="M53 93q57 24 114 0v28q-57 28-114 0z" fill="#eafaff" fill-opacity=".85"/><path d="M75 110l35-55 35 55z" fill="#164b72" stroke="#d9f6ff" stroke-width="3"/><path d="M110 55v55M92 83h36" stroke="#d9f6ff" stroke-width="3"/><path d="M65 45l5-8m80 18 7-8M83 29l3-7m43 12 4-9m-3 67 5-7" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M68 135h84l-8 12H76z" fill="'+t.a+'" stroke="#d9f6ff" stroke-width="2"/><path d="M80 143h60" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' ,
+  blackdiamond:'<path d="m110 13 37 25 42 31-79 82-79-82 42-31z" fill="url(#metal)" stroke="#fff" stroke-width="3"/><path d="m73 38 37 113 37-113m-79 31h84M31 69l79 82 79-82" fill="none" stroke="'+t.a+'" stroke-width="4"/><path d="m110 13 37 25-37 31-37-31z" fill="#fff" fill-opacity=".16"/><path d="m31 69 42-31 37 31 37-31 42 31" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>'
+ };
+ return '<div class="case-visual" style="--case-a:'+t.a+';--case-b:'+t.b+'"><div class="case-visual-glow"></div><svg viewBox="0 0 220 160" role="img" aria-label="'+(cases[index]?.name||"Кейс "+n)+'"><defs><linearGradient id="metal'+n+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3f6fb"/><stop offset=".35" stop-color="'+t.a+'"/><stop offset="1" stop-color="'+t.b+'"/></linearGradient><radialGradient id="shine'+n+'"><stop stop-color="'+t.a+'" stop-opacity=".45"/><stop offset="1" stop-color="'+t.b+'" stop-opacity="0"/></radialGradient></defs><ellipse cx="110" cy="145" rx="65" ry="9" fill="#000" opacity=".35"/><circle cx="110" cy="78" r="68" fill="url(#shine'+n+')"/><g filter="drop-shadow(0 8px 7px #0009)">'+art[t.kind].replaceAll("url(#metal)","url(#metal"+n+")")+'</g><path d="M22 30h18m-9-9v18m148 86h18m-9-9v18" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/></svg><span class="case-visual-tag">'+t.tag+' <b>'+n+'</b></span></div>';
+}
+
+function renderInventory(){
+ const query=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase(),sort=document.getElementById("inventorySort")?.value||"new";
+ inventorySelection=new Set([...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length));
+ let rows=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>x.item&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(query));
+ if(sort==="price-desc")rows.sort((a,b)=>b.item.value-a.item.value);else if(sort==="price-asc")rows.sort((a,b)=>a.item.value-b.item.value);else if(sort==="name")rows.sort((a,b)=>a.item.name.localeCompare(b.item.name,"ru"));else rows.sort((a,b)=>b.index-a.index);
+ const root=document.getElementById("inventoryList");root.className="bruh-skin-grid inventory-skin-grid";
+ root.innerHTML=rows.length?rows.map(({index,item})=>'<article class="bruh-skin-card inventory-skin-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'<div class="bruh-skin-actions"><label class="bruh-skin-select"><input type="checkbox" '+(item.seasonExclusive?"disabled":"")+' '+(inventorySelection.has(index)?"checked":"")+' onchange="toggleInventorySelection('+index+',this.checked)"><span>ВЫБРАТЬ</span></label><div class="bruh-skin-action-buttons"><button type="button" class="inventory-details-btn" onclick="openInventoryItem('+index+')">СВЕДЕНИЯ</button><button type="button" class="sell-btn" '+(item.seasonExclusive?'disabled title="Сезонный эксклюзив нельзя продать"':'')+' onclick="sellItem('+index+')">ПРОДАТЬ</button></div></div></article>').join(""):'<div class="inventory-empty">'+(state.inventory.length?"Ничего не найдено по этому фильтру.":"Пока пусто. Открой первый кейс!")+'</div>';
+ updateInventoryActions();
+}
+
+function updateInventoryActions(){
+ const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
+ const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
+ const selectedItems=selected.map(i=>catalog[state.inventory[i]]).filter(Boolean),selectedValue=selectedItems.reduce((sum,item)=>sum+item.value,0),selectedPayout=selectedItems.reduce((sum,item)=>sum+Math.floor(item.value),0);if(info)info.textContent="Выбрано: "+count+" · оценка "+selectedValue.toLocaleString("ru-RU")+" ₽ · продажа "+selectedPayout.toLocaleString("ru-RU")+" ₽";
+ if(sell)sell.disabled=count===0||caseOpening||upgradeRunning;
+ if(clear)clear.disabled=count===0;
+ const allBtn=document.getElementById("inventorySelectAll");if(allBtn){const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));allBtn.textContent=allVisible?"СНЯТЬ ВЫБОР":"ВЫБРАТЬ ВСЁ";allBtn.disabled=visible.length===0||caseOpening||upgradeRunning;}
+ const ids=selected.map(i=>state.inventory[i]),rarities=ids.map(id=>catalog[id]?.rarity),same=rarities.length>0&&rarities.every(r=>r===rarities[0]);
+ const next={rare:"epic",epic:"legend",legend:"mythic"}[rarities[0]],stake=ids.reduce((sum,id)=>sum+(catalog[id]?.value||0),0),cap=Math.floor(stake*.95);
+ const pool=next?catalog.filter(x=>x.rarity===next&&!x.seasonExclusive&&x.value<=cap):[];
+ const eligible=same&&count===5&&!!next&&pool.length>0;
+ const minimum=next?Math.min(...catalog.filter(x=>x.rarity===next&&!x.seasonExclusive).map(x=>x.value)):0;
+ const countEl=document.getElementById("contractCount"),fill=document.getElementById("contractProgressFill"),infoEl=document.getElementById("contractInfo"),btn=document.getElementById("contractBtn");
+ if(countEl)countEl.textContent=count+" / 5";
+ if(fill)fill.style.width=Math.min(100,count/5*100)+"%";
+ if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Суммарная стоимость слишком мала. Нужно минимум "+Math.ceil(minimum/.95).toLocaleString("ru-RU")+" ₽.": "Готово! Пул результата ограничен "+cap.toLocaleString("ru-RU")+" ₽ (95% стоимости ставки).";
+ if(btn)btn.disabled=!eligible||caseOpening||upgradeRunning;
+}
+
+function renderBruhPriceRegister(){
+ const root=document.getElementById("bruhPriceRegisterBody");if(!root)return;
+ const list=catalog.filter(item=>item&&item.marketPriceStatus&&!item.bruhOriginal&&!item.seasonExclusive&&!item.collectorItem);
+ const rows=list.map((item,index)=>{
+  const q=item.marketQuote,price=Math.floor(Number(item.value)||0);
+  const status=item.marketPriceStatus==="verified"&&q?'<span style="color:#36c98b">'+escapeHTML(q.source||"Проверено")+' · '+escapeHTML(q.wear||"")+'</span>':item.marketPriceStatus==="reference"&&q?'<span style="color:#e6ad58">Ориентир · фаза не уточнена</span>':item.marketPriceStatus==="out_of_stock"?'<span style="color:#e6ad58">Нет в наличии</span>':'<span style="color:#aab4c3">Нужна точная проверка</span>';
+  const source=q?'<a href="'+escapeHTML(q.url)+'" target="_blank" rel="noopener" style="color:#8fc7ff">Источник</a>':'—';
+  const note=q?.note?'<small style="display:block;max-width:280px;white-space:normal;color:#aab4c3">'+escapeHTML(q.note)+'</small>':"";
+  return '<tr><td style="padding:7px;border-bottom:1px solid #ffffff14">'+(index+1)+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14;white-space:nowrap">'+escapeHTML(item.name)+note+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14;text-align:right;white-space:nowrap">'+price.toLocaleString("ru-RU")+' ₽</td><td style="padding:7px;border-bottom:1px solid #ffffff14;white-space:nowrap">'+status+'</td><td style="padding:7px;border-bottom:1px solid #ffffff14">'+source+'</td></tr>';
+ }).join("");
+ const verified=list.filter(x=>x.marketPriceStatus==="verified"&&x.marketQuote).length,reference=list.filter(x=>x.marketPriceStatus==="reference"&&x.marketQuote).length;
+ root.innerHTML='<div style="font-size:12px;color:#aab4c3;margin:10px 0">Подтверждённые котировки: '+verified+' / '+list.length+' · ориентировочные цены: '+reference+'. Неуточнённые фазы и товары без наличия не выдаются за точные котировки.</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="padding:7px;text-align:left">№</th><th style="padding:7px;text-align:left">Предмет</th><th style="padding:7px;text-align:right">Цена</th><th style="padding:7px;text-align:left">Статус / износ</th><th style="padding:7px;text-align:left">Ссылка</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+
+function renderMarket(){
+ const listings=state.market.listings,sort=document.getElementById("marketSort")?.value||"new",rarity=document.getElementById("marketRarity")?.value||"all";
+ const filtered=listings.filter(l=>rarity==="all"||catalog[l.itemId]?.rarity===rarity);
+ const sorted=[...filtered].sort((a,b)=>sort==="cheap"?a.price-b.price:sort==="expensive"?b.price-a.price:b.id-a.id);
+ document.getElementById("marketBalance").textContent=state.balance.toLocaleString("ru-RU")+" ₽";
+ const sel=document.getElementById("marketItem"),old=sel.value,oldIndex=old===""?-1:Number(old),oldItemId=Number.isInteger(oldIndex)&&oldIndex>=0?state.inventory[oldIndex]:null;
+ sel.innerHTML='<option value="">Выбери предмет</option>'+state.inventory.map((id,i)=>({id,i})).filter(x=>!catalog[x.id].seasonExclusive).map(({id,i})=>'<option value="'+i+'">'+escapeHTML(catalog[id].name)+' — '+catalog[id].value.toLocaleString("ru-RU")+' ₽</option>').join("");
+ if(oldItemId!==null&&oldItemId!==undefined&&state.inventory[oldIndex]===oldItemId)sel.value=old;else sel.value="";
+ document.getElementById("marketListBtn").disabled=!state.inventory.some(id=>!catalog[id].seasonExclusive);
+  updateMarketPriceLimit();
+ document.getElementById("marketCount").textContent=rarity==="all"?listings.length+" предложений":"Показано "+sorted.length+" из "+listings.length+" лотов";
+ document.getElementById("marketListings").innerHTML=sorted.length?sorted.map(l=>{const item=catalog[l.itemId],own=l.owner==="player";return '<article class="bruh-skin-card market-card rarity-'+item.rarity+'">'+skinCardBody(item,{price:l.price,priceLabel:"ЦЕНА ЛОТА",status:own?"МОЙ ЛОТ":l.owner==="bot"?"ПРЕДЛОЖЕНИЕ БОТА":"ОТ ИГРОКА"})+'<div class="market-seller">Продавец: '+escapeHTML(l.seller)+'</div><button type="button" class="bruh-skin-market-action '+(own?'':'primary')+'" '+(own?'disabled':'')+' onclick="buyMarketListing('+l.id+')">'+(own?'ТВОЙ ЛОТ':'КУПИТЬ')+'</button></article>'}).join(""):'<div class="market-empty">'+(listings.length?'В этой редкости пока нет лотов. Попробуй другой фильтр.':'Пока нет объявлений. Выставь первый скин!')+'</div>'
+ const mine=listings.filter(l=>l.owner==="player");
+ document.getElementById("marketOwnListings").innerHTML=mine.length?mine.map(l=>{const item=catalog[l.itemId],offer=marketBotOffer(item,l.price);return '<div class="market-own-row"><span><b>'+escapeHTML(item.name)+'</b><small>Цена лота: '+l.price.toLocaleString("ru-RU")+' ₽ · выплата бота: '+offer.toLocaleString("ru-RU")+' ₽ (без комиссии)</small></span><div class="market-own-actions"><button class="primary" onclick="sellMarketListingToBot('+l.id+')">🤖 ПРОДАТЬ БОТУ</button><button onclick="cancelMarketListing('+l.id+')">СНЯТЬ ЛОТ</button></div></div>'}).join(""):'<p class="muted">У тебя пока нет активных объявлений.</p>';
+ renderBruhPriceRegister();
+}
+
+function render(){
+ const catalogCountTag=document.getElementById("catalogCountTag"),caseCountTag=document.getElementById("caseCountTag");if(catalogCountTag)catalogCountTag.textContent="✦ "+catalog.length+" предметов";if(caseCountTag)caseCountTag.textContent="◈ "+cases.length+" кейсов";
+ const caseGrid=document.getElementById("caseGrid");if(caseGrid){caseGrid.innerHTML=cases.map((c,i)=>`<div class="card case-card case-tone-${i%4} ${i>=20?"winter-case-card":""}"><div class="case-card-top"><span class="case-index">${i>=20?"❄️ WINTER EVENT":"CASE / "+String(i+1).padStart(2,"0")}</span><span class="case-mark">${i>=20?"✦ LIMITED":"✦ DROP"}</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>₽</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><div class="case-drops">${c.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,4).map(d=>`<span class="drop-chip">${d.weight}%</span>`).join("")}</div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`).join("");}
+ document.getElementById("cases").classList.remove("case-view-active");
+ document.getElementById("balance").textContent=state.balance.toLocaleString("ru-RU");
+ const heroArt=document.getElementById("heroSkinArt");if(heroArt&&catalog[35])heroArt.innerHTML=itemArt(catalog[35]);
+ const inventoryValue=state.inventory.reduce((sum,id)=>sum+catalog[id].value,0);document.getElementById("inventorySummary").textContent=state.inventory.length+" шт. • оценка "+inventoryValue.toLocaleString("ru-RU")+" ₽";document.getElementById("statItems").textContent=state.inventory.length;document.getElementById("statValue").textContent=inventoryValue.toLocaleString("ru-RU")+" ₽";document.getElementById("statBalance").textContent=state.balance.toLocaleString("ru-RU")+" ₽";
+ renderInventory();renderProfile();renderPass();renderJackpot();renderMarket();
+ const ownedCounts=new Array(catalog.length).fill(0);state.inventory.forEach(id=>{if(ownedCounts[id]!==undefined)ownedCounts[id]++});
+ const uniqueOwned=state.collectionSeen.length;renderCollectionRewards(uniqueOwned,catalog.length);document.getElementById("collectionGrid").innerHTML=catalog.map((x,i)=>{const seen=state.collectionSeen.includes(i);return '<article class="bruh-skin-card collection-skin-card rarity-'+x.rarity+' '+(seen?"collection-owned":"collection-locked")+'">'+skinCardBody(x,{status:seen?"НАЙДЕН":"ЕЩЁ НЕ ОТКРЫТ",extra:"В ИНВЕНТАРЕ: "+ownedCounts[i]})+'</article>'}).join("");
+ const opts=state.inventory.map((x,i)=>`<option value="${i}">${catalog[x].name} — ${catalog[x].value} ₽</option>`).join("");
+ const oldSource=document.getElementById("upgradeItem").value,oldTarget=document.getElementById("targetItem").value;
+ document.getElementById("upgradeItem").innerHTML=opts||"<option value=''>Нет предметов</option>";
+ document.getElementById("targetItem").innerHTML=`<option value="">Сначала выбери подходящий дроп</option>`+catalog.map((x,i)=>`<option value="${i}">${x.name} — ${x.value} ₽</option>`).join("");
+ if(oldSource!==""&&Number(oldSource)<state.inventory.length)document.getElementById("upgradeItem").value=oldSource;
+ if(oldTarget!=="")document.getElementById("targetItem").value=oldTarget;
+ renderUpgradePanels();
+ document.getElementById("dailyBtn").disabled=state.lastDaily===new Date().toDateString();
+ const tasks=[{id:"opens",title:"Открой 2 кейса",desc:"Прокрути рулетку и забери дроп",goal:2,reward:50,xp:50},{id:"upgrades",title:"Проведи 1 апгрейд",desc:"Попробуй улучшить любой предмет",goal:1,reward:75,xp:75},{id:"sells",title:"Продай 1 предмет",desc:"Освободи место в инвентаре",goal:1,reward:50,xp:25}];
+ const tasksDone=tasks.filter(t=>state.dailyTasks[t.id]>=t.goal).length;
+ document.getElementById("dailyTasksList").innerHTML=tasks.map(t=>{const progress=Math.min(t.goal,state.dailyTasks[t.id]||0),claimed=!!state.dailyTasks.claimed[t.id],ready=progress>=t.goal;return '<div class="daily-task '+(claimed?"is-claimed":ready?"is-ready":"")+'"><div class="daily-task-info"><b>'+t.title+' • +'+t.reward+' ₽ · +'+t.xp+' XP</b><small>'+t.desc+' · '+progress+'/'+t.goal+'</small><div class="daily-task-progress"><span style="width:'+(progress/t.goal*100)+'%"></span></div></div><button class="'+(ready&&!claimed?'primary':'')+'" data-claim-task="'+t.id+'" '+(!ready||claimed?'disabled':'')+'>'+(claimed?'Получено':ready?'Забрать':'В процессе')+'</button></div>'}).join("");
+ document.getElementById("dailyTasksSummary").textContent=tasksDone+"/"+tasks.length+" заданий выполнено сегодня.";
+
+ document.getElementById("refCode").textContent="BRUH"+String((window.Telegram?.WebApp?.initDataUnsafe?.user?.id)||"PLAYER").slice(-6);
+ updateChance();
+}
+
+function renderUpgradeHistory(){
+ const el=document.getElementById("upgradeHistory");if(!el)return;
+ const rows=state.history.filter(h=>h.type==="win"||h.type==="loss").slice(0,5);
+ el.innerHTML=rows.length?'<div style="font-weight:800;color:#dce5f2;padding:4px 8px 7px">ПОСЛЕДНИЕ АПГРЕЙДЫ</div>'+rows.map(h=>'<div class="upgrade-history-row"><span><b>'+escapeHTML(h.title)+'</b><br><small>'+escapeHTML(h.detail)+'</small></span><small>'+new Date(h.time).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+'</small></div>').join(""):'<div class="upgrade-history-row">Здесь появятся результаты твоих апгрейдов.</div>';
+}
+
+function renderUpgradePanels(){
+ const sg=document.getElementById("upgradeSourceGrid"),tg=document.getElementById("upgradeTargetGrid"),ss=document.getElementById("upgradeItem"),ts=document.getElementById("targetItem");
+ const selected=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive);
+ const si=selected.length?String(selected[0]):"",ti=ts.value;
+ const q=(document.getElementById("upgradeTargetSearch").value||"").toLowerCase().trim();
+ const batch=Number(document.getElementById("upgradeBatchSize").value||1);
+ document.getElementById("upgradeSourceCount").textContent=state.inventory.length+" предметов";
+ sg.innerHTML=state.inventory.length?state.inventory.map((id,n)=>{const x=catalog[id],checked=upgradeSourceSelection.has(n);if(x.seasonExclusive)return '<button type="button" class="bruh-skin-card upgrade-choice rarity-'+x.rarity+'" disabled title="Сезонный эксклюзив защищён от расходования в апгрейде">'+skinCardBody(x,{status:"SEASON EXCLUSIVE"})+'</button>';return '<button type="button" class="bruh-skin-card upgrade-choice rarity-'+x.rarity+' '+(checked?"selected":"")+'" onclick="selectUpgradeSource('+n+')">'+skinCardBody(x,{status:checked?"В СТАВКЕ":"ДОБАВИТЬ В СТАВКУ"})+'</button>'}).join(""):'<div class="inventory-empty">Инвентарь пуст. Сначала открой кейс.</div>';
+ const maxValue=selected.length?Math.max(...selected.map(i=>catalog[state.inventory[i]].value)):0;
+ const rarity=document.getElementById("upgradeTargetRarity").value;
+ const minTargetValue=Math.ceil(maxValue*upgradeMultiplier);
+ const list=selected.length?catalog.map((x,id)=>({x,id})).filter(o=>!o.x.seasonExclusive&&o.x.value>=minTargetValue&&(rarity==="all"||o.x.rarity===rarity)&&o.x.name.toLowerCase().includes(q)).sort((a,b)=>a.x.value-b.x.value||a.x.name.localeCompare(b.x.name,"ru")):[];
+ document.getElementById("upgradeTargetCount").textContent=selected.length?(list.length+" дропов · от "+minTargetValue.toLocaleString("ru-RU")+" ₽"):"Сначала выбери ставку";
+ document.getElementById("upgradeMultiplierHint").textContent=selected.length?"Выбери дроп от "+minTargetValue.toLocaleString("ru-RU")+" ₽ — это ×"+upgradeMultiplier+" от самой дорогой ставки.":"Сначала выбери скин из инвентаря. Покажу только дропы от ×"+upgradeMultiplier+" его стоимости.";
+ tg.innerHTML=selected.length?list.map(o=>'<button type="button" class="bruh-skin-card upgrade-choice rarity-'+o.x.rarity+' '+(String(o.id)===ti?"selected":"")+'" onclick="selectUpgradeTarget('+o.id+')">'+skinCardBody(o.x,{status:"ЦЕЛЬ ×"+upgradeMultiplier})+'</button>').join("")||'<div class="inventory-empty">Нет дропов от '+minTargetValue.toLocaleString("ru-RU")+' ₽. Выбери меньший коэффициент или другую редкость.</div>':'<div class="inventory-empty">Сначала выбери исходный скин. Здесь появятся дропы, подходящие под выбранный коэффициент.</div>';
+ document.getElementById("upgradeBatchHint").textContent="Выбрано "+selected.length+" из "+batch+" • "+(selected.length===batch?"готово к запуску":"нужно выбрать "+Math.max(0,batch-selected.length)+" предмет(а)");
+ document.getElementById("upgradeItem").value=si;
+}
+
+function updateChance(){
+ const targetSelect=document.getElementById("targetItem"),chanceLine=document.getElementById("chance"),selected=[...upgradeSourceSelection].filter(i=>i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive),batch=Number(document.getElementById("upgradeBatchSize").value||1);
+ const btn=document.getElementById("upgradeBtn");
+ if(!selected.length){
+  [...targetSelect.options].forEach(option=>{if(option.value===""){option.disabled=false;return}option.disabled=!!catalog[Number(option.value)]?.seasonExclusive});
+  chanceLine.textContent="Выбери предметы для апгрейда";
+  document.getElementById("upgradeChanceBig").textContent="—%";const insuranceHint=document.getElementById("upgradeInsuranceHint");if(insuranceHint)insuranceHint.textContent="15% шанс спасти предмет при проигрыше. Цена зависит от ставки и шанса победы.";btn.disabled=true;renderUpgradePanels();return;
+ }
+ const maxValue=Math.max(...selected.map(i=>catalog[state.inventory[i]].value));
+ const rarityFilter=document.getElementById("upgradeTargetRarity").value;
+ [...targetSelect.options].forEach(option=>{if(option.value===""){option.disabled=false;return}const target=catalog[Number(option.value)];option.disabled=!target||!!target.seasonExclusive||target.value<maxValue*upgradeMultiplier||(rarityFilter!=="all"&&target.rarity!==rarityFilter)});
+ if(targetSelect.value!==""&&targetSelect.options[targetSelect.selectedIndex]?.disabled)targetSelect.value="";
+ const ti=targetSelect.value===""?-1:Number(targetSelect.value),targetOption=targetSelect.value!==""?targetSelect.options[targetSelect.selectedIndex]:null,chances=targetOption&&!targetOption.disabled?selected.map(i=>getUpgradeChance(i,ti)):[];
+ const chance=chances.length===selected.length&&chances.length?chances[0]:null;
+ const low=chances.length?Math.min(...chances):0,high=chances.length?Math.max(...chances):0;
+ chanceLine.textContent=chance===null?(selected.length===batch?"Выбери подходящий дроп из списка справа.":"Выбери "+batch+" исходных предмет(а), затем дроп из списка справа."):"Выбран дроп ×"+upgradeMultiplier+" • шанс: "+(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high))+" • шанс рассчитан по фактической цене выбранного дропа."; 
+ document.getElementById("upgradeChanceBig").textContent=chance===null?"—%":(low===high?formatUpgradeChance(low):formatUpgradeChance(low)+"–"+formatUpgradeChance(high));
+ const insuranceHint=document.getElementById("upgradeInsuranceHint");
+ if(insuranceHint){if(chance===null||chances.length!==selected.length)insuranceHint.textContent="Выбери исходные предметы и цель, чтобы рассчитать цену.";else{const fee=Math.ceil(selected.reduce((sum,index,position)=>sum+catalog[state.inventory[index]].value*.15*(1-chances[position]/100)*1.10,0));insuranceHint.textContent="15% шанс спасти каждый проигравший предмет · страховка: "+fee.toLocaleString("ru-RU")+" ₽."}}
+ btn.disabled=chance===null||selected.length!==batch||upgradeRunning;
+ renderUpgradePanels();
+}
+
+function bruhFeedback(message,kind="success"){let el=document.getElementById("bruhActionToast");if(!el){el=document.createElement("div");el.id="bruhActionToast";el.className="bruh-action-toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}el.textContent=message;el.dataset.kind=kind;el.classList.remove("visible");void el.offsetWidth;el.classList.add("visible");clearTimeout(window.__bruhToastTimer);window.__bruhToastTimer=setTimeout(()=>el.classList.remove("visible"),2100)}
+
+function playCaseSound(kind="tick",speed=0,rarity="common"){
+ if(!soundEnabled)return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  audioContext=audioContext||new AudioCtx();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const now=audioContext.currentTime,fast=Math.max(0,Math.min(1,speed/2));
+  const profiles={common:{tones:[440,554],type:"sine",duration:.24,volume:.085},rare:{tones:[523,659,784],type:"sine",duration:.34,volume:.095},epic:{tones:[587,740,880],type:"triangle",duration:.42,volume:.105},legend:{tones:[659,831,988,1318],type:"sine",duration:.58,volume:.12},mythic:{tones:[784,988,1175,1568],type:"sine",duration:.72,volume:.13}};
+  const profile=profiles[rarity]||profiles.common;
+  const tones=kind==="win"?profile.tones:kind==="land"?[rarity==="mythic"?196:rarity==="legend"?220:rarity==="epic"?247:294,rarity==="mythic"?392:rarity==="legend"?440:rarity==="epic"?494:587]:kind==="open"?[180,260]:[210+fast*260,300+fast*300];
+  const duration=kind==="tick"?.045:kind==="land"?.42:kind==="win"?profile.duration:.32;
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);
+  osc.type=kind==="tick"?"triangle":kind==="win"?profile.type:"sine";
+  osc.frequency.setValueAtTime(tones[0],now);
+  if(tones.length>1)osc.frequency.exponentialRampToValueAtTime(tones[tones.length-1],now+duration*.72);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="tick"?.025+fast*.025:kind==="land"?.085:kind==="win"?profile.volume:.11,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.start(now);osc.stop(now+duration+.01);
+  if((kind==="win"||kind==="land")&&(rarity==="legend"||rarity==="mythic")){const sub=audioContext.createOscillator(),subGain=audioContext.createGain();sub.type="sine";sub.frequency.setValueAtTime(rarity==="mythic"?110:146.83,now);sub.connect(subGain);subGain.connect(audioContext.destination);subGain.gain.setValueAtTime(.0001,now);subGain.gain.exponentialRampToValueAtTime(.055,now+.025);subGain.gain.exponentialRampToValueAtTime(.0001,now+.48);sub.start(now);sub.stop(now+.5)}
+ }catch(e){}
+}
+
+function syncMediaToggles(){
+ const soundBtn=document.getElementById("soundToggle"),vibrationBtn=document.getElementById("vibrationToggle"),motionBtn=document.getElementById("motionToggle");
+ soundBtn.textContent=soundEnabled?"🔊 Звук: ВКЛ":"🔇 Звук: ВЫКЛ";soundBtn.title=soundEnabled?"Звук включён":"Звук выключен";soundBtn.setAttribute("aria-pressed",String(soundEnabled));
+ vibrationBtn.textContent=vibrationEnabled?"📳 Вибрация: ВКЛ":"📴 Вибрация: ВЫКЛ";vibrationBtn.title=vibrationEnabled?"Вибрация включена":"Вибрация выключена";vibrationBtn.setAttribute("aria-pressed",String(vibrationEnabled));
+ document.body.classList.toggle("bruh-lite-fx",liteEffectsEnabled);motionBtn.textContent=liteEffectsEnabled?"✨ FX: LITE":"✨ FX";motionBtn.title=liteEffectsEnabled?"Упрощённые декоративные эффекты":"Полные эффекты включены";motionBtn.setAttribute("aria-pressed",String(!liteEffectsEnabled));
+}
+
+function makeReelItem(id){const x=catalog[id];return `<div class="reel-item ${x.rarity}"><div class="reel-rarity-bar"></div><div class="reel-art">${itemArt(x)}</div><small>${x.name}</small><b class="reel-price">${x.value.toLocaleString("ru-RU")} ₽</b></div>`;}
+
+function playReelTicks(track,reelWindow,duration){return new Promise(resolve=>{const first=track.children[0],second=track.children[1];if(!first||!second){resolve();return}const step=second.offsetLeft-first.offsetLeft,base=first.offsetLeft+first.offsetWidth/2,center=reelWindow.clientWidth/2,last={x:0,time:0,index:-1};let start=0,raf=0;const frame=time=>{if(!start)start=time;const elapsed=time-start,transform=getComputedStyle(track).transform;let x=0;try{x=transform&&transform!=="none"?new DOMMatrixReadOnly(transform).m41:0}catch(e){const m=transform&&transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,([^,]+),/);if(m)x=Number(m[1])||0}const dt=last.time?Math.max(1,time-last.time):16,speed=Math.abs(x-last.x)/dt,index=Math.max(0,Math.min(track.children.length-1,Math.round((center-(base+x))/step)));if(index!==last.index){if(last.index!==-1)playCaseSound("tick",speed);const previous=track.children[last.index];if(previous)previous.classList.remove("is-focused");const current=track.children[index];if(current)current.classList.add("is-focused")}reelWindow.classList.toggle("is-tension",elapsed>duration*.68&&speed<.42);last.x=x;last.time=time;last.index=index;if(elapsed<duration)raf=requestAnimationFrame(frame);else{if(raf)cancelAnimationFrame(raf);reelWindow.classList.remove("is-tension");resolve()}};raf=requestAnimationFrame(frame)})}
+
+function playDropHaptic(item){
+ if(!vibrationEnabled)return;
+ try{
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  const h=tg&&tg.HapticFeedback;
+  const rarity=item&&item.rarity;
+  const impact=rarity==="mythic"||rarity==="legend"||rarity==="legendary"?"heavy":rarity==="epic"?"medium":rarity==="rare"?"light":"soft";
+  if(h&&typeof h.impactOccurred==="function"){
+   h.impactOccurred(impact);
+   if(rarity==="mythic"||rarity==="legend"||rarity==="legendary")setTimeout(()=>{try{h.impactOccurred("heavy")}catch(e){}},110);
+   if(typeof h.notificationOccurred==="function"&&(rarity==="mythic"||rarity==="legend"||rarity==="legendary"))h.notificationOccurred("success");
+   return;
+  }
+  if(navigator.vibrate){
+   const pattern=rarity==="mythic"?[70,35,90,35,120]:rarity==="legend"||rarity==="legendary"?[60,30,80]:rarity==="epic"?[55,25,55]:rarity==="rare"?35:15;
+   navigator.vibrate(pattern);
+  }
+ }catch(e){}
+}
+
+function finishCaseModal(id,caseIndex){
+ caseOpening=false;
+ const item=catalog[id];pendingDrop={id,caseIndex};
+ const modal=document.getElementById("caseModal");modal.classList.add("revealed");document.getElementById("caseOpeningStage").classList.add("is-complete");modal.classList.remove("done","cinematic-win","cinematic-rare","cinematic-epic","cinematic-legend","cinematic-mythic");modal.classList.add("cinematic-win","cinematic-"+item.rarity);
+ const prize=document.getElementById("casePrizeReveal");
+ const isSeason=!!item.seasonExclusive,isRelic=item.name==="BRUH Relic | Season One",isHighValue=item.value>=10000;
+ prize.className="case-prize-reveal "+item.rarity+(isSeason?" season-exclusive-reveal":"")+(isRelic?" season-relic-reveal":"")+(isHighValue?" high-value-reveal":"");
+ const highValueFX=isHighValue?'<div class="high-value-aura"></div><div class="high-value-ring ring-one"></div><div class="high-value-ring ring-two"></div><div class="high-value-stamp">✦ HIGH VALUE DROP ✦</div>':'';
+ const seasonFX=isSeason?'<div class="season-reveal-aura"></div><div class="season-reveal-ring ring-one"></div><div class="season-reveal-ring ring-two"></div><div class="season-reveal-sparks">'+Array.from({length:isRelic?34:18},(_,n)=>'<i style="--sx:'+Math.random()*100+'%;--sy:'+Math.random()*100+'%;--sd:'+Math.random()*.8+'s;--sr:'+Math.floor(Math.random()*360)+'deg"></i>').join("")+'</div><div class="season-reveal-stamp">'+(isRelic?"✦ ONE OF ONE ✦":"✦ SEASON 01 EXCLUSIVE ✦")+'</div>':'';
+ prize.innerHTML=seasonFX+highValueFX+itemArt(item)+'<div class="case-prize-rarity">'+(isRelic?"MYTHIC RELIC":rarityName(item.rarity)+" DROP")+'</div><h3>'+item.name+'</h3><div class="prize-value">'+item.value.toLocaleString("ru-RU")+' ₽</div><div class="case-confetti">'+Array.from({length:isRelic?46:isHighValue?40:item.rarity==="mythic"?30:item.rarity==="legend"?22:12},(_,n)=>'<i style="--x:'+(Math.random()*100)+'%;--h:'+Math.floor(Math.random()*360)+';--d:'+(Math.random()*.35)+'s;--drift:'+(Math.random()*100-50)+'px"></i>').join("")+'</div>';
+ prize.classList.remove("show");void prize.offsetWidth;prize.classList.add("show");const reelWindow=modal.querySelector(".reel-window");if(reelWindow){reelWindow.classList.remove("is-spinning","is-tension");reelWindow.classList.add("is-landed","landed-"+item.rarity);const winner=modal.querySelector("#caseReelTrack .reel-item.is-winner");if(winner)winner.classList.add("landed","winner-"+item.rarity);}modal.classList.add("rarity-impact-"+item.rarity);
+ document.getElementById("caseResultText").innerHTML="ВЫПАЛО: <b>"+item.name+"</b> • "+item.value.toLocaleString("ru-RU")+" ₽";
+ document.getElementById("caseResultText").className="case-result-line case-open-glow";
+ const decision=document.getElementById("dropDecision");decision.classList.remove("hidden");
+ document.getElementById("sellDropBtn").textContent="🪙 ПРОДАТЬ ЗА "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽";
+ document.getElementById("keepDropBtn").disabled=false;document.getElementById("sellDropBtn").disabled=false;
+ document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;
+ document.getElementById("caseAgainBtn").onclick=()=>{caseOpening=false;document.getElementById("caseAgainBtn").disabled=true;document.getElementById("caseCloseBtn").disabled=true;window.openCase(caseIndex)};
+ 
+ document.getElementById("caseCloseBtn").onclick=closeCaseModal;
+ document.getElementById("dropQuickOpenBtn").onclick=()=>{if(!pendingDrop||caseOpening)return;decideDrop("keep");if(state.balance>=cases[caseIndex].price){window.openCase(caseIndex,true)}else{document.getElementById("caseResultText").textContent="Дроп сохранён. Не хватает ₽ для следующего открытия."}};
+ document.getElementById("dropResult").textContent="Новый дроп: "+item.emoji+" "+item.name+" • выбери действие";
+ playCaseSound("land",0,item.rarity);setTimeout(()=>playCaseSound("win",0,item.rarity),90);playDropHaptic(item);
+}
+
+function closeCaseModal(){
+ if(pendingDrop)return;
+ document.querySelector(".wrap")?.classList.remove("case-open-view");
+ document.body.classList.remove("case-open-view");
+ const modal=document.getElementById("caseModal");
+ modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
+ document.getElementById("cases").classList.remove("case-view-active");
+ caseOpening=false;
+ document.querySelectorAll("#caseGrid button").forEach(b=>b.disabled=false);
+ 
+}
+
+function ensurePageIntros(){Object.entries(pageMeta).forEach(([id,meta])=>{const panel=document.getElementById(id);if(!panel||panel.querySelector(":scope > .page-intro"))return;const intro=document.createElement("header");intro.className="page-intro";intro.innerHTML='<div><span class="page-kicker">'+meta[0]+'</span><h1>'+meta[1]+'</h1><p>'+meta[2]+'</p></div><div class="page-intro-mark"><span>BRUH</span><b>✦</b></div>'+(id!=="cases"?'<button type="button" class="page-window-close" aria-label="Закрыть раздел" onclick="window.closeGameWindow()">✕</button>':'');panel.insertBefore(intro,panel.firstChild);});}
+
+function switchTab(tab,scrollToPanel=true){
+ const allowed=["cases","profile","modes","upgrade","inventory","collection","ref","pass","jackpot","market","daily","admin"];
+ if(!allowed.includes(tab))return;
+ const changed=currentTab!==tab;currentTab=tab;ensurePageIntros();const pageTitles={cases:["ГЛАВНАЯ / КЕЙСЫ","Выбери свой дроп"],profile:["ЛИЧНЫЙ КАБИНЕТ","Профиль игрока"],modes:["ИГРОВОЙ ЦЕНТР","Выбери режим"],upgrade:["МАСТЕРСКАЯ","Апгрейд предметов"],inventory:["ТВОИ ПРЕДМЕТЫ","Инвентарь"],collection:["КОЛЛЕКЦИОНЕР","Коллекция"],ref:["СООБЩЕСТВО","Реферальная программа"],pass:["СЕЗОН 01","Battle Pass"],jackpot:["СООБЩЕСТВО","Джекпот"],market:["ТОРГОВАЯ ПЛОЩАДКА","Рынок"],daily:["НАГРАДЫ","Ежедневный бонус"],admin:["СИСТЕМА","Админ-панель"]};const pageLabel=document.getElementById("currentPageLabel"),pageTitle=document.getElementById("currentPageTitle");if(pageLabel&&pageTitle){pageLabel.textContent=pageTitles[tab][0];pageTitle.textContent=pageTitles[tab][1];}
+ document.querySelector(".wrap").classList.toggle("tab-page-mode",tab!=="cases");document.body.classList.toggle("game-window-open",tab!=="cases");
+ const mobileNavTab=["upgrade","jackpot","pass"].includes(tab)?"modes":["collection","ref","daily","admin"].includes(tab)?"profile":tab;
+ const useMobileNav=window.matchMedia("(max-width:760px)").matches;
+ document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===(useMobileNav?mobileNavTab:tab)));
+ const mobileDockTab=["upgrade","jackpot","pass"].includes(tab)?"modes":["collection","ref","daily","admin"].includes(tab)?"profile":tab;document.querySelectorAll(".mobile-dock [data-mobile-tab]").forEach(b=>b.classList.toggle("active",b.dataset.mobileTab===mobileDockTab));
+ allowed.forEach(id=>{const panel=document.getElementById(id);if(!panel)return;const isActive=id===tab;panel.classList.toggle("hidden",!isActive);if(isActive&&changed){panel.classList.remove("tab-enter");void panel.offsetWidth;panel.classList.add("tab-enter");}});
+ if(tab==="inventory")renderInventory();
+ if(scrollToPanel){
+  const panel=document.getElementById(tab);
+  if(panel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+ }
+}
+
+async function playUpgradeWheel(chance,won){
+ const machine=document.getElementById("upgradeMachine"),wheel=document.getElementById("upgradeWheel"),items=document.getElementById("wheelItems");
+ document.getElementById("wheelChanceLabel").textContent=formatUpgradeChance(chance);
+ machine.classList.remove("success","fail");machine.classList.add("show");
+ wheel.style.setProperty("--success-angle",(chance*3.6)+"deg");
+ items.innerHTML="";
+ wheel.style.transition="none";wheel.style.transform="rotate(0deg)";
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const successAngle=chance*3.6;
+ const landingAngle=won?successAngle/2:successAngle+(360-successAngle)/2;
+ const finalRotation=360*6+(360-landingAngle);
+ wheel.style.transition="transform 3.4s cubic-bezier(.08,.72,.12,1)";
+ wheel.style.transform="rotate("+finalRotation+"deg)";
+ document.getElementById("upgradeStatus").textContent="Колесо вращается...";
+ await sleep(3500);
+ machine.classList.add(won?"success":"fail");
+ document.getElementById("upgradeStatus").textContent=won?"✨ Успех! Колесо остановилось в зелёной зоне":"💥 Неудача. Колесо остановилось в тёмной зоне";
+}
