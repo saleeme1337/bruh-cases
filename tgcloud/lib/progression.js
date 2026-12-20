@@ -148,5 +148,7 @@ export async function ensureProgressClaimTriggers() {
       INSERT INTO bruh_inventory (user_id, item_id, opening_id, created_at)
       SELECT NEW.user_id, NEW.item_id, -2000000000 - NEW.id, NEW.created_at
       WHERE NEW.item_id >= 0;
+      INSERT OR IGNORE INTO bruh_player_collection (user_id, item_id, first_seen_at)
+      SELECT NEW.user_id, NEW.item_id, NEW.created_at WHERE NEW.item_id >= 0;
     END;`);
 }
