@@ -557,7 +557,7 @@ function settleJackpotRound(winner,total,mine,roundPool){
   state.jackpot.lastResult="Победитель: "+winner.name+". Твой вклад проиграл в этом демо-раунде.";
   addHistory("loss","Джекпот проигран","Победитель: "+winner.name);
  }
- state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute":"2-digit"})});
+ state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
  state.jackpot.history=state.jackpot.history.slice(0,10);state.jackpot.entries=[];state.jackpot.botRatios=null;save();
  return state.jackpot.lastResult;
 }
