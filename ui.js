@@ -485,7 +485,6 @@ function setUpgradeMultiplier(value){if(upgradeRunning)return;const n=Math.max(1
 
 window.showCaseDetails=i=>{
  const c=cases[i];if(!c||caseOpening||upgradeRunning)return;caseViewOpener=document.activeElement;selectedCaseIndex=i;window.selectedCaseIndex=i;
- const total=c.drops.reduce((sum,d)=>sum+d.weight,0),expectedValue=c.drops.reduce((sum,d)=>sum+d.weight*catalog[d.id].value,0)/total,expectedReturn=c.price>0?expectedValue/c.price*100:0;
  const modal=document.getElementById("caseModal");
  const stage=document.getElementById("caseOpeningStage");
  stage.classList.remove("is-revealing","is-complete");
