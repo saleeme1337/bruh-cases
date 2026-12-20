@@ -830,7 +830,7 @@ window.toggleUpgradeInsurance=()=>{
  button.textContent=checkbox.checked?"🛡 Страховка включена":"🛡 Страховка выключена";
  window.refreshUpgradeInsurance();
 };
-document.addEventListener("click",event=>{if(event.target&&event.target.closest&&event.target.closest("#upgradeInsuranceToggle"))window.toggleUpgradeInsurance()});
+document.getElementById("upgradeInsuranceToggle").onclick=window.toggleUpgradeInsurance;
 
 
 
