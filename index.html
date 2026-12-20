@@ -2366,6 +2366,17 @@ button.bruh-skin-card.upgrade-choice{padding:8px}
  .bruh-skin-card,.bruh-skin-stage>.item-art img{transition:none!important}
  .bruh-skin-card:hover{transform:none!important}
 }
+
+/* Universal artwork fallback: no broken-image icons or empty drop tiles. */
+.skin-image-art{position:relative;display:grid;place-items:center;overflow:hidden}
+.skin-image-art>img{position:relative;z-index:1;display:block}
+.skin-image-art .item-art-fallback{position:absolute;inset:0;display:grid;place-items:center;opacity:1;color:#e8effb;font-size:clamp(30px,5vw,48px);text-shadow:0 5px 14px #000b;pointer-events:none}
+.skin-image-art.is-loaded .item-art-fallback{opacity:0}
+.skin-image-art.is-fallback{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--rarity-accent,#9aa8bb) 22%,#26364c),#101a29 72%)}
+.skin-image-art.is-fallback .item-art-fallback{opacity:1}
+.bruh-skin-stage .skin-image-art.is-fallback{border:1px solid color-mix(in srgb,var(--rarity-accent,#9aa8bb) 30%,transparent);border-radius:9px}
+.drop-preview-card .bruh-skin-stage{min-height:84px}
+@media(max-width:650px){.drop-preview-card .bruh-skin-stage{min-height:76px}}
 </style>\n
 
 
