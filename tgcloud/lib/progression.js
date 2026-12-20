@@ -130,6 +130,9 @@ export async function ensureProgressClaimTriggers() {
       UPDATE bruh_player_progress SET
         pass_xp = MIN(5000, pass_xp + NEW.xp),
         level_xp = MIN(49500, level_xp + NEW.xp),
+        weekly_cases = CASE WHEN NEW.claim_type = 'battlepass' AND weekly_key <> date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') THEN 0 ELSE weekly_cases END,
+        weekly_upgrades = CASE WHEN NEW.claim_type = 'battlepass' AND weekly_key <> date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') THEN 0 ELSE weekly_upgrades END,
+        weekly_sales = CASE WHEN NEW.claim_type = 'battlepass' AND weekly_key <> date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') THEN 0 ELSE weekly_sales END,
         weekly_pass_rewards = CASE WHEN NEW.claim_type = 'battlepass' AND weekly_key = date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') THEN weekly_pass_rewards + 1
           WHEN NEW.claim_type = 'battlepass' THEN 1 ELSE weekly_pass_rewards END,
         weekly_key = CASE WHEN NEW.claim_type = 'battlepass' THEN date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') ELSE weekly_key END,
