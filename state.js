@@ -21,7 +21,26 @@ const todayKey=new Date().toDateString(),oldTasks=state.dailyTasks&&typeof state
 state.dailyTasks=oldTasks.date===todayKey?{date:todayKey,opens:Math.max(0,Math.floor(Number(oldTasks.opens)||0)),upgrades:Math.max(0,Math.floor(Number(oldTasks.upgrades)||0)),sells:Math.max(0,Math.floor(Number(oldTasks.sells)||0)),claimed:oldTasks.claimed&&typeof oldTasks.claimed==="object"&&!Array.isArray(oldTasks.claimed)?oldTasks.claimed:{}}:{date:todayKey,opens:0,upgrades:0,sells:0,claimed:{}};
 function currentWeekKey(date=new Date()){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const oldWeekly=state.weeklyTasks&&typeof state.weeklyTasks==="object"?state.weeklyTasks:{};state.weeklyTasks=oldWeekly.week===currentWeekKey()?{week:oldWeekly.week,cases:Math.max(0,Math.floor(Number(oldWeekly.cases)||0)),upgrades:Math.max(0,Math.floor(Number(oldWeekly.upgrades)||0)),sales:Math.max(0,Math.floor(Number(oldWeekly.sales)||0)),passRewards:Math.max(0,Math.floor(Number(oldWeekly.passRewards)||0)),claimed:oldWeekly.claimed&&typeof oldWeekly.claimed==="object"&&!Array.isArray(oldWeekly.claimed)?oldWeekly.claimed:{},grandClaimed:!!oldWeekly.grandClaimed}:{week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};
-state.market=state.market&&typeof state.market==="object"?state.market:{listings:[],nextId:1};const marketSeenIds=new Set();state.market.listings=Array.isArray(state.market.listings)?state.market.listings.filter(x=>{if(!x||!Number.isSafeInteger(x.itemId)||!catalog[x.itemId]||!Number.isSafeInteger(Number(x.price))||Number(x.price)<1||!Number.isSafeInteger(x.id)||x.id<1||marketSeenIds.has(x.id)||!["player","bot"].includes(x.owner))return false;marketSeenIds.add(x.id);return true}).map(x=>({...x,price:x.owner==="bot"?(x.botMistake?Math.max(1,Math.floor(Number(x.price)||1)):Math.max(1,Math.floor(Number(catalog[x.itemId].value)||1))):Math.floor(Number(x.price)),botMistake:x.owner==="bot"&&x.botMistake===true,seller:String(x.seller||"Игрок").slice(0,40),owner:x.owner})):[];const maxMarketId=state.market.listings.reduce((m,x)=>Math.max(m,x.id),0);state.market.nextId=Math.max(maxMarketId+1,1,Math.floor(Number(state.market.nextId)||1));if(!state.market.listings.length){const stock=[0,3,7,11,15,19,23,27,31,35,39,41].filter(id=>catalog[id]);const sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];state.market.listings=stock.map((itemId,i)=>{const botMistake=Math.random()<0.0005,basePrice=Math.max(1,Math.floor(Number(catalog[itemId].value)||1));return{id:state.market.nextId++,itemId,price:botMistake?Math.max(1,Math.floor(basePrice*0.05)):basePrice,botMistake,seller:sellers[i%sellers.length],owner:"bot"}})}
+state.market=state.market&&typeof state.market==="object"&&!Array.isArray(state.market)?state.market:{listings:[],nextId:1};
+const marketSeenIds=new Set(),rawMarketListings=Array.isArray(state.market.listings)?state.market.listings:[];
+state.market.listings=[];
+rawMarketListings.forEach(x=>{
+ if(!x||typeof x!=="object"||Array.isArray(x))return;
+ const owner=x.owner,itemId=Number(x.itemId),id=Number(x.id),item=Number.isSafeInteger(itemId)?catalog[itemId]:null;
+ if(Number.isSafeInteger(id)&&id>0&&marketSeenIds.has(id))return;
+ const restorePlayerItem=()=>{if(owner==="player"&&item&&!item.seasonExclusive)state.inventory.push(itemId)};
+ if(!Number.isSafeInteger(id)||id<1||!Number.isSafeInteger(itemId)||!item||item.seasonExclusive||!["player","bot"].includes(owner)){restorePlayerItem();return}
+ const rawPrice=Number(x.price);
+ if(!Number.isSafeInteger(rawPrice)||rawPrice<1){restorePlayerItem();return}
+ if(owner==="player"&&rawPrice>Math.floor(item.value*1.2)){restorePlayerItem();return}
+ if(state.market.listings.length>=500){restorePlayerItem();return}
+ marketSeenIds.add(id);
+ const botMistake=owner==="bot"&&x.botMistake===true;
+ const price=owner==="bot"?(botMistake?Math.max(1,Math.floor(item.value*.05)):Math.max(1,Math.floor(item.value))):rawPrice;
+ state.market.listings.push({id,itemId,price,botMistake,seller:String(x.seller||"Игрок").slice(0,40),owner});
+});
+const maxMarketId=state.market.listings.reduce((m,x)=>Math.max(m,x.id),0),savedNextId=Number(state.market.nextId);
+state.market.nextId=Number.isSafeInteger(savedNextId)&&savedNextId>maxMarketId?savedNextId:maxMarketId<Number.MAX_SAFE_INTEGER?maxMarketId+1:Number.MAX_SAFE_INTEGER;
 if(!state.market.butterflyDopplerSeeded){
  const dopplerSeedIds=Object.values(butterflyDopplerIds),sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];
  dopplerSeedIds.forEach((itemId,index)=>{
