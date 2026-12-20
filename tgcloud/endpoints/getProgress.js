@@ -1,6 +1,7 @@
 import { db } from 'sdk';
 import { eq } from 'sdk/db';
 import { playerProgress, playerCollection, progressClaims } from '../schema.js';
+import { CATALOG } from '../lib/catalog.js';
 import { requireTelegramUser, ensureProfile } from '../lib/profile.js';
 
 export default async function (_input, ctx) {
@@ -17,7 +18,7 @@ export default async function (_input, ctx) {
   const now = new Date(); now.setUTCHours(0, 0, 0, 0); now.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const week = now.toISOString().slice(0, 10);
   const dailyCurrent = progress.dailyDate === today, weeklyCurrent = progress.weeklyKey === week;
-  const totalItems = 172;
+  const totalItems = CATALOG.length;
   const collectionCount = collection.length;
   return {
     stats: {
