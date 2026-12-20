@@ -1,4 +1,51 @@
 /* BRUH CASES — rendering, interface helpers and navigation */
+function setSaveToolsStatus(message){
+ const status=document.getElementById("saveToolsStatus");
+ if(status)status.textContent=message;
+}
+
+function exportGameSave(){
+ try{
+  const snapshot=JSON.parse(JSON.stringify(state));
+  const payload={format:"BRUH_CASES_SAVE",version:1,exportedAt:new Date().toISOString(),state:snapshot};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="bruh-cases-save-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setSaveToolsStatus("Резервная копия подготовлена. Сохрани скачанный JSON-файл в надёжном месте.");
+ }catch(error){
+  setSaveToolsStatus("Не удалось создать резервную копию: "+String(error?.message||error));
+ }
+}
+
+async function importGameSaveFile(file){
+ if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error("Файл больше допустимых 2 МБ.");
+  const payload=JSON.parse(await file.text()),candidate=payload?.state;
+  if(!payload||payload.format!=="BRUH_CASES_SAVE"||payload.version!==1||!candidate||typeof candidate!=="object"||Array.isArray(candidate))throw new Error("Это не файл резервной копии BRUH CASES.");
+  const schema=Number(candidate.schemaVersion),balance=Number(candidate.balance);
+  if(!Number.isInteger(schema)||schema<1||schema>3)throw new Error("Версия сохранения не поддерживается.");
+  if(!Number.isSafeInteger(balance)||balance<0)throw new Error("В сохранении некорректный баланс.");
+  if(!Array.isArray(candidate.inventory)||candidate.inventory.length>10000)throw new Error("В сохранении некорректный инвентарь.");
+  const invalidItem=candidate.inventory.some(item=>{
+   if(Number.isSafeInteger(item))return item<0||item>=catalog.length;
+   return !(item&&typeof item==="object"&&typeof item.name==="string"&&Number.isFinite(Number(item.value)));
+  });
+  if(invalidItem)throw new Error("В сохранении обнаружены неизвестные предметы.");
+  if(!window.confirm("Импорт заменит текущий прогресс BRUH CASES. Перед заменой будет создана локальная резервная копия. Продолжить?"))return;
+  const previous=localStorage.getItem("bruhDemo");
+  if(previous)localStorage.setItem("bruhDemoBackup",previous);
+  candidate.syncUpdatedAt=Date.now();
+  localStorage.setItem("bruhDemo",JSON.stringify(candidate));
+  setSaveToolsStatus("Сохранение проверено и импортировано. Перезапускаем игру…");
+  window.location.reload();
+ }catch(error){
+  setSaveToolsStatus("Импорт отменён: "+String(error?.message||error));
+ }
+}
+
 function renderProfile(){
  const tg=window.Telegram?.WebApp?.initDataUnsafe?.user;
  const name=tg?(tg.first_name||"Игрок")+(tg.last_name?" "+tg.last_name:""):"Игрок BRUH";
@@ -648,6 +695,15 @@ document.addEventListener("keydown",e=>{
 
 
 
+
+const saveExportButton=document.getElementById("saveExportBtn"),saveImportButton=document.getElementById("saveImportBtn"),saveImportInput=document.getElementById("saveImportInput");
+if(saveExportButton)saveExportButton.addEventListener("click",exportGameSave);
+if(saveImportButton&&saveImportInput)saveImportButton.addEventListener("click",()=>saveImportInput.click());
+if(saveImportInput)saveImportInput.addEventListener("change",event=>{
+ const file=event.target.files?.[0];
+ void importGameSaveFile(file);
+ event.target.value="";
+});
 
 document.getElementById("inventorySellSelected").onclick=()=>withLock(sellSelectedItems);
 document.getElementById("inventorySelectAll").onclick=()=>{const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));visible.forEach(x=>allVisible?inventorySelection.delete(x.index):inventorySelection.add(x.index));renderInventory()};
