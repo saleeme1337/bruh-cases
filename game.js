@@ -167,8 +167,7 @@ function getBalancedContractDistribution(pool,stake){
  return {weights,expectedValue,minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:target};
 }
 
-function pickBalancedContractDrop(pool,stake){
- const distribution=getBalancedContractDistribution(pool,stake);
+function pickBalancedContractDrop(pool,stake,distribution=getBalancedContractDistribution(pool,stake)){
  if(!distribution)return null;
  let roll=Math.random()*100;
  for(let i=0;i<pool.length;i++){roll-=distribution.weights[i];if(roll<0)return pool[i]}
