@@ -41,6 +41,14 @@ rawMarketListings.forEach(x=>{
 });
 const maxMarketId=state.market.listings.reduce((m,x)=>Math.max(m,x.id),0),savedNextId=Number(state.market.nextId);
 state.market.nextId=Number.isSafeInteger(savedNextId)&&savedNextId>maxMarketId?savedNextId:maxMarketId<Number.MAX_SAFE_INTEGER?maxMarketId+1:Number.MAX_SAFE_INTEGER;
+if(!state.market.listings.length){
+ state.market.nextId=1;
+ const stock=[0,3,7,11,15,19,23,27,31,35,39,41].filter(id=>catalog[id]),sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];
+ state.market.listings=stock.map((itemId,index)=>{
+  const botMistake=Math.random()<0.0005,basePrice=Math.max(1,Math.floor(Number(catalog[itemId].value)||1));
+  return{id:state.market.nextId++,itemId,price:botMistake?Math.max(1,Math.floor(basePrice*.05)):basePrice,botMistake,seller:sellers[index%sellers.length],owner:"bot"};
+ });
+}
 if(!state.market.butterflyDopplerSeeded){
  const dopplerSeedIds=Object.values(butterflyDopplerIds),sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];
  dopplerSeedIds.forEach((itemId,index)=>{
