@@ -7,11 +7,22 @@ import { JACKPOT_BOTS, ensureJackpotTriggers } from '../lib/jackpot.js';
 async function settlementResult(userId, settlement, duplicate, overflowRefund = false) {
   const profile = await db.select().from(profiles).where(eq(profiles.userId, userId)).get();
   if (!profile) throw new Error('Player profile missing after jackpot settlement');
+  const round = await db.select().from(jackpotRounds).where(eq(jackpotRounds.id, settlement.roundId)).get();
+  const entries = await db.select().from(jackpotEntries).where(eq(jackpotEntries.roundId, settlement.roundId)).all();
+  const pool = [
+    ...entries.map(entry => ({ name: 'Ты', amount: entry.amount })),
+    { name: JACKPOT_BOTS[0], amount: round.botAmount1 },
+    { name: JACKPOT_BOTS[1], amount: round.botAmount2 },
+    { name: JACKPOT_BOTS[2], amount: round.botAmount3 },
+  ];
+  const winnerIndex = settlement.winner === 'Ты' ? 0 : pool.findIndex(entry => entry.name === settlement.winner);
+  const before = pool.slice(0, Math.max(0, winnerIndex)).reduce((sum, entry) => sum + entry.amount, 0);
+  const center = winnerIndex >= 0 ? (before + pool[winnerIndex].amount / 2) / settlement.total * 360 : 0;
   return {
     completed: true, duplicate, roundId: settlement.roundId,
     winner: settlement.winner, total: settlement.total, mine: settlement.mine,
     payout: settlement.payout, fee: settlement.winner === 'Ты' ? settlement.total - settlement.payout : 0,
-    overflowRefund, profile: publicProfile(profile),
+    overflowRefund, pool, center, profile: publicProfile(profile),
   };
 }
 
@@ -77,6 +88,20 @@ export default async function (input, ctx) {
     const created = await db.select().from(jackpotSettlements)
       .where(and(eq(jackpotSettlements.userId, user.id), eq(jackpotSettlements.requestId, requestId))).get();
     return settlementResult(user.id, created, false, overflowRefund);
+  }
+  if (winner.name === 'Ты' && payout !== mine) {
+    const freshProfile = await db.select().from(profiles).where(eq(profiles.userId, user.id)).get();
+    if (freshProfile && freshProfile.balance <= Number.MAX_SAFE_INTEGER - mine) {
+      const fallbackInsert = await db.run(
+        'INSERT INTO bruh_jackpot_settlements (round_id, user_id, request_id, winner, total, mine, payout, created_at) SELECT :round_id, :user_id, :request_id, :winner, :total, :mine, :payout, :created_at WHERE EXISTS (SELECT 1 FROM bruh_jackpot_rounds WHERE id = :round_id AND user_id = :user_id AND status = \'active\' AND player_stake = :mine) AND EXISTS (SELECT 1 FROM bruh_profiles WHERE user_id = :user_id AND balance <= 9007199254740991 - :payout) ON CONFLICT DO NOTHING RETURNING id',
+        { ':round_id': round.id, ':user_id': user.id, ':request_id': requestId, ':winner': winner.name, ':total': total, ':mine': mine, ':payout': mine, ':created_at': now },
+      );
+      if (Number(fallbackInsert?.rowsAffected) === 1) {
+        const refunded = await db.select().from(jackpotSettlements)
+          .where(and(eq(jackpotSettlements.userId, user.id), eq(jackpotSettlements.requestId, requestId))).get();
+        return settlementResult(user.id, refunded, false, true);
+      }
+    }
   }
   const concurrent = await db.select().from(jackpotSettlements).where(eq(jackpotSettlements.roundId, round.id)).get();
   if (concurrent) {
