@@ -20,7 +20,7 @@ async function ensureUpgradeTrigger() {
       INSERT INTO bruh_inventory (user_id, item_id, opening_id, created_at)
       SELECT NEW.user_id,
         CASE WHEN NEW.result = 'win' THEN NEW.target_item_id ELSE NEW.source_item_id END,
-        -NEW.id,
+        -2000000000000 - NEW.id,
         NEW.created_at
       WHERE NEW.result IN ('win', 'saved');
     END;`);
@@ -31,7 +31,7 @@ async function getResult(userId, attempt, duplicate) {
   if (!profile) throw new Error('Player profile disappeared after upgrade');
   const granted = attempt.result === 'win' ? attempt.targetItemId : attempt.result === 'saved' ? attempt.sourceItemId : null;
   const inventory = granted === null ? null : await db.select().from(inventoryItems)
-    .where(and(eq(inventoryItems.userId, userId), eq(inventoryItems.openingId, -attempt.id))).get();
+    .where(and(eq(inventoryItems.userId, userId), eq(inventoryItems.openingId, -2000000000000 - attempt.id))).get();
   return {
     completed: true,
     duplicate,
