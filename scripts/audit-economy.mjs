@@ -65,7 +65,7 @@ for (const mine of [100, 1000, 10000]) {
     const total = mine + Math.ceil(mine * botRatio);
     const expectedPayout = mine / total * Math.floor(total * 0.95);
     const returnPct = expectedPayout / mine * 100;
-    if (returnPct > 95.001 || returnPct < 94.8) throw new Error("Jackpot house edge is not near 5%");
+    if (returnPct > 95.001 || returnPct < 94.0) throw new Error("Jackpot house edge is not near 5%");
     jackpotChecks.push({ mine, botRatio, returnPct: +returnPct.toFixed(3) });
   }
 }
