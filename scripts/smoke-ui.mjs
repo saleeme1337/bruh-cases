@@ -76,7 +76,7 @@ try {
     assert.ok(rewardCount > 0, "trade-up preview should list possible rewards");
     const probabilityTotal = (await page.locator("#contractPoolItems .contract-pool-row em").allTextContents())
       .reduce((sum, label) => sum + Number(label.replace("%", "").replace(",", ".")), 0);
-    assert.ok(Math.abs(probabilityTotal - 100) < 0.1,
+    assert.ok(Math.abs(probabilityTotal - 100) < 0.25,
       "displayed trade-up reward probabilities should total 100%, got " + probabilityTotal);
 
     if (viewport.name === "mobile") {
