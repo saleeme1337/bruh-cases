@@ -36,10 +36,10 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
     .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
       && Number.isSafeInteger(item.value) && item.value > 0);
   for (const stake of [1000, 5000, 10000, 50000, 100000, 500000]) {
-    const pool = basePool.filter(({ item }) => item.value <= Math.floor(stake * 0.95));
+    const pool = basePool;
     const distribution = contract.getBalancedContractDistribution(pool, stake);
     const allowed = contract.isTradeUpContractAllowed(distribution, stake);
-    if (allowed !== (!!distribution && distribution.expectedValue >= stake * 0.80)) throw new Error("Contract eligibility helper returned an inconsistent result");
+    if (allowed !== (!!distribution && distribution.expectedValue >= stake * 0.80 && distribution.expectedValue <= stake * 0.95)) throw new Error("Contract eligibility helper returned an inconsistent result");
     if (distribution) {
       const weightTotal = distribution.weights.reduce((sum, weight) => sum + weight, 0);
       if (distribution.weights.length !== pool.length || distribution.weights.some((weight) => !Number.isFinite(weight) || weight < 0)
@@ -104,14 +104,18 @@ if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(game)) throw new Erro
 if (!game.includes('action==="sell"&&item.seasonExclusive')) throw new Error("Season-exclusive case drops can be sold");
 if (!sources["ui.js"].includes('sellDropBtn").disabled=!!item.seasonExclusive')) throw new Error("Season-exclusive reward is not keep-only in the UI");
 if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(sources["ui.js"])) throw new Error("Trade-up guard helper is not used by UI");
+if (/value<=cap/.test(game) || /value<=cap/.test(sources["ui.js"])) throw new Error("Trade-up pool still excludes jackpot-tier rewards");
+if (!/expectedValue<=stake\\*\\.95/.test(game)) throw new Error("Trade-up upper expected-return guard missing");
 if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
 if (!sources["ui.js"].includes('modal.classList.add("show","revealed");modal.setAttribute("aria-hidden","false")')) throw new Error("Recovered case reward modal is not made visible");
 if (contract.isTradeUpContractAllowed(null, 1000)
   || contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 799 }, 1000)
   || !contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 800 }, 1000)
+  || !contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 950 }, 1000)
+  || contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 951 }, 1000)
   || contract.isTradeUpContractAllowed({ weights: [90], expectedValue: 900 }, 1000)
   || !contract.isTradeUpContractAllowed({ weights: [50, 50], expectedValue: 900 }, 1000)
-  || contract.isTradeUpContractAllowed({ weights: [100, -1], expectedValue: 900 }, 1000)) throw new Error("Trade-up eligibility boundary/weight validation failed");
+  || contract.isTradeUpContractAllowed({ weights: [100, -1], expectedValue: 900 }, 1000)) throw new Error("Trade-up 80–95% return band/weight validation failed");
 if (!game.includes("if(!window.confirm(confirmText))return;")) throw new Error("Irreversible trade-up confirmation missing");
 if (!sources["index.html"].includes('id="contractPoolCount"') || !sources["index.html"].includes('id="contractPoolRange"')
   || !sources["index.html"].includes('id="contractPoolReturn"') || !sources["index.html"].includes('id="contractPoolStake"')) {
