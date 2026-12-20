@@ -283,3 +283,14 @@ export const premiumPassPurchases = table('bruh_premium_pass_purchases', {
 }, (t) => ({
   once: uniqueIndex('bruh_premium_pass_user_season_uq').on(t.userId, t.seasonKey),
 }));
+
+
+// Read-only archive of legacy local progress. It never grants currency or items.
+export const legacySaveArchives = table('bruh_legacy_save_archives', {
+  userId: integer('user_id').primaryKey(),
+  schemaVersion: integer('schema_version').notNull(),
+  archive: text('archive').notNull(),
+  archivedAt: integer('archived_at').notNull(),
+}, (t) => ({
+  byArchivedAt: index('bruh_legacy_archives_created_idx').on(t.archivedAt),
+}));
