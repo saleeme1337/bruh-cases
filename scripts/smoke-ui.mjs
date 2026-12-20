@@ -14,7 +14,7 @@ try {
     page.on("pageerror", (error) => pageErrors.push(viewport.name + ": " + error.message));
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
-      if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return route.continue();
+      if (url.protocol === "blob:" || url.protocol === "data:" || url.hostname === "127.0.0.1" || url.hostname === "localhost") return route.continue();
       return route.abort();
     });
 
