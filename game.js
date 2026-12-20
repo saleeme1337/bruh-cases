@@ -63,21 +63,26 @@ function runTradeUpContract(){
 
 function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor(Number(ask)||0),Math.floor(Number(item?.value)||0)))}
 
-function pickBalancedContractDrop(pool,stake){
+function getBalancedContractDistribution(pool,stake){
  if(!Array.isArray(pool)||!pool.length||!Number.isFinite(stake)||stake<=0)return null;
- if(pool.length===1)return pool[0];
- const values=pool.map(entry=>Number(entry.item?.value)||0);
+ const values=pool.map(entry=>Number(entry?.item?.value)||0);
  if(values.some(value=>value<=0))return null;
+ if(pool.length===1)return {weights:[100],expectedValue:values[0],minValue:values[0],maxValue:values[0],targetValue:values[0]};
  const floors=values.map(value=>{
   const ratio=value/stake;
   return ratio<=5?0.04:ratio<=20?0.02:ratio<=80?0.005:0.001;
  });
  const floorTotal=floors.reduce((sum,value)=>sum+value,0);
+ if(floorTotal>=100)return null;
  const remaining=100-floorTotal;
  const baseReturn=values.reduce((sum,value,index)=>sum+value*floors[index],0)/100;
  const minReturn=baseReturn+remaining*Math.min(...values)/100;
  const maxReturn=baseReturn+remaining*Math.max(...values)/100;
- if(maxReturn-minReturn<0.000001)return pool[Math.floor(Math.random()*pool.length)];
+ if(maxReturn-minReturn<0.000001){
+  const weights=values.map(()=>100/values.length);
+  weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
+  return {weights,expectedValue:values.reduce((sum,value,index)=>sum+value*weights[index]/100,0),minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:minReturn};
+ }
  const lowerTarget=minReturn*1.015,upperTarget=maxReturn*0.985;
  const target=lowerTarget<=upperTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):(minReturn+maxReturn)/2;
  const baseLog=Math.log(Math.min(...values));
@@ -95,10 +100,16 @@ function pickBalancedContractDrop(pool,stake){
  const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
  const total=scores.reduce((sum,value)=>sum+value,0)||1;
  const weights=floors.map((floor,index)=>floor+remaining*scores[index]/total);
- const correction=100-weights.reduce((sum,value)=>sum+value,0);
- weights[0]+=correction;
+ weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
+ const expectedValue=values.reduce((sum,value,index)=>sum+value*weights[index]/100,0);
+ return {weights,expectedValue,minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:target};
+}
+
+function pickBalancedContractDrop(pool,stake){
+ const distribution=getBalancedContractDistribution(pool,stake);
+ if(!distribution)return null;
  let roll=Math.random()*100;
- for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<0)return pool[i]}
+ for(let i=0;i<pool.length;i++){roll-=distribution.weights[i];if(roll<0)return pool[i]}
  return pool[pool.length-1];
 }
 
