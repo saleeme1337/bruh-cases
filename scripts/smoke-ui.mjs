@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true });
+const pageErrors = [];
+const viewports = [
+  { name: "desktop", width: 1440, height: 1000 },
+  { name: "mobile", width: 390, height: 844 }
+];
+
+try {
+  for (const viewport of viewports) {
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    page.on("pageerror", (error) => pageErrors.push(viewport.name + ": " + error.message));
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return route.continue();
+      return route.abort();
+    });
+
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23, null, { timeout: 15000 });
+
+    assert.equal(await page.locator("#caseGrid .case-card").count(), 23, "all cases should render");
+    assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
+
+    await page.locator("#caseGrid .case-open-btn").first().click();
+    await page.waitForSelector("#caseModal.show");
+    assert.equal(await page.locator("#caseDetailsGrid .drop-preview-chance").count(), 0, "case details must not show drop odds");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
+
+    for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily"]) {
+      await page.evaluate((name) => window.switchTab(name, false), tab);
+      await page.waitForTimeout(80);
+      const widths = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth
+      }));
+      assert.ok(widths.document <= widths.viewport + 1,
+        viewport.name + " horizontal overflow on " + tab + ": " + JSON.stringify(widths));
+    }
+
+    if (viewport.name === "mobile") {
+      await page.evaluate(() => { void window.openCase(0, true); });
+      await page.waitForFunction(() => {
+        const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
+        return !!saved?.pendingDrop;
+      }, null, { timeout: 5000 });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#caseModal.show #dropDecision:not(.hidden)", { timeout: 10000 });
+      const restored = await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
+        return {
+          pending: saved?.pendingDrop,
+          ariaHidden: document.getElementById("caseModal").getAttribute("aria-hidden")
+        };
+      });
+      assert.ok(restored.pending, "paid case reward must survive reload");
+      assert.equal(restored.ariaHidden, "false", "recovered reward modal must be accessible and visible");
+      await page.locator("#keepDropBtn").click();
+      await page.waitForFunction(() => {
+        const saved = JSON.parse(localStorage.getItem("bruhDemo") || "null");
+        return saved?.pendingDrop === null && saved?.inventory?.length > 0;
+      }, null, { timeout: 5000 });
+    }
+
+    await page.close();
+  }
+
+  assert.deepEqual(pageErrors, [], "browser runtime should not throw page errors");
+  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: 23,
+    caseOddsHidden: true, interruptedOpeningRecovery: true, pageErrors }, null, 2));
+} finally {
+  await browser.close();
+}
