@@ -227,11 +227,11 @@ Object.assign(catalog[43],{
 });
 Object.assign(catalog[47],{
  name:"★ Butterfly Knife | Doppler Ruby",
- value:667100,
+ value:600621,
  image:"https://assets.lis-skins.com/market_images/144724_b.png",
  dopplerFamily:"Doppler",dopplerVariant:"Ruby",
- marketQuote:{"source":"LIS-SKINS","usd":7994.41,"rate":83.4458,"wear":"Minimal Wear","checked":"2026-12-19","url":"https://snagelf.com/items/butterfly-knife-doppler-minimal-wear-ruby","note":"Ориентир требует перепроверки: ранее использовалась общая страница Butterfly Knife, а не точная карточка Ruby."},
- marketPriceStatus:"reference"
+ marketQuote:{"source":"Snagelf","usd":7197.74,"rate":83.4458,"wear":"Minimal Wear","checked":"2026-12-15","url":"https://snagelf.com/items/butterfly-knife-doppler-minimal-wear-ruby","note":"Точная карточка Doppler Ruby Minimal Wear; цена наблюдалась 15 Dec 2026."},
+ marketPriceStatus:"verified"
 });
 const butterflyDopplerIds={phase1:12,ruby:47,emerald:43};
 butterflyDopplerIds.phase2=catalog.length;catalog.push({"name":"★ Butterfly Knife | Doppler Phase 2","image":"https://ss.lis-skins.com/%E2%98%85-butterfly-knife-doppler-phase-2-minimal-wear-691277676_front.webp","value":361143,"rarity":"mythic","emoji":"🦋","dopplerFamily":"Doppler","dopplerVariant":"Phase 2","marketQuote":{"source":"LIS-SKINS","usd":4327.88,"rate":83.4458,"wear":"Minimal Wear","checked":"2026-12-19","url":"https://lis-skins.com/market/csgo/%E2%98%85-butterfly-knife-doppler-phase-2-minimal-wear/","note":""},"marketPriceStatus":"verified"});
