@@ -13,6 +13,7 @@ const errors = [];
 const assert = (ok, message) => { if (!ok) errors.push(message); };
 
 const clientSource = read("data.js");
+const uiSource = read("ui.js");
 const catalogSource = read("tgcloud/lib/catalog.js");
 const casesSource = read("tgcloud/lib/cases.js");
 const manifest = JSON.parse(read("assets/agents/portrait-manifest.json"));
@@ -54,6 +55,8 @@ const miscRawWeight = (name) => {
   return 0;
 };
 
+assert(uiSource.includes("ШАНС ВЫПАДЕНИЯ"), "Case detail cards do not show each item's exact chance");
+assert(uiSource.includes("Средняя выплата") && uiSource.includes("Возврат игроку") && uiSource.includes("Маржа кейса"), "Case details are missing transparent economy metrics");
 assert(box.id === 22, `Unexpected collector case ID: ${box.id}`);
 assert(box.price === 1320, `Collector case price changed: ${box.price}`);
 assert(box.drops.length === 72, `Expected 72 drops, found ${box.drops.length}`);
@@ -156,5 +159,6 @@ if (errors.length) {
   }
   console.log("- Client and server snapshots match for all 72 drops");
   console.log("- All 72 weighted-roll intervals are reachable");
+  console.log("- UI exposes each drop chance, expected payout, RTP and case margin");
   console.log("- All 63 agent names, factions, values, rarities and odds match the portrait manifest");
 }
