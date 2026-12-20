@@ -144,11 +144,13 @@ function updateInventoryActions(){
  if(fill)fill.style.width=Math.min(100,count/5*100)+"%";
  const expected=distribution?Math.round(distribution.expectedValue):0,returnPct=distribution?distribution.expectedValue/Math.max(1,stake)*100:0;
  const expectedText=distribution?"Ожидаемый возврат ~"+expected.toLocaleString("ru-RU")+" ₽ ("+returnPct.toFixed(1).replace(".",",")+"%).":"";
- const poolCount=document.getElementById("contractPoolCount"),poolRange=document.getElementById("contractPoolRange"),poolReturn=document.getElementById("contractPoolReturn"),poolStake=document.getElementById("contractPoolStake");
+ const poolCount=document.getElementById("contractPoolCount"),poolRange=document.getElementById("contractPoolRange"),poolReturn=document.getElementById("contractPoolReturn"),poolStake=document.getElementById("contractPoolStake"),poolItems=document.getElementById("contractPoolItems"),poolDetails=document.getElementById("contractPoolDetails");
  if(poolCount)poolCount.textContent=distribution?pool.length+" предметов":"—";
  if(poolRange)poolRange.textContent=distribution?Math.floor(distribution.minValue).toLocaleString("ru-RU")+"–"+Math.floor(distribution.maxValue).toLocaleString("ru-RU")+" ₽":"—";
  if(poolReturn)poolReturn.textContent=distribution?returnPct.toFixed(1).replace(".",",")+"%":"—";
  if(poolStake)poolStake.textContent=count===5&&same?stake.toLocaleString("ru-RU")+" ₽":"—";
+ if(poolItems)poolItems.innerHTML=distribution?pool.map((entry,index)=>'<div class="contract-pool-row"><span>'+escapeHTML(entry.name||entry.item?.name||"Предмет")+'</span><b>'+Math.floor(entry.value||entry.item?.value||0).toLocaleString("ru-RU")+' ₽</b><em>'+distribution.weights[index].toFixed(2).replace(".",",")+'%</em></div>').join(""):"";
+ if(poolDetails)poolDetails.hidden=!distribution;
  if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Пул следующей редкости пуст. Нужно минимум "+Math.ceil(minimum/.95).toLocaleString("ru-RU")+" ₽ суммарной стоимости.":!distribution?"Не удалось рассчитать вероятности. Попробуй другую комбинацию.":!contractAllowed?"Контракт заблокирован: ожидаемый возврат ниже 80% ставки. "+expectedText:"Контракт доступен. Пул ограничен 95% ставки. "+expectedText;
  if(btn)btn.disabled=!contractAllowed||caseOpening||upgradeRunning;
 }
