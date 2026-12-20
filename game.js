@@ -205,7 +205,7 @@ function withLock(fn){
 
 function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 
-function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество ₽ больше нуля.";return}amount=Math.floor(amount);if(amount<1){document.getElementById("adminMsg").textContent="Минимальное количество — 1 ₽.";return}if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" ₽ для локального профиля.";save()}
+function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество ₽ больше нуля.";return}amount=Math.floor(amount);if(!Number.isSafeInteger(amount)||amount<1){document.getElementById("adminMsg").textContent="Укажи целое безопасное количество ₽ больше нуля.";return}if(sign>0&&!canCreditBalance(amount)){document.getElementById("adminMsg").textContent="Начисление превысит безопасный предел баланса.";return}if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" ₽ для локального профиля.";save()}
 
 
 /* Additional game actions extracted from index.html */
