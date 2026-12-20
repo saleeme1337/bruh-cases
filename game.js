@@ -222,9 +222,11 @@ window.buyMarketListing=id=>{
  if(caseOpening||upgradeRunning)return;
  const index=marketListingIndex(id);
  if(index<0)return;
- const listing=state.market.listings[index],item=catalog[listing.itemId];
- if(listing.owner!=="bot"||!item||item.seasonExclusive||!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>Math.floor(item.value*1.2))return;
- if(state.balance<listing.price){bruhFeedback("Не хватает ₽ для покупки.","error");return}
+ const listing=state.market.listings[index];
+ if(!Number.isSafeInteger(listing.itemId)||listing.itemId<0||listing.itemId>=catalog.length)return;
+ const item=catalog[listing.itemId];
+ if(listing.owner!=="bot"||!item||item.seasonExclusive||!Number.isSafeInteger(item.value)||item.value<1||!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>Math.floor(item.value*1.2))return;
+ if(!Number.isSafeInteger(state.balance)||state.balance<listing.price){bruhFeedback("Не хватает ₽ для покупки.","error");return}
  state.balance-=listing.price;
  upgradeSourceSelection.clear();
  state.inventory.push(listing.itemId);
@@ -530,7 +532,9 @@ function createMarketListing(){
  if(state.market.listings.length>=500){bruhFeedback("Достигнут лимит объявлений рынка. Сними старый лот и попробуй снова.","error");return false}
  const itemId=state.inventory[index],item=catalog[itemId];
  if(!item||item.seasonExclusive){bruhFeedback("Этот предмет нельзя выставить на рынок.","error");return false}
+ if(!Number.isSafeInteger(item.value)||item.value<1){bruhFeedback("У предмета некорректная базовая стоимость. Лот не создан.","error");return false}
  const maxPrice=Math.floor(item.value*1.2);
+ if(!Number.isSafeInteger(maxPrice)||maxPrice<1){bruhFeedback("Не удалось рассчитать допустимую цену предмета.","error");return false}
  if(price>maxPrice){bruhFeedback("Слишком высокая цена. Максимум за этот скин: "+maxPrice.toLocaleString("ru-RU")+" ₽ (120% от базовой стоимости).","error");if(priceInput)priceInput.value=String(maxPrice);return false}
  const maxId=state.market.listings.reduce((max,entry)=>Math.max(max,Number(entry.id)||0),0);
  if(!Number.isSafeInteger(state.market.nextId)||state.market.nextId<1||state.market.nextId<=maxId)state.market.nextId=maxId+1;
