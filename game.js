@@ -112,10 +112,10 @@ function runTradeUpContract(){
  if(!isTradeUpContractAllowed(distribution,stake)){
   bruhFeedback("Обмен отменён: доступные предметы следующей редкости возвращают меньше 80% стоимости ставки. Подбери другие предметы.","error");return
  }
- const selectedNames=items.map(item=>item.name).join("\\n");
+ const selectedNames=items.map(item=>item.name).join("\n");
  const expected=Math.round(distribution.expectedValue).toLocaleString("ru-RU");
  const range=Math.floor(distribution.minValue).toLocaleString("ru-RU")+"–"+Math.floor(distribution.maxValue).toLocaleString("ru-RU");
- const confirmText="Обменять 5 предметов на 1?\\n\\n"+selectedNames+"\\n\\nСтавка: "+stake.toLocaleString("ru-RU")+" ₽\\nОжидаемый возврат: ~"+expected+" ₽ ("+(distribution.expectedValue/stake*100).toFixed(1).replace(".",",")+"%)\\nВозможный диапазон: "+range+" ₽\\n\\nОбмен необратим. Продолжить?";
+ const confirmText="Обменять 5 предметов на 1?\n\n"+selectedNames+"\n\nСтавка: "+stake.toLocaleString("ru-RU")+" ₽\nОжидаемый возврат: ~"+expected+" ₽ ("+(distribution.expectedValue/stake*100).toFixed(1).replace(".",",")+"%)\nВозможный диапазон: "+range+" ₽\n\nОбмен необратим. Продолжить?";
  if(!window.confirm(confirmText))return;
  const chosen=pickBalancedContractDrop(pool,stake,distribution);
  if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||chosen.item.value>cap){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
