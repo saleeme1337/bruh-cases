@@ -36,7 +36,7 @@ async function importGameSaveFile(file){
   if(invalidItem)throw new Error("В сохранении обнаружены неизвестные предметы.");
   if(!window.confirm("Импорт заменит текущий прогресс BRUH CASES. Перед заменой будет создана локальная резервная копия. Продолжить?"))return;
   const previous=localStorage.getItem("bruhDemo");
-  if(previous)localStorage.setItem("bruhDemoBackup",previous);
+  if(previous)localStorage.setItem("bruhDemoPreImportBackup",previous);
   candidate.syncUpdatedAt=Date.now();
   localStorage.setItem("bruhDemo",JSON.stringify(candidate));
   setSaveToolsStatus("Сохранение проверено и импортировано. Перезапускаем игру…");
