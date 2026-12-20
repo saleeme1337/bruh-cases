@@ -12,6 +12,14 @@ export default async function (input, ctx) {
   const requestId = typeof input?.requestId === 'string' ? input.requestId : '';
   if (!/^[A-Za-z0-9_-]{16,80}$/.test(requestId)) throw new EndpointError('Invalid request ID');
 
+  const previous = await getMarketAction(user.id, requestId);
+  if (previous) {
+    const sameRequest = previous.action === action &&
+      (action === 'list' ? previous.inventoryId === input?.inventoryId && previous.price === input?.price : previous.listingId === input?.listingId);
+    if (!sameRequest) throw new EndpointError('Request ID was already used for a different market action');
+    return marketResult(user.id, previous, true);
+  }
+
   const inventoryId = action === 'list' ? input?.inventoryId : 0;
   const listingId = action === 'list' ? 0 : input?.listingId;
   if (action === 'list' && (!Number.isSafeInteger(inventoryId) || inventoryId < 1)) throw new EndpointError('Invalid inventory ID');
@@ -46,9 +54,6 @@ export default async function (input, ctx) {
   }
 
   const expected = { listingId, inventoryId, itemId, price, payout };
-  const previous = await getMarketAction(user.id, requestId);
-  if (previous) { assertReplay(action, previous, expected); return marketResult(user.id, previous, true); }
-
   await ensureMarketTriggers();
   const now = Math.floor(Date.now() / 1000);
   const inserted = await db.run(
