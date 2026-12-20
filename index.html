@@ -411,7 +411,8 @@ section{min-width:0;animation:sectionEnter .24s ease both}
 .upgrade-choice-grid{overscroll-behavior:contain}
 .upgrade-choice{border-radius:11px}
 .upgrade-session-stats{line-height:1.6}
-.profile-hero,.profile-history-card,.profile-leaderboard{border-radius:16px}
+.profile-hero,.save-tools-card{margin:14px 0}.save-tools-card>p{font-size:12px;line-height:1.5}.save-tools-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.save-tools-actions button{min-height:40px;padding:9px 14px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff08;color:#e7edf7;font-size:11px;font-weight:900;letter-spacing:.4px}.save-tools-actions button:first-child{border-color:#d5a84b88;background:#d5a84b18;color:#ffe4a3}.save-tools-card>small{display:block;min-height:16px;line-height:1.4}
+ .profile-history-card,.profile-leaderboard{border-radius:16px}
 .profile-history-row{min-width:0}
 .profile-history-row>*{min-width:0}
 .case-details-box,.case-modal-box{overscroll-behavior:contain}
@@ -2027,6 +2028,7 @@ body.case-open-view .mobile-dock{display:none!important}
   <div class="card"><div class="profile-section-title"><h3>🏆 Достижения</h3><span class="muted" id="achievementCount">Твой прогресс</span></div><div class="achievement-overview"><div class="achievement-overview-head"><span>ПРОГРЕСС КОЛЛЕКЦИИ</span><b id="achievementPercent">0%</b></div><div class="achievement-progress"><i id="achievementProgressBar"></i></div></div><div class="achievement-filters" id="achievementFilters"><button type="button" class="active" data-ach-filter="all">Все</button><button type="button" data-ach-filter="common">Обычные</button><button type="button" data-ach-filter="rare">Редкие</button><button type="button" data-ach-filter="epic">Эпические</button><button type="button" data-ach-filter="legendary">Легендарные</button></div><div id="profileAchievements"></div><div class="achievement-tools"><label>Титул игрока<select id="profileTitleSelect"><option value="">Без титула</option></select></label><label>Рамка аватара<select id="profileFrameSelect"><option value="">Стандартная</option></select></label></div></div>
   <div class="card"><div class="profile-section-title"><h3>📊 Статистика</h3></div><div id="profileBreakdown"></div></div>
  </div>
+ <div class="card save-tools-card"><div class="profile-section-title"><h3>💾 Резервная копия</h3></div><p class="muted">Сохрани прогресс в JSON-файл или восстанови его из копии. Импорт заменит текущий прогресс; перед этим игра сохранит локальную резервную копию.</p><div class="save-tools-actions"><button type="button" id="saveExportBtn">СКАЧАТЬ КОПИЮ</button><button type="button" id="saveImportBtn">ВОССТАНОВИТЬ ИЗ ФАЙЛА</button><input id="saveImportInput" type="file" accept=".json,application/json" hidden></div><small id="saveToolsStatus" class="muted" aria-live="polite"></small></div>
  <div class="card profile-history-card"><div class="profile-section-title"><h3>🕘 Последние события</h3><span class="muted">До 30 записей</span></div><div id="profileHistory"></div></div>
  <div class="card profile-leaderboard"><div class="profile-section-title"><h3>👑 Лига BRUH</h3><span class="muted">Личный рейтинг</span></div><div id="profileLeaderboard"></div><p class="muted profile-note">Лига рассчитывается по твоим BRUH Points. Глобальный рейтинг игроков подключим после запуска серверной базы.</p></div>
 </section>
