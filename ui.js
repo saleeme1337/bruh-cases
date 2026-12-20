@@ -125,6 +125,36 @@ function renderInventory(){
  updateInventoryActions();
 }
 
+function findContractSwapSuggestion(selectedIndexes,rarity,next,pool,stake){
+ if(!Array.isArray(selectedIndexes)||selectedIndexes.length!==5||!rarity||!next||!Array.isArray(pool)||!pool.length)return null;
+ const selectedSet=new Set(selectedIndexes),currentIds=selectedIndexes.map(index=>state.inventory[index]),currentItems=currentIds.map(id=>catalog[id]);
+ if(currentItems.some(item=>!item||item.rarity!==rarity||item.seasonExclusive))return null;
+ let best=null;
+ for(const removeIndex of selectedIndexes){
+  const removedItem=catalog[state.inventory[removeIndex]];
+  for(let addIndex=0;addIndex<state.inventory.length;addIndex++){
+   if(selectedSet.has(addIndex))continue;
+   const addedItem=catalog[state.inventory[addIndex]];
+   if(!addedItem||addedItem.seasonExclusive||addedItem.rarity!==rarity||!Number.isSafeInteger(addedItem.value)||addedItem.value<1)continue;
+   const nextStake=stake-removedItem.value+addedItem.value;
+   if(!Number.isSafeInteger(nextStake)||nextStake<1)continue;
+   const distribution=getBalancedContractDistribution(pool,nextStake);
+   if(!isTradeUpContractAllowed(distribution,nextStake))continue;
+   const candidate={removeIndex,addIndex,fromName:removedItem.name,toName:addedItem.name,stake:nextStake,returnPct:distribution.expectedValue/nextStake*100,delta:Math.abs(nextStake-stake)};
+   if(!best||candidate.delta<best.delta||(candidate.delta===best.delta&&Math.abs(candidate.returnPct-87.5)<Math.abs(best.returnPct-87.5)))best=candidate;
+  }
+ }
+ return best;
+}
+
+function applyContractSwapSuggestion(removeIndex,addIndex){
+ const selected=[...inventorySelection];
+ if(selected.length!==5||!selected.includes(removeIndex)||selected.includes(addIndex)||!Number.isInteger(addIndex)||addIndex<0||addIndex>=state.inventory.length)return;
+ const from=catalog[state.inventory[removeIndex]],to=catalog[state.inventory[addIndex]];
+ if(!from||!to||from.seasonExclusive||to.seasonExclusive||from.rarity!==to.rarity)return;
+ inventorySelection.delete(removeIndex);inventorySelection.add(addIndex);renderInventory();
+}
+
 function updateInventoryActions(){
  const selected=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length),count=selected.length;
  const info=document.getElementById("inventorySelectedInfo"),sell=document.getElementById("inventorySellSelected"),clear=document.getElementById("inventoryClearSelected");
@@ -152,6 +182,16 @@ function updateInventoryActions(){
  if(poolBreakEven)poolBreakEven.textContent=distribution?breakEvenPct.toFixed(3).replace(".",",")+"%":"—";
  if(poolItems)poolItems.innerHTML=distribution?pool.map((entry,index)=>({entry,weight:distribution.weights[index]})).sort((a,b)=>b.weight-a.weight).map(({entry,weight})=>'<div class="contract-pool-row"><span>'+escapeHTML(entry.item.name||"Предмет")+'</span><b>'+Math.floor(entry.item.value).toLocaleString("ru-RU")+' ₽</b><em>'+weight.toFixed(3).replace(".",",")+'%</em></div>').join(""):"";
  if(poolDetails)poolDetails.hidden=!distribution;
+ const suggestionEl=document.getElementById("contractSuggestion");
+ const suggestion=count===5&&same&&next&&pool.length&&!contractAllowed?findContractSwapSuggestion(selected,rarities[0],next,pool,stake):null;
+ if(suggestionEl){
+  if(suggestion){
+   suggestionEl.hidden=false;
+   suggestionEl.innerHTML='<span>Подсказка: замени «'+escapeHTML(suggestion.fromName)+'» на «'+escapeHTML(suggestion.toName)+'». Новая ставка — '+suggestion.stake.toLocaleString("ru-RU")+' ₽, ожидаемый возврат — '+suggestion.returnPct.toFixed(1).replace(".",",")+'%.</span><button type="button" onclick="applyContractSwapSuggestion('+suggestion.removeIndex+','+suggestion.addIndex+')">ПРИМЕНИТЬ ЗАМЕНУ</button>';
+  }else if(count===5&&same&&next&&pool.length&&!contractAllowed){
+   suggestionEl.hidden=false;suggestionEl.textContent="Одной заменой из текущего инвентаря подходящую комбинацию не найти. Попробуй другую пятёрку предметов той же редкости.";
+  }else{suggestionEl.hidden=true;suggestionEl.textContent="";}
+ }
  if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Для следующей редкости пока нет доступных наград.":!distribution?"Не удалось рассчитать вероятности. Попробуй другую комбинацию.":!contractAllowed?(returnPct<80?"Ожидаемый возврат ниже 80%. Выбери предметы меньшей стоимости. ":"Ожидаемый возврат выше 95%. Увеличь суммарную стоимость ставки. ")+expectedText:"Контракт доступен. В пуле все предметы следующей редкости; дорогие награды выпадают реже. "+expectedText;
  if(btn)btn.disabled=!contractAllowed||caseOpening||upgradeRunning;
 }
