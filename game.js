@@ -249,10 +249,12 @@ window.sellMarketListingToBot=id=>{
  if(caseOpening||upgradeRunning)return;
  const index=marketListingIndex(id,"player");
  if(index<0)return;
- const listing=state.market.listings[index],item=catalog[listing.itemId];
- if(!item||item.seasonExclusive){bruhFeedback("Этот предмет нельзя продавать.","error");return}
+ const listing=state.market.listings[index];
+ if(!Number.isSafeInteger(listing.itemId)||listing.itemId<0||listing.itemId>=catalog.length){bruhFeedback("В лоте повреждён ID предмета. Операция отменена.","error");return}
+ const item=catalog[listing.itemId];
+ if(!item||item.seasonExclusive||!Number.isSafeInteger(item.value)||item.value<1){bruhFeedback("Этот предмет нельзя продавать: данные предмета некорректны.","error");return}
  const maxPrice=Math.floor(item.value*1.2),payout=marketBotOffer(item,listing.price);
- if(!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>maxPrice){bruhFeedback("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.","error");return}
+ if(!Number.isSafeInteger(maxPrice)||maxPrice<1||!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>maxPrice){bruhFeedback("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.","error");return}
  if(payout<1||!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
  if(!window.confirm("Бот выкупит "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ без комиссии. Максимальная выплата — 100% базовой стоимости. Подтвердить?"))return;
  state.market.listings.splice(index,1);
@@ -271,8 +273,10 @@ window.cancelMarketListing=id=>{
  if(caseOpening||upgradeRunning)return;
  const index=marketListingIndex(id,"player");
  if(index<0)return;
- const listing=state.market.listings[index],item=catalog[listing.itemId];
- if(!item||item.seasonExclusive||!Number.isSafeInteger(listing.itemId))return;
+ const listing=state.market.listings[index];
+ if(!Number.isSafeInteger(listing.itemId)||listing.itemId<0||listing.itemId>=catalog.length)return;
+ const item=catalog[listing.itemId];
+ if(!item||item.seasonExclusive)return;
  upgradeSourceSelection.clear();
  state.inventory.push(listing.itemId);
  state.market.listings.splice(index,1);
