@@ -167,16 +167,18 @@ function renderMarket(){
 }
 
 let bruhCalendarRefreshTimer=null;
+function refreshBruhCalendarWhenIdle(){
+ if(caseOpening||upgradeRunning){bruhCalendarRefreshTimer=setTimeout(refreshBruhCalendarWhenIdle,5000);return}
+ bruhCalendarRefreshTimer=null;
+ render();
+}
 function scheduleBruhCalendarRefresh(){
  if(bruhCalendarRefreshTimer!==null)return;
  const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
- bruhCalendarRefreshTimer=setTimeout(()=>{
-  bruhCalendarRefreshTimer=null;
-  render();
- },Math.max(1000,nextMidnight.getTime()-now.getTime()));
+ bruhCalendarRefreshTimer=setTimeout(refreshBruhCalendarWhenIdle,Math.max(1000,nextMidnight.getTime()-now.getTime()));
 }
 document.addEventListener("visibilitychange",()=>{
- if(!document.hidden)render();
+ if(!document.hidden&&!caseOpening&&!upgradeRunning)render();
 });
 
 function render(){
