@@ -249,3 +249,29 @@ const dopplerExisting=new Set(dopplerCase.drops.map(drop=>drop.id));
 Object.values(butterflyDopplerIds).forEach(id=>{if(!dopplerExisting.has(id))dopplerCase.drops.push({id,weight:.04})});
 // Балансируем только после всех добавлений и окончательных цен каталога.
 cases.forEach(balanceCaseOdds);
+
+function validateBruhData(){
+ const allowedRarities=new Set(["common","uncommon","rare","epic","legend","mythic","exclusive"]),names=new Set();
+ catalog.forEach((item,index)=>{
+  if(!item||typeof item.name!=="string"||!item.name.trim())throw new Error("BRUH CASES: пустое имя предмета #"+index);
+  if(!Number.isFinite(item.value)||item.value<=0)throw new Error("BRUH CASES: некорректная стоимость предмета #"+index);
+  if(!allowedRarities.has(item.rarity))throw new Error("BRUH CASES: неизвестная редкость предмета #"+index);
+  if(names.has(item.name))throw new Error("BRUH CASES: повторяющееся имя предмета — "+item.name);
+  names.add(item.name);
+ });
+ const caseNames=new Set();
+ cases.forEach(box=>{
+  if(!box||typeof box.name!=="string"||!box.name.trim()||!Number.isFinite(box.price)||box.price<=0||!Array.isArray(box.drops)||!box.drops.length)throw new Error("BRUH CASES: некорректное описание кейса");
+  if(caseNames.has(box.name))throw new Error("BRUH CASES: повторяющееся имя кейса — "+box.name);
+  caseNames.add(box.name);
+  const ids=new Set();
+  box.drops.forEach(drop=>{
+   if(!drop||!Number.isInteger(drop.id)||!catalog[drop.id]||!Number.isFinite(drop.weight)||drop.weight<=0)throw new Error("BRUH CASES: некорректный дроп в кейсе "+box.name);
+   if(ids.has(drop.id))throw new Error("BRUH CASES: дублирующийся предмет в кейсе "+box.name);
+   ids.add(drop.id);
+  });
+  const total=box.drops.reduce((sum,drop)=>sum+drop.weight,0);
+  if(Math.abs(total-100)>0.001)throw new Error("BRUH CASES: сумма шансов кейса "+box.name+" не равна 100%");
+ });
+}
+validateBruhData();
