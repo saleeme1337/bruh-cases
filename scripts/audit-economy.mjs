@@ -172,8 +172,9 @@ for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
   }
 }
 upgradeContext.state.inventory = [0];
-upgradeContext.catalog = [{ value: 100 }, { value: 199 }];
-if (upgrade.getUpgradeChance(0, 1) !== null) throw new Error("Upgrade accepted a target below the required source value");
+upgradeContext.catalog = [{ value: 100 }, { value: 99 }];
+if (upgrade.getUpgradeChance(0, 1) !== null) throw new Error("Upgrade accepted a target below the source value");
+if (!game.includes("target.value<requiredValue")) throw new Error("Upgrade multiplier floor guard is missing");
 if (!game.includes("indexes.length!==1") || !game.includes("При проигрыше исходный предмет будет потерян")) {
   throw new Error("Single-item upgrade confirmation and stake guard are missing");
 }
