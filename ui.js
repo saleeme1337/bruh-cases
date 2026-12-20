@@ -565,10 +565,10 @@ document.addEventListener("keydown",e=>{
 
 
 
-document.getElementById("inventorySellSelected").onclick=sellSelectedItems;
+document.getElementById("inventorySellSelected").onclick=()=>withLock(sellSelectedItems);
 document.getElementById("inventorySelectAll").onclick=()=>{const q=(document.getElementById("inventorySearch")?.value||"").trim().toLowerCase();const visible=state.inventory.map((id,index)=>({id,index,item:catalog[id]})).filter(x=>!x.item.seasonExclusive&&(inventoryRarity==="all"||x.item.rarity===inventoryRarity)&&x.item.name.toLowerCase().includes(q));const allVisible=visible.length>0&&visible.every(x=>inventorySelection.has(x.index));visible.forEach(x=>allVisible?inventorySelection.delete(x.index):inventorySelection.add(x.index));renderInventory()};
 document.getElementById("inventoryClearSelected").onclick=()=>{inventorySelection.clear();renderInventory()};
-document.getElementById("contractBtn").onclick=runTradeUpContract;
+document.getElementById("contractBtn").onclick=()=>withLock(runTradeUpContract);
 
 
 
