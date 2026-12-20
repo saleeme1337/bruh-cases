@@ -809,7 +809,7 @@ document.getElementById("upgradeSourceSort").addEventListener("change",()=>{upgr
 document.getElementById("upgradeTargetSearch").addEventListener("input",()=>{upgradeTargetPage=0;document.getElementById("targetItem").innerHTML='<option value="">Сначала выбери цель</option>';updateChance()});
 document.getElementById("upgradeTargetRarity").addEventListener("change",()=>{upgradeTargetPage=0;document.getElementById("targetItem").innerHTML='<option value="">Сначала выбери цель</option>';updateChance()});
 document.getElementById("upgradeTargetSort").addEventListener("change",()=>{upgradeTargetPage=0;renderUpgradePanels()});
-document.getElementById("upgradeInsurance").addEventListener("change",()=>{renderUpgradePanels()});
+document.getElementById("upgradeInsurance").addEventListener("change",()=>{updateChance()});
 
 
 
