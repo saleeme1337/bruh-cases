@@ -48,7 +48,7 @@ try {
         const sourceItems = catalog.map((item, id) => ({ item, id }))
           .filter(({ item }) => item && item.rarity === source && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0)
           .sort((a, b) => a.item.value - b.item.value);
-        const targetPool = catalog.filter(item => item && item.rarity === target && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0);
+        const targetPool = catalog.map((item, id) => ({ item, id })).filter(({ item }) => item && item.rarity === target && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0);
         for (const candidate of sourceItems) {
           const stake = candidate.item.value * 5;
           const distribution = getBalancedContractDistribution(targetPool, stake);
