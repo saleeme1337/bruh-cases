@@ -214,7 +214,7 @@ if (!sources["ui.js"].includes('format:"BRUH_CASES_SAVE"')
   || !sources["index.html"].includes('id="saveExportBtn"')
   || !sources["index.html"].includes('id="saveImportInput"')
   || !sources["ui.js"].includes("candidate.syncUpdatedAt=Date.now()")
-  || !sources["ui.js"].includes('localStorage.setItem("bruhDemoBackup",previous)')) {
+  || !sources["ui.js"].includes('localStorage.setItem("bruhDemoPreImportBackup",previous)')) {
   throw new Error("Save export/import or pre-import backup protection is missing");
 }
 if (!/80–95%/.test(sources["index.html"])) throw new Error("Contract 80–95% return disclosure missing");
