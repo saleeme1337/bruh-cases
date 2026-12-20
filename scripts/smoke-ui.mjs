@@ -101,11 +101,8 @@ try {
       Number(document.getElementById("upgradeChanceBig").textContent.replace(",", ".").replace("%", "")), 
       { sourceValue: upgradeSetup.sourceValue, targetId: lowRiskTarget });
     assert.ok(lowRiskChance <= 66.666667 && lowRiskChance > 0, "1.5x preset should cap success chance at two thirds");
-    await page.evaluate(() => {
-      const checkbox = document.getElementById("upgradeInsurance");
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    await page.locator("#upgradeInsurance").uncheck();
+    await page.locator("#upgradeInsurance").check();
     const insurancePreview = await page.evaluate(() => ({
       checked: document.getElementById("upgradeInsurance").checked,
       hint: document.getElementById("upgradeInsuranceHint").textContent
