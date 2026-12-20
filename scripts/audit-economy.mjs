@@ -53,7 +53,7 @@ const loadPendingDrop = (pendingDrop) => {
   };
   const stateContext = vm.createContext({ window: {}, localStorage: storage, console: { warn: () => {} } });
   vm.runInContext(sources["data.js"], stateContext);
-  vm.runInContext(sources["state.js"] + "\\nglobalThis.__loadedState = state;", stateContext);
+  vm.runInContext(sources["state.js"] + "\nglobalThis.__loadedState = state;", stateContext);
   return stateContext.__loadedState.pendingDrop;
 };
 const validCaseIndex = cases.findIndex((box) => box.drops.length > 0);
