@@ -668,7 +668,7 @@ document.getElementById("jackpotSpin").onclick=async()=>{
  const {winner,total,mine,center}=round,wheel=document.getElementById("jackpotWheel");
  jackpotSpinning=true;renderJackpot();
  // Settle and persist BEFORE animation. A reload can no longer replay this pot.
- const result=settleJackpotRound(winner,total,mine);
+ const result=settleJackpotRound(winner,total,mine,round.pool);
  if(!result){jackpotSpinning=false;document.getElementById("jackpotResult").textContent="Не удалось безопасно завершить раунд. Ставки сохранены.";renderJackpot();return}
  try{
   wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
