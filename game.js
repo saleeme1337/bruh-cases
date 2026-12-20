@@ -108,7 +108,11 @@ function runTradeUpContract(){
  const cap=Math.floor(stake*.95);
  const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0&&x.item.value<=cap);
  if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
- const chosen=pickBalancedContractDrop(pool,stake);
+ const distribution=getBalancedContractDistribution(pool,stake);
+ if(!distribution||distribution.expectedValue<stake*.80){
+  bruhFeedback("Обмен отменён: доступные предметы следующей редкости возвращают меньше 80% стоимости ставки. Подбери другие предметы.","error");return
+ }
+ const chosen=pickBalancedContractDrop(pool,stake,distribution);
  if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||chosen.item.value>cap){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
  upgradeSourceSelection.clear();
  indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
