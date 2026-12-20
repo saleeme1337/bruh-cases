@@ -5,21 +5,73 @@ function bruhScore(){return state.stats.cases*10+state.stats.wins*35+state.stats
 
 function achievementValue(def){return def.stat==="passXP"?state.battlePass.xp:Number(state.stats[def.stat])||0}
 
-function syncAchievements(){if(!state.achievements||!Array.isArray(state.achievements.unlocked))state.achievements={unlocked:[],title:"",frame:""};let changed=false;for(const a of achievementDefs){if(achievementValue(a)>=a.goal&&!state.achievements.unlocked.includes(a.id)){state.achievements.unlocked.push(a.id);state.balance+=a.reward;addHistory("bonus","🏆 Достижение: "+a.name,"Награда +"+a.reward.toLocaleString("ru-RU")+" ₽");changed=true}}return changed}
+function syncAchievements(){
+ if(!state.achievements||!Array.isArray(state.achievements.unlocked))state.achievements={unlocked:[],title:"",frame:""};
+ let changed=false;
+ for(const a of achievementDefs){
+  if(achievementValue(a)<a.goal||state.achievements.unlocked.includes(a.id))continue;
+  if(!Number.isSafeInteger(a.reward)||a.reward<0||!canCreditBalance(a.reward))continue;
+  state.achievements.unlocked.push(a.id);state.balance+=a.reward;
+  addHistory("bonus","🏆 Достижение: "+a.name,"Награда +"+a.reward.toLocaleString("ru-RU")+" ₽");changed=true;
+ }
+ return changed;
+}
 
 function playerLevel(){return Math.min(100,Math.floor(state.progression.xp/500)+1)}
 
-function syncPlayerLevelRewards(){for(const level of playerMilestoneLevels)if(playerLevel()>=level&&!state.progression.claimedLevels.includes(level)){state.progression.claimedLevels.push(level);const reward=level*20;state.balance+=reward;addHistory("bonus","Уровень игрока "+level,"Награда за уровень: +"+reward.toLocaleString("ru-RU")+" ₽")}}
+function syncPlayerLevelRewards(){
+ for(const level of playerMilestoneLevels){
+  if(playerLevel()<level||state.progression.claimedLevels.includes(level))continue;
+  const reward=level*20;
+  if(!Number.isSafeInteger(reward)||reward<0||!canCreditBalance(reward))continue;
+  state.progression.claimedLevels.push(level);state.balance+=reward;
+  addHistory("bonus","Уровень игрока "+level,"Награда за уровень: +"+reward.toLocaleString("ru-RU")+" ₽");
+ }
+}
 
-function addPassXP(n){const amount=Math.max(0,Math.floor(Number(n)||0));state.battlePass.xp=Math.min(5000,state.battlePass.xp+amount);state.progression.xp=Math.min(49500,state.progression.xp+amount)}
+function addPassXP(n){const value=Number(n),amount=Number.isFinite(value)?Math.max(0,Math.floor(value)):0;if(!amount)return false;state.battlePass.xp=Math.min(5000,Math.max(0,Math.floor(Number(state.battlePass.xp)||0))+amount);state.progression.xp=Math.min(49500,Math.max(0,Math.floor(Number(state.progression.xp)||0))+amount);return true}
 
 function addSeasonProgress(id,n=1){const q=eventQuestDefs.find(x=>x.id===id);if(q)state.seasonEvent[id]=Math.min(q.goal,(state.seasonEvent[id]||0)+Math.max(0,Math.floor(Number(n)||0)))}
 
 function addWeeklyProgress(id,amount=1){if(!state.weeklyTasks||state.weeklyTasks.week!==currentWeekKey())state.weeklyTasks={week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};const def=weeklyQuestDefs.find(x=>x.id===id);if(def)state.weeklyTasks[id]=Math.min(def.goal,(Number(state.weeklyTasks[id])||0)+Math.max(0,Math.floor(Number(amount)||0)))}
 
-function claimPassReward(track,i,persist=true){if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>49)return;const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];if(state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return;let detail="";if(reward){state.balance+=reward;detail="+"+reward+" ₽"}else{const itemId=seasonExclusiveIds[track]?.[i];if(!Number.isInteger(itemId)||!catalog[itemId])return;state.inventory.push(itemId);markCollectionItem(itemId);detail="Эксклюзивный предмет: "+catalog[itemId].name}claimed.push(i);addWeeklyProgress("passRewards");addHistory("bonus","Награда Battle Pass",detail);if(persist){bruhFeedback("Награда Battle Pass получена");save()}}
+function ensureDailyTasksCurrent(){
+ const today=new Date().toDateString();
+ if(!state.dailyTasks||state.dailyTasks.date!==today)state.dailyTasks={date:today,opens:0,upgrades:0,sells:0,claimed:{}};
+ if(!state.dailyTasks.claimed||typeof state.dailyTasks.claimed!=="object"||Array.isArray(state.dailyTasks.claimed))state.dailyTasks.claimed={};
+ return state.dailyTasks;
+}
 
-function syncJackpotBots(){const mine=state.jackpot.entries.filter(e=>e.name==="Ты").reduce((s,e)=>s+e.amount,0);if(!mine){state.jackpot.botRatios=null;return[]}if(!state.jackpot.botRatios){const profile=jackpotBotProfiles[state.jackpot.difficulty]||jackpotBotProfiles.normal;state.jackpot.botRatios=profile.map(([min,max])=>min+Math.random()*(max-min))}return jackpotBotNames.map((name,i)=>({name,amount:Math.max(1,Math.round(mine*state.jackpot.botRatios[i]))}))}
+function claimPassReward(track,i,persist=true){
+ if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>49||!state.battlePass)return false;
+ const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];
+ if(!Array.isArray(claimed)||!Number.isSafeInteger(state.battlePass.xp)||state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return false;
+ if(!Number.isSafeInteger(reward)||reward<0)return false;
+ let detail="";
+ if(reward>0){
+  if(!canCreditBalance(reward))return false;
+  state.balance+=reward;detail="+"+reward+" ₽";
+ }else{
+  const itemId=seasonExclusiveIds[track]?.[i];
+  if(!Number.isInteger(itemId)||!catalog[itemId])return false;
+  state.inventory.push(itemId);markCollectionItem(itemId);detail="Эксклюзивный предмет: "+catalog[itemId].name;
+ }
+ claimed.push(i);addWeeklyProgress("passRewards");addHistory("bonus","Награда Battle Pass",detail);
+ if(persist){bruhFeedback("Награда Battle Pass получена");save()}
+ return true;
+}
+
+function syncJackpotBots(){
+ const entries=Array.isArray(state.jackpot?.entries)?state.jackpot.entries:[];
+ const mine=entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(mine)||mine<1){state.jackpot.botRatios=null;return[]}
+ if(!Array.isArray(state.jackpot.botRatios)||state.jackpot.botRatios.length!==3||state.jackpot.botRatios.some(r=>!Number.isFinite(r)||r<=0||r>2.5)){
+  const profile=jackpotBotProfiles[state.jackpot.difficulty]||jackpotBotProfiles.normal;
+  state.jackpot.botRatios=profile.map(([min,max])=>min+Math.random()*(max-min));
+ }
+ const bots=jackpotBotNames.map((name,i)=>({name,amount:Math.max(1,Math.round(mine*state.jackpot.botRatios[i]))}));
+ return bots.every(bot=>Number.isSafeInteger(bot.amount))?bots:[];
+}
 
 function jackpotPool(){return state.jackpot.entries.length?[...state.jackpot.entries,...syncJackpotBots()]:[]}
 
@@ -28,13 +80,14 @@ function sellSelectedItems(){
  const indexes=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&catalog[state.inventory[i]]&&!catalog[state.inventory[i]].seasonExclusive).sort((a,b)=>b-a);
  if(!indexes.length)return;
  const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value),0);
+ if(!canCreditBalance(payoutPreview)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
  const valuable=indexes.map(i=>catalog[state.inventory[i]]).filter(item=>item.value>=10000);
  let confirmText="Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" ₽?";
  if(valuable.length)confirmText+="\\n\\nВНИМАНИЕ: среди них дорогие предметы:\\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\\n")+"\\n\\nПродажа необратима. Продолжить?";
  if(!window.confirm(confirmText))return;
  let payout=0;upgradeSourceSelection.clear();
  indexes.forEach(i=>{const id=state.inventory.splice(i,1)[0];payout+=Math.floor(catalog[id].value);state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");});
- state.balance+=payout;state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+ state.balance+=payout;ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
  addHistory("sell","Массовая продажа: "+indexes.length+" предметов","+"+payout.toLocaleString("ru-RU")+" ₽");
  inventorySelection.clear();document.getElementById("dropResult").textContent="Продано предметов: "+indexes.length+" • +"+payout.toLocaleString("ru-RU")+" ₽";
  save();
@@ -48,10 +101,15 @@ function runTradeUpContract(){
  if(items.some(item=>!item||item.seasonExclusive)){bruhFeedback("Сезонные эксклюзивы защищены от контрактов обмена.","error");return}
  const rarity=items[0].rarity,next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
  if(!next||!items.every(item=>item.rarity===rarity))return;
- const stake=items.reduce((sum,item)=>sum+item.value,0),cap=Math.floor(stake*.95);
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item.rarity===next&&!x.item.seasonExclusive&&x.item.value<=cap);
+ const values=items.map(item=>Number(item.value));
+ if(values.some(value=>!Number.isSafeInteger(value)||value<1)){bruhFeedback("В контракте обнаружена некорректная стоимость предмета.","error");return}
+ const stake=values.reduce((sum,value)=>sum+value,0);
+ if(!Number.isSafeInteger(stake)||stake<1){bruhFeedback("Суммарная стоимость контракта слишком велика.","error");return}
+ const cap=Math.floor(stake*.95);
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0&&x.item.value<=cap);
  if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
- const chosen=pool[Math.floor(Math.random()*pool.length)];
+ const chosen=pickBalancedContractDrop(pool,stake);
+ if(!chosen||!Number.isInteger(chosen.id)||!catalog[chosen.id]||chosen.item!==catalog[chosen.id]||chosen.item.value>cap){bruhFeedback("Не удалось безопасно рассчитать результат контракта.","error");return}
  upgradeSourceSelection.clear();
  indexes.slice().sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));
  state.inventory.push(chosen.id);markCollectionItem(chosen.id);
@@ -62,6 +120,60 @@ function runTradeUpContract(){
 }
 
 function marketBotOffer(item,ask){return Math.max(0,Math.min(Math.floor(Number(ask)||0),Math.floor(Number(item?.value)||0)))}
+
+function getBalancedContractDistribution(pool,stake){
+ if(!Array.isArray(pool)||!pool.length||!Number.isFinite(stake)||stake<=0)return null;
+ const values=pool.map(entry=>Number(entry?.item?.value)||0);
+ if(values.some(value=>value<=0))return null;
+ if(pool.length===1)return {weights:[100],expectedValue:values[0],minValue:values[0],maxValue:values[0],targetValue:values[0]};
+ const floors=values.map(value=>{
+  const ratio=value/stake;
+  return ratio<=5?0.04:ratio<=20?0.02:ratio<=80?0.005:0.001;
+ });
+ const floorTotal=floors.reduce((sum,value)=>sum+value,0);
+ if(floorTotal>=100)return null;
+ const remaining=100-floorTotal;
+ const baseReturn=values.reduce((sum,value,index)=>sum+value*floors[index],0)/100;
+ const minReturn=baseReturn+remaining*Math.min(...values)/100;
+ const maxReturn=baseReturn+remaining*Math.max(...values)/100;
+ if(maxReturn-minReturn<0.000001){
+  const weights=values.map(()=>100/values.length);
+  weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
+  return {weights,expectedValue:values.reduce((sum,value,index)=>sum+value*weights[index]/100,0),minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:minReturn};
+ }
+ const lowerTarget=minReturn*1.015,upperTarget=maxReturn*0.985;
+ const target=lowerTarget<=upperTarget?Math.min(upperTarget,Math.max(lowerTarget,stake*0.90)):(minReturn+maxReturn)/2;
+ const logValues=values.map(value=>Math.log(value));
+ const expectedAt=alpha=>{
+  const exponents=logValues.map(value=>-alpha*value),maxExponent=Math.max(...exponents);
+  const scores=exponents.map(value=>Math.exp(value-maxExponent));
+  const total=scores.reduce((sum,value)=>sum+value,0)||1;
+  return values.reduce((sum,value,index)=>sum+value*(floors[index]+remaining*scores[index]/total)/100,0);
+ };
+ let low=-1,high=1;
+ for(let expansion=0;expansion<40&&expectedAt(low)<target;expansion++)low*=2;
+ for(let expansion=0;expansion<40&&expectedAt(high)>target;expansion++)high*=2;
+ for(let iteration=0;iteration<80;iteration++){
+  const mid=(low+high)/2;
+  if(expectedAt(mid)>target)low=mid;else high=mid;
+ }
+ const alpha=(low+high)/2;
+ const exponents=logValues.map(value=>-alpha*value),maxExponent=Math.max(...exponents);
+ const scores=exponents.map(value=>Math.exp(value-maxExponent));
+ const total=scores.reduce((sum,value)=>sum+value,0)||1;
+ const weights=floors.map((floor,index)=>floor+remaining*scores[index]/total);
+ weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
+ const expectedValue=values.reduce((sum,value,index)=>sum+value*weights[index]/100,0);
+ return {weights,expectedValue,minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:target};
+}
+
+function pickBalancedContractDrop(pool,stake){
+ const distribution=getBalancedContractDistribution(pool,stake);
+ if(!distribution)return null;
+ let roll=Math.random()*100;
+ for(let i=0;i<pool.length;i++){roll-=distribution.weights[i];if(roll<0)return pool[i]}
+ return pool[pool.length-1];
+}
 
 function formatUpgradeChance(value){
  const n=Math.max(0,Number(value)||0);
@@ -93,15 +205,84 @@ function withLock(fn){
 
 function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 
-function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество ₽ больше нуля.";return}amount=Math.floor(amount);if(amount<1){document.getElementById("adminMsg").textContent="Минимальное количество — 1 ₽.";return}if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" ₽ для локального профиля.";save()}
+function adminChange(sign){let amount=Number(document.getElementById("adminAmount").value);if(!Number.isFinite(amount)||amount<=0){document.getElementById("adminMsg").textContent="Укажи корректное количество ₽ больше нуля.";return}amount=Math.floor(amount);if(!Number.isSafeInteger(amount)||amount<1){document.getElementById("adminMsg").textContent="Укажи целое безопасное количество ₽ больше нуля.";return}if(sign>0&&!canCreditBalance(amount)){document.getElementById("adminMsg").textContent="Начисление превысит безопасный предел баланса.";return}if(sign<0&&amount>state.balance)amount=state.balance;state.balance+=sign*amount;document.getElementById("adminMsg").textContent=(sign>0?"Начислено ":"Списано ")+amount+" ₽ для локального профиля.";save()}
 
 
 /* Additional game actions extracted from index.html */
-window.buyMarketListing=id=>{const l=state.market.listings.find(x=>x.id===id);if(!l||l.owner==="player"||!catalog[l.itemId]||catalog[l.itemId].seasonExclusive||!Number.isSafeInteger(l.price)||l.price<1)return;if(state.balance<l.price){bruhFeedback("Не хватает ₽ для покупки.","error");return}state.balance-=l.price;upgradeSourceSelection.clear();state.inventory.push(l.itemId);markCollectionItem(l.itemId);state.market.listings=state.market.listings.filter(x=>x.id!==id);if(l.owner==="bot"){const pool=catalog.map((item,index)=>({item,index})).filter(x=>x.item.marketPriceStatus==="verified"&&!x.item.bruhOriginal&&!x.item.seasonExclusive&&!x.item.collectorItem);const pick=pool[Math.floor(Math.random()*pool.length)],botMistake=Math.random()<0.0025,basePrice=Math.max(1,Math.floor(Number(pick.item.value)||1)),sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];state.market.listings.push({id:state.market.nextId++,itemId:pick.index,price:botMistake?Math.max(1,Math.floor(basePrice*0.05)):basePrice,botMistake,seller:sellers[Math.floor(Math.random()*sellers.length)],owner:"bot"});}addHistory("buy","Покупка на рынке",catalog[l.itemId].name+" · -"+l.price+" ₽",catalog[l.itemId].rarity);save()};
+function canCreditBalance(amount){
+ return Number.isSafeInteger(amount)&&amount>=0&&Number.isSafeInteger(state.balance)&&state.balance<=Number.MAX_SAFE_INTEGER-amount;
+}
 
-window.sellMarketListingToBot=id=>{const i=state.market.listings.findIndex(x=>x.id===id&&x.owner==="player");if(i<0)return;const l=state.market.listings[i],item=catalog[l.itemId];if(item?.seasonExclusive){bruhFeedback("Сезонные эксклюзивы нельзя продавать.","error");return}const maxPrice=Math.floor(item.value*1.2),payout=marketBotOffer(item,l.price);if(!Number.isSafeInteger(l.price)||l.price<1||l.price>maxPrice){bruhFeedback("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.","error");return}if(payout<1){bruhFeedback("Цена лота слишком мала для выкупа.","error");return}if(!window.confirm("Бот выкупит "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ без комиссии. Максимальная выплата — 100% базовой стоимости. Подтвердить?"))return;state.market.listings.splice(i,1);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);addHistory("sell","Продажа скина боту",item.name+" · +"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);document.getElementById("dropResult").textContent="Бот купил "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ (без комиссии)";save()};
+function marketListingIndex(id,owner){
+ if(!Number.isSafeInteger(id)||!Array.isArray(state.market?.listings))return -1;
+ return state.market.listings.findIndex(listing=>listing&&listing.id===id&&(!owner||listing.owner===owner));
+}
 
-window.cancelMarketListing=id=>{const i=state.market.listings.findIndex(x=>x.id===id&&x.owner==="player");if(i<0)return;const l=state.market.listings[i];upgradeSourceSelection.clear();state.inventory.push(l.itemId);state.market.listings.splice(i,1);addHistory("market","Лот снят с продажи",catalog[l.itemId].name);save()};
+window.buyMarketListing=id=>{
+ if(caseOpening||upgradeRunning)return;
+ const index=marketListingIndex(id);
+ if(index<0)return;
+ const listing=state.market.listings[index];
+ if(!Number.isSafeInteger(listing.itemId)||listing.itemId<0||listing.itemId>=catalog.length)return;
+ const item=catalog[listing.itemId];
+ if(listing.owner!=="bot"||!item||item.seasonExclusive||!Number.isSafeInteger(item.value)||item.value<1||!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>Math.floor(item.value*1.2))return;
+ if(!Number.isSafeInteger(state.balance)||state.balance<listing.price){bruhFeedback("Не хватает ₽ для покупки.","error");return}
+ state.balance-=listing.price;
+ upgradeSourceSelection.clear();
+ state.inventory.push(listing.itemId);
+ markCollectionItem(listing.itemId);
+ state.market.listings.splice(index,1);
+ if(state.market.nextId<Number.MAX_SAFE_INTEGER){
+  const listedBotItems=new Set(state.market.listings.filter(entry=>entry.owner==="bot").map(entry=>entry.itemId));
+  let pool=catalog.map((entry,itemId)=>({item:entry,itemId})).filter(entry=>entry.item.marketPriceStatus==="verified"&&!entry.item.bruhOriginal&&!entry.item.seasonExclusive&&!entry.item.collectorItem&&!listedBotItems.has(entry.itemId));
+  if(!pool.length)pool=catalog.map((entry,itemId)=>({item:entry,itemId})).filter(entry=>entry.item.marketPriceStatus==="verified"&&!entry.item.bruhOriginal&&!entry.item.seasonExclusive&&!entry.item.collectorItem);
+  if(pool.length){
+   const pick=pool[Math.floor(Math.random()*pool.length)],botMistake=Math.random()<0.0005,basePrice=Math.max(1,Math.floor(Number(pick.item.value)||1)),sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];
+   state.market.listings.push({id:state.market.nextId++,itemId:pick.itemId,price:botMistake?Math.max(1,Math.floor(basePrice*0.05)):basePrice,botMistake,seller:sellers[Math.floor(Math.random()*sellers.length)],owner:"bot"});
+  }
+ }
+ addHistory("buy","Покупка на рынке",item.name+" · -"+listing.price+" ₽",item.rarity);
+ save();
+};
+
+window.sellMarketListingToBot=id=>{
+ if(caseOpening||upgradeRunning)return;
+ const index=marketListingIndex(id,"player");
+ if(index<0)return;
+ const listing=state.market.listings[index];
+ if(!Number.isSafeInteger(listing.itemId)||listing.itemId<0||listing.itemId>=catalog.length){bruhFeedback("В лоте повреждён ID предмета. Операция отменена.","error");return}
+ const item=catalog[listing.itemId];
+ if(!item||item.seasonExclusive||!Number.isSafeInteger(item.value)||item.value<1){bruhFeedback("Этот предмет нельзя продавать: данные предмета некорректны.","error");return}
+ const maxPrice=Math.floor(item.value*1.2),payout=marketBotOffer(item,listing.price);
+ if(!Number.isSafeInteger(maxPrice)||maxPrice<1||!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>maxPrice){bruhFeedback("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.","error");return}
+ if(payout<1||!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
+ if(!window.confirm("Бот выкупит "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ без комиссии. Максимальная выплата — 100% базовой стоимости. Подтвердить?"))return;
+ state.market.listings.splice(index,1);
+ state.balance+=payout;
+ state.stats.sales++;
+ addSeasonProgress("sales");
+ addPassXP(10);
+ addWeeklyProgress("sales");
+ ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+ addHistory("sell","Продажа скина боту",item.name+" · +"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);
+ document.getElementById("dropResult").textContent="Бот купил "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ (без комиссии)";
+ save();
+};
+
+window.cancelMarketListing=id=>{
+ if(caseOpening||upgradeRunning)return;
+ const index=marketListingIndex(id,"player");
+ if(index<0)return;
+ const listing=state.market.listings[index];
+ if(!Number.isSafeInteger(listing.itemId)||listing.itemId<0||listing.itemId>=catalog.length)return;
+ const item=catalog[listing.itemId];
+ if(!item||item.seasonExclusive)return;
+ upgradeSourceSelection.clear();
+ state.inventory.push(listing.itemId);
+ state.market.listings.splice(index,1);
+ addHistory("market","Лот снят с продажи",item.name);
+ save();
+};
 
 window.selectUpgradeSource=n=>{
  if(upgradeRunning||!Number.isInteger(n)||n<0||n>=state.inventory.length||catalog[state.inventory[n]]?.seasonExclusive)return;
@@ -115,27 +296,47 @@ window.selectUpgradeSource=n=>{
 
 window.selectUpgradeTarget=n=>{if(upgradeRunning||!Number.isInteger(n)||!catalog[n]||catalog[n].seasonExclusive)return;const selected=[...upgradeSourceSelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive);if(!selected.length)return;const floor=Math.max(...selected.map(i=>catalog[state.inventory[i]].value))*upgradeMultiplier;if(catalog[n].value<floor)return;document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
+window.sellItem=i=>{
+ if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;
+ const item=catalog[state.inventory[i]];
+ if(!item||!Number.isSafeInteger(item.value)||item.value<1){bruhFeedback("Предмет или его стоимость некорректны. Инвентарь не изменён.","error");return}
+ if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}
+ const payout=Math.floor(item.value);
+ if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return}
+ if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+payout.toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;
+ inventorySelection.clear();upgradeSourceSelection.clear();
+ const id=state.inventory.splice(i,1)[0];
+ state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");
+ addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);
+ document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout.toLocaleString("ru-RU")+" ₽";
+ ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+ bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save();
+};
 
 function decideDrop(action){
- if(!pendingDrop||!["keep","sell"].includes(action))return;
- const {id,caseIndex}=pendingDrop,item=catalog[id],payout=Math.floor(item.value);
+ if(!pendingDrop||!["keep","sell"].includes(action))return false;
+ const id=pendingDrop.id,caseIndex=pendingDrop.caseIndex,item=Number.isInteger(id)?catalog[id]:null,selectedCase=Number.isInteger(caseIndex)?cases[caseIndex]:null;
+ if(!item||!selectedCase||!Number.isSafeInteger(item.value)||item.value<1)return false;
+ const payout=item.value;
+ if(action==="sell"&&!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Предмет сохранён, баланс не изменён.","error");return false}
  const keepBtn=document.getElementById("keepDropBtn"),sellBtn=document.getElementById("sellDropBtn");
+ if(!keepBtn||!sellBtn)return false;
  keepBtn.disabled=true;sellBtn.disabled=true;
- state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
+ state.stats.cases++;addSeasonProgress("cases");markCollectionItem(id);if(item.rarity==="mythic")state.stats.mythicDrops++;addPassXP(35);addWeeklyProgress("cases");ensureDailyTasksCurrent();state.dailyTasks.opens=Math.min(2,(state.dailyTasks.opens||0)+1);
  if(action==="keep"){
   state.inventory.push(id);
-  addHistory("case","Открыт кейс: "+cases[caseIndex].name,item.name+" • "+item.value.toLocaleString("ru-RU")+" ₽",item.rarity);
+  addHistory("case","Открыт кейс: "+selectedCase.name,item.name+" • "+item.value.toLocaleString("ru-RU")+" ₽",item.rarity);
   document.getElementById("dropResult").textContent="Оставлено в инвентаре: "+item.name;
  }else{
-  state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
+  state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");ensureDailyTasksCurrent();state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);
   addHistory("case","Дроп продан: "+item.name,"+"+payout.toLocaleString("ru-RU")+" ₽",item.rarity);
   document.getElementById("dropResult").textContent="Продано: "+item.name+" • +"+payout.toLocaleString("ru-RU")+" ₽";
  }
  pendingDrop=null;save();bruhFeedback(action==="keep"?"Предмет добавлен в инвентарь":"Предмет продан · +"+payout.toLocaleString("ru-RU")+" ₽");
  document.getElementById("dropDecision").classList.add("hidden");
  document.getElementById("caseModal").classList.add("done");
- const canOpenAgain=state.balance>=cases[caseIndex].price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
+ const canOpenAgain=state.balance>=selectedCase.price;document.getElementById("caseAgainBtn").disabled=!canOpenAgain;document.getElementById("caseCloseBtn").disabled=false;document.getElementById("dropQuickOpenBtn").disabled=!canOpenAgain;document.getElementById("caseDetailsOpenBtn").disabled=true;
+ return true;
 }
 
 
@@ -198,13 +399,12 @@ window.performUpgrade=()=>withLock(async()=>{
  if(attemptChances.some(chance=>chance===null)){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Проверь выбранные предметы.";return}
  if(document.getElementById("upgradeTargetRarity").value!=="all"&&target.rarity!==document.getElementById("upgradeTargetRarity").value){document.getElementById("upgradeResult").textContent="Выбранный дроп не подходит под фильтр редкости.";return}
  const insurance=document.getElementById("upgradeInsurance").checked;
- const totalStake=indexes.reduce((sum,i)=>sum+catalog[state.inventory[i]].value,0);
- const insuranceFee=insurance?Math.ceil(indexes.reduce((sum,i,position)=>sum+catalog[state.inventory[i]].value*.15*(1-attemptChances[position]/100)*1.10,0)):0;
- if(state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает ₽ на страховку ("+insuranceFee.toLocaleString("ru-RU")+" ₽).";return}
- if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" ₽? Она даёт 15% шанс сохранить каждый проигравший предмет. В цену включены ожидаемый риск и 10% сервисная надбавка."))return;
+ const insuranceFees=indexes.map((i,position)=>insurance?Math.ceil(catalog[state.inventory[i]].value*.15*(1-attemptChances[position]/100)*1.10):0);
+ const insuranceFee=insuranceFees.reduce((sum,fee)=>sum+fee,0);
+ if(!Number.isSafeInteger(insuranceFee)||insuranceFee<0||state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает ₽ на страховку ("+insuranceFee.toLocaleString("ru-RU")+" ₽).";return}
+ if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" ₽? Она даёт 15% шанс сохранить каждый проигравший предмет. Цена рассчитывается отдельно для каждой попытки."))return;
  upgradeSourceSelection.clear();inventorySelection.clear();
  upgradeRunning=true;
- if(insuranceFee)state.balance-=insuranceFee;
  const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
  btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;document.getElementById("upgradeBatchSize").disabled=true;document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.disabled=true);document.getElementById("upgradeCustomMultiplier").disabled=true;document.getElementById("upgradeTargetRarity").disabled=true;document.getElementById("upgradeTargetSearch").disabled=true;document.getElementById("upgradeInsurance").disabled=true;
  let wins=0,losses=0,saved=0,spentValue=0;
@@ -213,13 +413,18 @@ window.performUpgrade=()=>withLock(async()=>{
   for(const originalIndex of indexes){
    const currentIndex=originalIndex-spentValue;
    const sourceId=state.inventory[currentIndex],source=catalog[sourceId],chance=getUpgradeChance(currentIndex,ti);
-   if(!source||chance===null)continue;
+   if(!source||chance===null)throw new Error("Исходный предмет изменился до завершения серии");
    const won=Math.random()*100<chance;
    document.getElementById("upgradeStatus").textContent="Попытка "+(wins+losses+1)+" из "+indexes.length;
    await playUpgradeWheel(chance,won);
+   // Charge insurance only after the attempt animation completed. If the
+   // animation fails, this attempt keeps its source and pays no fee.
+   const attemptFee=insuranceFees[spentValue]||0;
+   if(attemptFee>state.balance)throw new Error("Недостаточно средств для страховки текущей попытки");
+   if(attemptFee)state.balance-=attemptFee;
    state.inventory.splice(currentIndex,1);
    state.stats.upgrades++;addSeasonProgress("upgrades");addPassXP(25);addWeeklyProgress("upgrades");
-   state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
+   ensureDailyTasksCurrent();state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
    if(won){
     state.inventory.push(ti);markCollectionItem(ti);state.stats.wins++;wins++;
     addHistory("win","Апгрейд успешен: "+target.name,source.name+" → "+target.name+" • шанс "+formatUpgradeChance(chance),target.rarity);
@@ -233,7 +438,8 @@ window.performUpgrade=()=>withLock(async()=>{
    document.getElementById("upgradeSessionStats").innerHTML="<span>Попыток: <b>"+(wins+losses)+"</b></span><span>Побед: <b>"+wins+"</b></span><span>Поражений: <b>"+losses+"</b></span><span>Спасено: <b>"+saved+"</b></span>";
    save();
   }
-  document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(insuranceFee?" Страховка: −"+insuranceFee.toLocaleString("ru-RU")+" ₽.":"");
+  const chargedInsurance=insuranceFees.slice(0,spentValue).reduce((sum,fee)=>sum+fee,0);
+  document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(chargedInsurance?" Страховка: −"+chargedInsurance.toLocaleString("ru-RU")+" ₽.":"");
   upgradeSourceSelection.clear();render();bruhFeedback("Апгрейд завершён · "+wins+" побед · "+losses+" поражений",wins?"success":"neutral");
  }catch(error){console.error("Ошибка мультиапгрейда:",error);document.getElementById("upgradeResult").textContent="Ошибка во время серии. Уже завершённые попытки сохранены."}
  finally{
@@ -246,32 +452,155 @@ window.performUpgrade=()=>withLock(async()=>{
 /* Daily, weekly, seasonal and collection reward actions */
 function setProfileTitle(value){state.achievements.title=String(value||"");save()}
 function setProfileFrame(value){state.achievements.frame=String(value||"");save()}
-function claimDailyBonus(){if(state.lastDaily===new Date().toDateString())return false;state.balance+=50;state.lastDaily=new Date().toDateString();addHistory("bonus","Получен ежедневный бонус","+50 ₽");document.getElementById("dailyMsg").textContent="50 ₽ начислено!";bruhFeedback("Ежедневный бонус · +50 ₽");save();return true}
-function claimWeeklyTask(id){const task=weeklyQuestDefs.find(t=>t.id===id),w=state.weeklyTasks;if(!task||w.claimed[id]||(w[id]||0)<task.goal)return false;w.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);addHistory("bonus","Еженедельное задание: "+task.title,"+"+task.reward+" ₽ · +"+task.xp+" XP");bruhFeedback("Задание выполнено · +"+task.reward+" ₽");save();return true}
-function claimWeeklyGrandReward(){const w=state.weeklyTasks;if(w.grandClaimed||weeklyQuestDefs.some(t=>(w[t.id]||0)<t.goal))return false;w.grandClaimed=true;state.balance+=500;addPassXP(400);addHistory("bonus","Недельный суперприз","+500 ₽ · +400 XP");bruhFeedback("Недельный суперприз · +500 ₽");save();return true}
-function claimSeasonEventTask(id){const q=eventQuestDefs.find(x=>x.id===id),ev=state.seasonEvent;if(!q||ev.claimed.includes(q.id)||(ev[q.id]||0)<q.goal)return false;ev.claimed.push(q.id);state.balance+=q.reward;addPassXP(q.xp);addHistory("bonus","Событие: "+q.title,"+"+q.reward+" ₽ · +"+q.xp+" XP");bruhFeedback("Награда события · +"+q.reward+" ₽");save();return true}
-function claimSeasonEventGrandReward(){const ev=state.seasonEvent;if(ev.grandClaimed||eventQuestDefs.some(q=>(ev[q.id]||0)<q.goal))return false;ev.grandClaimed=true;state.balance+=300;addPassXP(300);addHistory("bonus","Финальная награда события","+300 ₽ · +300 XP");bruhFeedback("Финальная награда · +300 ₽");save();return true}
-function claimCollectionReward(n){const owned=state.collectionSeen.length,pct=Math.floor(owned/catalog.length*100),rewards={25:{rub:250,xp:100},50:{rub:500,xp:200},75:{rub:1000,xp:300},100:{rub:2000,xp:500}},r=rewards[n];if(!r||pct<n||state.collectionRewards.includes(n))return false;state.collectionRewards.push(n);state.balance+=r.rub;addPassXP(r.xp);addHistory("bonus","Награда коллекционера: "+n+"%","+"+r.rub+" ₽ · +"+r.xp+" XP");bruhFeedback("Коллекция · +"+r.rub+" ₽");save();return true}
-function claimDailyTask(id){const tasks={opens:{goal:2,reward:50,xp:50},upgrades:{goal:1,reward:75,xp:75},sells:{goal:1,reward:50,xp:25}},task=tasks[id];if(!task||state.dailyTasks.claimed[id]||(state.dailyTasks[id]||0)<task.goal)return false;state.dailyTasks.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);addHistory("bonus","Задание выполнено: "+({opens:"Открой 2 кейса",upgrades:"Проведи 1 апгрейд",sells:"Продай 1 предмет"}[id]),"+"+task.reward+" ₽ · +"+task.xp+" XP");save();return true}
-function claimAllPassRewards(){if(!window.confirm("Забрать все доступные награды Battle Pass?"))return false;for(let i=0;i<50;i++){if(state.battlePass.xp>=(i+1)*100){if(!state.battlePass.claimedFree.includes(i))claimPassReward("free",i,false);if(state.battlePass.premium&&!state.battlePass.claimedPremium.includes(i))claimPassReward("premium",i,false)}}bruhFeedback("Все доступные награды Battle Pass получены");save();return true}
-function purchasePremiumPass(){if(state.battlePass.premium||state.balance<PASS_PREMIUM_PRICE)return false;if(!window.confirm("Открыть Premium Battle Pass за "+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽? Откроются все премиальные награды текущего и будущих уровней."))return false;state.balance-=PASS_PREMIUM_PRICE;state.battlePass.premium=true;addHistory("bonus","Открыт Premium Battle Pass","-50 000 ₽");save();return true}
+function claimDailyBonus(){
+ const today=new Date().toDateString();
+ if(state.lastDaily===today||!canCreditBalance(50))return false;
+ state.balance+=50;state.lastDaily=today;addHistory("bonus","Получен ежедневный бонус","+50 ₽");
+ document.getElementById("dailyMsg").textContent="50 ₽ начислено!";bruhFeedback("Ежедневный бонус · +50 ₽");save();return true;
+}
+function claimWeeklyTask(id){
+ const task=weeklyQuestDefs.find(t=>t.id===id),w=state.weeklyTasks;
+ if(!task||!w||w.week!==currentWeekKey()||!w.claimed||w.claimed[id]||(w[id]||0)<task.goal||!Number.isSafeInteger(task.reward)||task.reward<0||!Number.isSafeInteger(task.xp)||task.xp<0||!canCreditBalance(task.reward))return false;
+ w.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);
+ addHistory("bonus","Еженедельное задание: "+task.title,"+"+task.reward+" ₽ · +"+task.xp+" XP");bruhFeedback("Задание выполнено · +"+task.reward+" ₽");save();return true;
+}
+function claimWeeklyGrandReward(){
+ const w=state.weeklyTasks;
+ if(!w||w.week!==currentWeekKey()||w.grandClaimed||weeklyQuestDefs.some(t=>(w[t.id]||0)<t.goal)||!canCreditBalance(500))return false;
+ w.grandClaimed=true;state.balance+=500;addPassXP(400);addHistory("bonus","Недельный суперприз","+500 ₽ · +400 XP");bruhFeedback("Недельный суперприз · +500 ₽");save();return true;
+}
+function claimSeasonEventTask(id){
+ const q=eventQuestDefs.find(x=>x.id===id),ev=state.seasonEvent;
+ if(!q||!ev||!Array.isArray(ev.claimed)||Date.now()>=Number(ev.endsAt)||ev.claimed.includes(q.id)||(ev[q.id]||0)<q.goal||!Number.isSafeInteger(q.reward)||q.reward<0||!Number.isSafeInteger(q.xp)||q.xp<0||!canCreditBalance(q.reward))return false;
+ ev.claimed.push(q.id);state.balance+=q.reward;addPassXP(q.xp);addHistory("bonus","Событие: "+q.title,"+"+q.reward+" ₽ · +"+q.xp+" XP");bruhFeedback("Награда события · +"+q.reward+" ₽");save();return true;
+}
+function claimSeasonEventGrandReward(){
+ const ev=state.seasonEvent;
+ if(!ev||Date.now()>=Number(ev.endsAt)||ev.grandClaimed||eventQuestDefs.some(q=>(ev[q.id]||0)<q.goal)||!canCreditBalance(300))return false;
+ ev.grandClaimed=true;state.balance+=300;addPassXP(300);addHistory("bonus","Финальная награда события","+300 ₽ · +300 XP");bruhFeedback("Финальная награда · +300 ₽");save();return true;
+}
+function claimCollectionReward(n){
+ const seen=Array.isArray(state.collectionSeen)?new Set(state.collectionSeen.filter(id=>Number.isInteger(id)&&id>=0&&id<catalog.length)):new Set();
+ const pct=Math.floor(seen.size/catalog.length*100),rewards={25:{rub:250,xp:100},50:{rub:500,xp:200},75:{rub:1000,xp:300},100:{rub:2000,xp:500}},r=rewards[n];
+ if(!r||pct<n||!Array.isArray(state.collectionRewards)||state.collectionRewards.includes(n)||!canCreditBalance(r.rub))return false;
+ state.collectionRewards.push(n);state.balance+=r.rub;addPassXP(r.xp);addHistory("bonus","Награда коллекционера: "+n+"%","+"+r.rub+" ₽ · +"+r.xp+" XP");bruhFeedback("Коллекция · +"+r.rub+" ₽");save();return true;
+}
+function claimDailyTask(id){
+ const tasks={opens:{goal:2,reward:50,xp:50},upgrades:{goal:1,reward:75,xp:75},sells:{goal:1,reward:50,xp:25}},task=tasks[id],daily=ensureDailyTasksCurrent();
+ if(!task||!daily||daily.date!==new Date().toDateString()||!daily.claimed||daily.claimed[id]||(daily[id]||0)<task.goal||!canCreditBalance(task.reward))return false;
+ daily.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);
+ addHistory("bonus","Задание выполнено: "+({opens:"Открой 2 кейса",upgrades:"Проведи 1 апгрейд",sells:"Продай 1 предмет"}[id]),"+"+task.reward+" ₽ · +"+task.xp+" XP");save();return true;
+}
+function claimAllPassRewards(){
+ if(!window.confirm("Забрать все доступные награды Battle Pass?"))return false;
+ let claimed=0;
+ for(let i=0;i<50;i++){
+  if(state.battlePass.xp>=(i+1)*100){
+   if(!state.battlePass.claimedFree.includes(i)&&claimPassReward("free",i,false))claimed++;
+   if(state.battlePass.premium&&!state.battlePass.claimedPremium.includes(i)&&claimPassReward("premium",i,false))claimed++;
+  }
+ }
+ if(!claimed){bruhFeedback("Нет доступных наград для получения","neutral");return false}
+ bruhFeedback("Получено наград Battle Pass: "+claimed);save();return true;
+}
+function purchasePremiumPass(){
+ if(state.battlePass.premium||!Number.isSafeInteger(PASS_PREMIUM_PRICE)||PASS_PREMIUM_PRICE<1||!Number.isSafeInteger(state.balance)||state.balance<PASS_PREMIUM_PRICE)return false;
+ if(!window.confirm("Открыть Premium Battle Pass за "+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽? Откроются все премиальные награды текущего и будущих уровней."))return false;
+ state.balance-=PASS_PREMIUM_PRICE;state.battlePass.premium=true;addHistory("bonus","Открыт Premium Battle Pass","-"+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽");save();return true;
+}
 function setJackpotDifficulty(value){if(jackpotSpinning||state.jackpot.entries.length)return false;state.jackpot.difficulty=["calm","normal","aggressive"].includes(value)?value:"normal";state.jackpot.botRatios=null;renderJackpot();save();return true}
-function joinJackpot(){const input=document.getElementById("jackpotBet"),amount=Number(input.value);if(jackpotSpinning||!Number.isSafeInteger(amount)||amount<1||state.balance<amount||state.jackpot.entries.length>=20)return false;state.balance-=amount;state.jackpot.entries.push({name:"Ты",amount});syncJackpotBots();input.value="";document.getElementById("jackpotResult").textContent="Ставка "+amount.toLocaleString("ru-RU")+" ₽ принята. Доля в банке добавлена на рулетку.";renderJackpot();save();return true}
+function joinJackpot(){
+ const input=document.getElementById("jackpotBet"),amount=Number(input?.value),entries=state.jackpot?.entries;
+ if(jackpotSpinning||!Array.isArray(entries)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(state.balance)||state.balance<amount||entries.length>=20)return false;
+ const currentMine=entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(currentMine+amount)){bruhFeedback("Сумма ставок превышает допустимый предел.","error");return false}
+ const projectedMine=currentMine+amount,projectedTotal=projectedMine+3*Math.ceil(projectedMine*2.5);
+ if(!Number.isSafeInteger(projectedTotal)){bruhFeedback("Банк слишком велик для безопасного расчёта.","error");return false}
+ state.balance-=amount;entries.push({name:"Ты",amount});syncJackpotBots();
+ if(input)input.value="";
+ document.getElementById("jackpotResult").textContent="Ставка "+amount.toLocaleString("ru-RU")+" ₽ принята. Доля в банке добавлена на рулетку.";
+ renderJackpot();save();return true;
+}
 
 
 
 
 /* Market listing and weekly state actions */
-function createMarketListing(){const rawIndex=document.getElementById("marketItem").value,index=rawIndex===""?-1:Number(rawIndex),price=Math.floor(Number(document.getElementById("marketPrice").value));if(!Number.isInteger(index)||index<0||index>=state.inventory.length||!Number.isFinite(price)||price<1){bruhFeedback("Выбери предмет и укажи корректную цену.","error");return false}const itemId=state.inventory[index],maxPrice=Math.floor(catalog[itemId].value*1.2);if(catalog[itemId].seasonExclusive){bruhFeedback("Сезонные эксклюзивы нельзя выставлять на рынок.","error");return false}if(price>maxPrice){bruhFeedback("Слишком высокая цена. Максимум за этот скин: "+maxPrice.toLocaleString("ru-RU")+" ₽ (120% от базовой стоимости).","error");document.getElementById("marketPrice").value=String(maxPrice);return false}inventorySelection.clear();upgradeSourceSelection.clear();state.inventory.splice(index,1);document.getElementById("marketItem").value="";const tg=window.Telegram?.WebApp?.initDataUnsafe?.user,seller=tg?.username?"@"+tg.username:tg?.first_name||"Ты";state.market.listings.push({id:state.market.nextId++,itemId,price,seller,owner:"player"});document.getElementById("marketPrice").value="";addHistory("market","Предмет выставлен на рынок",catalog[itemId].name+" · "+price+" ₽",catalog[itemId].rarity);save();return true}
+function createMarketListing(){
+ if(caseOpening||upgradeRunning)return false;
+ const select=document.getElementById("marketItem"),priceInput=document.getElementById("marketPrice");
+ const rawIndex=select?.value??"",index=rawIndex===""?-1:Number(rawIndex),price=Number(priceInput?.value);
+ if(!Number.isSafeInteger(index)||index<0||index>=state.inventory.length||!Number.isSafeInteger(price)||price<1){
+  bruhFeedback("Выбери предмет и укажи целую цену от 1 ₽.","error");return false;
+ }
+ if(state.market.listings.length>=500){bruhFeedback("Достигнут лимит объявлений рынка. Сними старый лот и попробуй снова.","error");return false}
+ const itemId=state.inventory[index],item=catalog[itemId];
+ if(!item||item.seasonExclusive){bruhFeedback("Этот предмет нельзя выставить на рынок.","error");return false}
+ if(!Number.isSafeInteger(item.value)||item.value<1){bruhFeedback("У предмета некорректная базовая стоимость. Лот не создан.","error");return false}
+ const maxPrice=Math.floor(item.value*1.2);
+ if(!Number.isSafeInteger(maxPrice)||maxPrice<1){bruhFeedback("Не удалось рассчитать допустимую цену предмета.","error");return false}
+ if(price>maxPrice){bruhFeedback("Слишком высокая цена. Максимум за этот скин: "+maxPrice.toLocaleString("ru-RU")+" ₽ (120% от базовой стоимости).","error");if(priceInput)priceInput.value=String(maxPrice);return false}
+ const maxId=state.market.listings.reduce((max,entry)=>Math.max(max,Number(entry.id)||0),0);
+ if(!Number.isSafeInteger(state.market.nextId)||state.market.nextId<1||state.market.nextId<=maxId)state.market.nextId=maxId+1;
+ if(!Number.isSafeInteger(state.market.nextId)||state.market.nextId>=Number.MAX_SAFE_INTEGER){bruhFeedback("Не удалось создать ID объявления. Обнови игру.","error");return false}
+ inventorySelection.clear();
+ upgradeSourceSelection.clear();
+ state.inventory.splice(index,1);
+ if(select)select.value="";
+ const tg=window.Telegram?.WebApp?.initDataUnsafe?.user,seller=tg?.username?"@"+tg.username:tg?.first_name||"Ты";
+ state.market.listings.push({id:state.market.nextId++,itemId,price,seller,owner:"player"});
+ if(priceInput)priceInput.value="";
+ addHistory("market","Предмет выставлен на рынок",item.name+" · "+price+" ₽",item.rarity);
+ save();
+ return true;
+}
 function ensureWeeklyTasksCurrent(){if(!state.weeklyTasks||state.weeklyTasks.week!==currentWeekKey())state.weeklyTasks={week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};return state.weeklyTasks}
 
 
 
 
-function settleJackpotRound(winner,total,mine){if(!winner||!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(mine)||mine<1)return null;if(winner.name==="Ты"){const payout=Math.floor(total*.95),fee=total-payout;state.balance+=payout;state.jackpot.lastResult="🏆 ПОБЕДА! Выплата: "+payout.toLocaleString("ru-RU")+" ₽ (комиссия 5%: "+fee.toLocaleString("ru-RU")+" ₽)";addHistory("win","Выигран джекпот","+"+payout.toLocaleString("ru-RU")+" ₽ · банк "+total.toLocaleString("ru-RU")+" ₽ · комиссия "+fee.toLocaleString("ru-RU")+" ₽")}else{state.jackpot.lastResult="Победитель: "+winner.name+". Твой вклад проиграл в этом демо-раунде.";addHistory("loss","Джекпот проигран","Победитель: "+winner.name)}state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});state.jackpot.history=state.jackpot.history.slice(0,10);state.jackpot.entries=[];state.jackpot.botRatios=null;jackpotSpinning=false;save();return state.jackpot.lastResult}
+function settleJackpotRound(winner,total,mine,roundPool){
+ const allowedNames=new Set(["Ты",...jackpotBotNames]);
+ if(!winner||typeof winner.name!=="string"||!allowedNames.has(winner.name)||!Number.isSafeInteger(winner.amount)||winner.amount<1||!Array.isArray(roundPool)||!roundPool.length||roundPool.length>23||roundPool.some(e=>!e||typeof e.name!=="string"||!allowedNames.has(e.name)||!Number.isSafeInteger(e.amount)||e.amount<1)||!Number.isSafeInteger(total)||total<1||!Number.isSafeInteger(mine)||mine<1||mine>total||!Array.isArray(state.jackpot?.entries)||!state.jackpot.entries.length)return null;
+ const poolTotal=roundPool.reduce((sum,e)=>sum+e.amount,0);
+ const actualMine=roundPool.filter(e=>e.name==="Ты").reduce((sum,e)=>sum+e.amount,0);
+ const storedMine=state.jackpot.entries.filter(e=>e&&e.name==="Ты"&&Number.isSafeInteger(e.amount)&&e.amount>0).reduce((sum,e)=>sum+e.amount,0);
+ const winnerInPool=roundPool.some(e=>e.name===winner.name&&e.amount===winner.amount);
+ if(!Number.isSafeInteger(poolTotal)||poolTotal!==total||!Number.isSafeInteger(actualMine)||actualMine!==mine||storedMine!==mine||!winnerInPool)return null;
+ if(winner.name==="Ты"){
+  const payout=Math.floor(total*.95),fee=total-payout;
+  if(!Number.isSafeInteger(payout)||payout<1)return null;
+  if(canCreditBalance(payout)){
+   state.balance+=payout;
+   state.jackpot.lastResult="🏆 ПОБЕДА! Выплата: "+payout.toLocaleString("ru-RU")+" ₽ (комиссия 5%: "+fee.toLocaleString("ru-RU")+" ₽)";
+   addHistory("win","Выигран джекпот","+"+payout.toLocaleString("ru-RU")+" ₽ · банк "+total.toLocaleString("ru-RU")+" ₽ · комиссия "+fee.toLocaleString("ru-RU")+" ₽");
+  }else{
+   if(!canCreditBalance(mine))return null;
+   state.balance+=mine;
+   state.jackpot.lastResult="Ставка возвращена: выплата превышает безопасный предел баланса.";
+   addHistory("bonus","Возврат ставки джекпота","+"+mine.toLocaleString("ru-RU")+" ₽ · превышен предел выплаты");
+  }
+ }else{
+  state.jackpot.lastResult="Победитель: "+winner.name+". Твой вклад проиграл в этом демо-раунде.";
+  addHistory("loss","Джекпот проигран","Победитель: "+winner.name);
+ }
+ state.jackpot.history.unshift({winner:winner.name,pot:total,mine,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
+ state.jackpot.history=state.jackpot.history.slice(0,10);state.jackpot.entries=[];state.jackpot.botRatios=null;save();
+ return state.jackpot.lastResult;
+}
 
 
-function drawJackpotWinner(pool){if(!Array.isArray(pool)||!pool.length||pool.some(e=>!e||!Number.isSafeInteger(e.amount)||e.amount<1))return null;const total=pool.reduce((sum,e)=>sum+e.amount,0);if(!Number.isSafeInteger(total)||total<1)return null;let roll=Math.random()*total,winner=pool[pool.length-1],winnerIndex=pool.length-1;for(let i=0;i<pool.length;i++){roll-=pool[i].amount;if(roll<0){winner=pool[i];winnerIndex=i;break}}const before=pool.slice(0,winnerIndex).reduce((sum,e)=>sum+e.amount,0),center=(before+winner.amount/2)/total*360;return {winner,total,center}}
+function drawJackpotWinner(pool){
+ if(!Array.isArray(pool)||!pool.length||pool.length>23||pool.some(e=>!e||typeof e.name!=="string"||!Number.isSafeInteger(e.amount)||e.amount<1))return null;
+ const total=pool.reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(total)||total<1)return null;
+ const mine=pool.filter(e=>e.name==="Ты").reduce((sum,e)=>sum+e.amount,0);
+ if(!Number.isSafeInteger(mine)||mine<1||mine>total)return null;
+ let roll=Math.random()*total,winner=pool[pool.length-1],winnerIndex=pool.length-1;
+ for(let i=0;i<pool.length;i++){roll-=pool[i].amount;if(roll<0){winner=pool[i];winnerIndex=i;break}}
+ const before=pool.slice(0,winnerIndex).reduce((sum,e)=>sum+e.amount,0),center=(before+winner.amount/2)/total*360;
+ return Number.isSafeInteger(before)&&Number.isFinite(center)?{winner,total,mine,center,pool:pool.map(e=>({name:e.name,amount:e.amount}))}:null;
+}
 
 
 /* Game configuration: achievements, progression, tasks, pass and jackpot bots */
