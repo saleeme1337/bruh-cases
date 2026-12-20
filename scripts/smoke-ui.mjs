@@ -106,26 +106,14 @@ try {
       document.getElementById("upgradeInsuranceToggle").setAttribute("aria-pressed", "false");
     });
     await page.locator("#upgradeInsuranceToggle").click();
-    const insurancePreview = await page.evaluate(() => {
-      const index = [...upgradeSourceSelection][0], targetId = document.getElementById("targetItem").value;
-      return {
-        checked: document.getElementById("upgradeInsurance").checked,
-        hint: document.getElementById("upgradeInsuranceHint").textContent,
-        pressed: document.getElementById("upgradeInsuranceToggle").getAttribute("aria-pressed"),
-        sourceCount: upgradeSourceSelection.size,
-        sourceValue: index === undefined ? null : catalog[state.inventory[index]].value,
-        targetId,
-        targetValue: targetId === "" ? null : catalog[Number(targetId)]?.value,
-        multiplier: upgradeMultiplier,
-        refreshType: typeof window.refreshUpgradeInsurance,
-        toggleType: typeof window.toggleUpgradeInsurance,
-        clickHandlerType: typeof document.getElementById("upgradeInsuranceToggle").onclick,
-        debug: window.__upgradeInsuranceDebug
-      };
-    });
+    const insurancePreview = await page.evaluate(() => ({
+      checked: document.getElementById("upgradeInsurance").checked,
+      hint: document.getElementById("upgradeInsuranceHint").textContent,
+      pressed: document.getElementById("upgradeInsuranceToggle").getAttribute("aria-pressed")
+    }));
     assert.equal(insurancePreview.checked, true, "insurance toggle should stay enabled");
     assert.equal(insurancePreview.pressed, "true", "insurance toggle should expose its enabled state");
-    assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch: "+JSON.stringify(insurancePreview)+" pageErrors="+JSON.stringify(pageErrors));
+    assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch");
     await page.locator("#upgradeInsuranceToggle").click();
     page.once("dialog", dialog => dialog.accept());
     await page.evaluate(() => { const original = Math.random; Math.random = () => { Math.random = original; return 0; }; });
