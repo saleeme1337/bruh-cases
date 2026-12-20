@@ -117,6 +117,9 @@ if (!sources["index.html"].includes('id="contractPoolCount"') || !sources["index
   || !sources["index.html"].includes('id="contractPoolReturn"') || !sources["index.html"].includes('id="contractPoolStake"')) {
   throw new Error("Trade-up preview panel is incomplete");
 }
+if (!sources["index.html"].includes('id="contractPoolItems"') || !sources["ui.js"].includes('distribution.weights[index].toFixed(2)')) {
+  throw new Error("Trade-up reward odds list is missing");
+}
 if (!sources["ui.js"].includes('contractPoolCount') || !sources["ui.js"].includes('contractPoolRange')
   || !sources["ui.js"].includes('contractPoolReturn') || !sources["ui.js"].includes('contractPoolStake')) {
   throw new Error("Trade-up preview values are not updated by inventory UI");
