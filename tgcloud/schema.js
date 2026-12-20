@@ -271,3 +271,15 @@ export const progressClaims = table('bruh_progress_claims', {
   once: uniqueIndex('bruh_progress_claims_user_key_uq').on(t.userId, t.claimKey),
   byPlayer: index('bruh_progress_claims_user_created_idx').on(t.userId, t.createdAt),
 }));
+
+
+// One premium Battle Pass purchase per player and season.
+export const premiumPassPurchases = table('bruh_premium_pass_purchases', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  seasonKey: text('season_key').notNull(),
+  price: integer('price').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  once: uniqueIndex('bruh_premium_pass_user_season_uq').on(t.userId, t.seasonKey),
+}));
