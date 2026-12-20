@@ -1,0 +1,39 @@
+name: BRUH AI Dev Team Review
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to review"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+concurrency:
+  group: ai-review-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  dual-ai-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout trusted default-branch reviewer
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Run ChatGPT + Grok review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          XAI_MODEL: ${{ vars.XAI_MODEL }}
+        run: node .github/scripts/ai-dev-team-review.mjs
