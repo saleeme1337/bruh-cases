@@ -24,7 +24,7 @@ export default async function (_input, ctx) {
   ]);
   if (!profile || !progress) throw new Error('Player profile missing');
   if (previous || progress.premiumPass) {
-    return { purchased: true, duplicate: !!previous, alreadyActive: true, price: previous?.price || 0, profile: publicProfile(profile) };
+    return { purchased: !!previous, duplicate: !!previous, alreadyActive: true, price: previous?.price || 0, profile: publicProfile(profile) };
   }
   if (profile.balance < PREMIUM_PASS_PRICE) {
     return { purchased: false, reason: 'insufficient_balance', required: PREMIUM_PASS_PRICE, balance: profile.balance };
