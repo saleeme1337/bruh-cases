@@ -545,6 +545,7 @@ function collectorItemArt(item){
   const faction=escapeHTML(item.faction||"SPECIAL UNIT"),name=escapeHTML(item.name||"AGENT");
   return '<div class="item-art collector-art collector-agent-portrait" style="--agent-hue:'+hue+'"><svg viewBox="0 0 180 220" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+seed+'" x2="0" y2="1"><stop stop-color="hsl('+hue+' 65% 38%)"/><stop offset="1" stop-color="#101722"/></linearGradient><radialGradient id="gl'+seed+'"><stop stop-color="hsl('+hue+' 90% 68%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl('+hue+' 90% 40%)" stop-opacity="0"/></radialGradient></defs><rect width="180" height="220" fill="url(#ag'+seed+')"/><circle cx="90" cy="85" r="95" fill="url(#gl'+seed+')"/><path d="M20 220 Q25 163 62 151 L90 143 L118 151 Q155 163 160 220Z" fill="'+gear+'" stroke="#8798a6" stroke-width="2"/><path d="M65 150 L90 171 L115 150 L123 220 H57Z" fill="#17232e"/><path d="M79 139 H101 V163 Q90 174 79 163Z" fill="'+skin+'"/><path d="M64 83 Q64 55 90 53 Q116 55 116 83 V113 Q116 142 90 148 Q64 142 64 113Z" fill="'+skin+'" stroke="#3a2b27" stroke-width="2"/><path d="M65 99 Q73 91 83 98 M97 98 Q107 91 115 99" stroke="#28252a" stroke-width="4" fill="none"/><path d="M86 117 L90 120 L94 117" stroke="#754b3c" stroke-width="2" fill="none"/>'+face+beardShape+headgear+glasses+'<path d="M30 183 L56 163 M150 183 L124 163" stroke="#b8c6cf" stroke-opacity=".35" stroke-width="3"/><path d="M0 193 H180" stroke="hsl('+hue+' 90% 75%)" stroke-opacity=".6" stroke-width="2"/></svg><strong>'+side+'</strong><small>'+faction+'</small><i>'+tier+'</i></div>';
  }
+ if(item.image&&(item.category==="graffiti"||item.category==="pin"))return '<div class="item-art skin-image-art collector-item-image"><img src="'+escapeHTML(item.image)+'" alt="'+escapeHTML(item.name||"Коллекционный предмет")+'" loading="lazy" decoding="async" onerror="this.parentElement.classList.add(\'is-fallback\');this.remove()" onload="this.parentElement.classList.add(\'is-loaded\')"><span class="item-art-fallback" aria-hidden="true">'+(item.category==="graffiti"?"🎨":"🏅")+'</span></div>';
  const palettes={graffiti:["#ff6bd6","#3c174a"],pin:["#f6d477","#4b3515"],music:["#a88cff","#211b4b"]},p=palettes[item.category]||palettes.pin;
  const symbol={smile:"☻",skull:"☠",dragon:"♨",gold:"★",ice:"❄",crown:"♛",night:"♫",round:"◖",anthem:"♪"}[item.art]||item.emoji;
  const title=item.category==="graffiti"?"SPRAY":item.category==="pin"?"COLLECTOR PIN":"MUSIC KIT";
@@ -589,10 +590,19 @@ window.showCaseDetails=i=>{
  document.getElementById("caseDetailsSubtitle").textContent="Открывай кейс и смотри, какой предмет остановится на указателе.";
  document.getElementById("caseDetailsHero").innerHTML=caseArtwork(i);
  document.getElementById("caseDetailsSummary").innerHTML='<span>Цена: <b>'+c.price.toLocaleString("ru-RU")+' ₽</b></span><span>Предметов: <b>'+c.drops.length+'</b></span><span>Выпавший предмет можно оставить или продать</span>';
- document.getElementById("caseDetailsGrid").innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
+ const sortedCaseDrops=c.drops.slice().sort((a,b)=>b.weight-a.weight);
+ const detailsGrid=document.getElementById("caseDetailsGrid");
+ const renderCaseDrop=d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'};
+ const firstBatch=sortedCaseDrops.slice(0,80);
+ detailsGrid.innerHTML=firstBatch.map(renderCaseDrop).join("");
+ detailsGrid.dataset.shown=String(firstBatch.length);
+ document.getElementById("caseMoreDropsBtn")?.remove();
+ if(sortedCaseDrops.length>80){
+  const more=document.createElement("button");more.id="caseMoreDropsBtn";more.className="secondary case-more-drops-btn";more.textContent="ПОКАЗАТЬ ЕЩЁ "+Math.min(80,sortedCaseDrops.length-80)+" ИЗ "+sortedCaseDrops.length;more.onclick=()=>window.showMoreCaseDrops();detailsGrid.insertAdjacentElement("afterend",more);
+ }
  const track=document.getElementById("caseReelTrack");
  track.style.transition="none";track.style.transform="translateX(0)";
- track.innerHTML=c.drops.slice().sort((a,b)=>b.weight-a.weight).map(d=>makeReelItem(d.id)).join("");
+ track.innerHTML=sortedCaseDrops.slice(0,60).map(d=>makeReelItem(d.id)).join("");
  const openBtn=document.getElementById("caseDetailsOpenBtn");
  openBtn.textContent="ОТКРЫТЬ КЕЙС ЗА "+c.price.toLocaleString("ru-RU")+" ₽";
  openBtn.disabled=state.balance<c.price;
@@ -612,6 +622,14 @@ window.showCaseDetails=i=>{
  requestAnimationFrame(()=>{document.getElementById("cases").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});document.getElementById("caseModalTitle")?.focus({preventScroll:true})});
 };
 
+window.showMoreCaseDrops=()=>{
+ const grid=document.getElementById("caseDetailsGrid"),button=document.getElementById("caseMoreDropsBtn"),c=cases[selectedCaseIndex];
+ if(!grid||!button||!c)return;
+ const sorted=c.drops.slice().sort((a,b)=>b.weight-a.weight),start=Number(grid.dataset.shown||0),end=Math.min(start+80,sorted.length);
+ const html=sorted.slice(start,end).map(d=>{const item=catalog[d.id];return '<article class="bruh-skin-card drop-preview-card rarity-'+item.rarity+'">'+skinCardBody(item,{priceLabel:"СТОИМОСТЬ"})+'</article>'}).join("");
+ grid.insertAdjacentHTML("beforeend",html);grid.dataset.shown=String(end);
+ if(end>=sorted.length)button.remove();else button.textContent="ПОКАЗАТЬ ЕЩЁ "+Math.min(80,sorted.length-end)+" ИЗ "+sorted.length;
+};
 window.openContractMode=()=>{switchTab("inventory",false);requestAnimationFrame(()=>{const target=document.getElementById("contractPanel");if(target)target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});};
 
 
