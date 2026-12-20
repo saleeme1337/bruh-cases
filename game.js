@@ -442,7 +442,7 @@ window.performUpgrade=()=>withLock(async()=>{
   return;
  }
  const requiredValue=source.value*upgradeMultiplier;
- if(!Number.isSafeInteger(requiredValue)||target.value<requiredValue){
+ if(!Number.isFinite(requiredValue)||target.value<requiredValue){
   document.getElementById("upgradeResult").textContent="Цель должна стоить минимум в "+upgradeMultiplier+" раза дороже ставки.";
   return;
  }
@@ -452,7 +452,7 @@ window.performUpgrade=()=>withLock(async()=>{
   return;
  }
  const chance=getUpgradeChance(sourceIndex,ti);
- if(chance===null||!Number.isFinite(chance)||chance<=0||chance>50.000001){
+ if(chance===null||!Number.isFinite(chance)||chance<=0||chance>66.666667){
   document.getElementById("upgradeResult").textContent="Не удалось безопасно рассчитать шанс. Проверь выбранные предметы.";
   return;
  }
