@@ -5,6 +5,7 @@ import { requireTelegramUser, ensureProfile, publicProfile } from '../lib/profil
 import { consumeRateLimit } from '../lib/limits.js';
 import { ensureAuditTriggers } from '../lib/audit.js';
 import { ensureProgressClaimTriggers } from '../lib/progression.js';
+import { CATALOG } from '../lib/catalog.js';
 
 const ACHIEVEMENTS = {
   first_case: { stat: 'cases', goal: 1, reward: 100 },
@@ -126,7 +127,7 @@ export default async function (input, ctx) {
   } else if (type === 'collection') {
     const threshold = Number(id), config = COLLECTION_REWARDS[threshold];
     const collection = await db.select().from(playerCollection).where(eq(playerCollection.userId, user.id)).all();
-    const percent = Math.floor(collection.length / 172 * 100);
+    const percent = Math.floor(collection.length / CATALOG.length * 100);
     if (!config || percent < threshold) return { claimed: false, reason: 'collection_not_ready', percent };
     claimKey = 'collection:' + threshold; reward = config.reward; xp = config.xp;
   } else if (type === 'achievement') {
