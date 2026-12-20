@@ -31,6 +31,7 @@ export default async function (_input, ctx) {
   }
 
   const now = Math.floor(Date.now() / 1000);
+  let duplicate = false;
   try {
     await db.run(
       'INSERT INTO bruh_premium_pass_purchases (user_id, season_key, price, created_at) VALUES (:user_id, :season_key, :price, :created_at)',
@@ -40,6 +41,7 @@ export default async function (_input, ctx) {
     const replay = await db.select().from(premiumPassPurchases)
       .where(and(eq(premiumPassPurchases.userId, user.id), eq(premiumPassPurchases.seasonKey, SEASON_KEY))).get();
     if (!replay) throw error;
+    duplicate = true;
   }
 
   const [freshProfile, freshProgress, purchase] = await Promise.all([
@@ -52,7 +54,7 @@ export default async function (_input, ctx) {
     throw new Error('Premium Pass purchase did not complete');
   }
   return {
-    purchased: true, duplicate: purchase.createdAt !== now, price: purchase.price,
+    purchased: true, duplicate, price: purchase.price,
     profile: publicProfile(freshProfile),
     battlePass: { xp: freshProgress.passXp, premium: true },
   };
