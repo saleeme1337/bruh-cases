@@ -481,31 +481,23 @@ window.openContractMode=()=>{switchTab("inventory",false);requestAnimationFrame(
 
 
 /* App data, event wiring and remaining interface setup */
-const PASS_PREMIUM_PRICE=50000;
 
 
 
 
-const achievementDefs=[{id:"first_case",name:"Первый дроп",desc:"Открой первый кейс",stat:"cases",goal:1,reward:100,title:"Новичок",rarity:"common"},{id:"case_100",name:"Кейс-марафонец",desc:"Открой 100 кейсов",stat:"cases",goal:100,reward:1500,frame:"bronze",rarity:"rare"},{id:"upgrade_25",name:"Апгрейдер",desc:"Проведи 25 апгрейдов",stat:"upgrades",goal:25,reward:800,title:"Апгрейдер",rarity:"rare"},{id:"wins_10",name:"Снайпер удачи",desc:"Выиграй 10 апгрейдов",stat:"wins",goal:10,reward:1200,frame:"electric",rarity:"epic"},{id:"sales_25",name:"Торговец",desc:"Продай 25 предметов",stat:"sales",goal:25,reward:700,title:"Торговец",rarity:"common"},{id:"pass_2500",name:"Гриндер сезона",desc:"Получи 2 500 XP Battle Pass",stat:"passXP",goal:2500,reward:1000,title:"Гриндер",rarity:"epic"},{id:"mythic_drop",name:"За гранью редкости",desc:"Получи предмет редкости Mythic из кейса",stat:"mythicDrops",goal:1,reward:2500,frame:"mythic",secret:true,rarity:"legendary"}];
  let achievementFilter="all";
  
  
  document.addEventListener("click",e=>{const b=e.target.closest("[data-ach-filter]");if(b)setAchievementFilter(b.dataset.achFilter)});
 
 
-const playerMilestoneLevels=Array.from({length:20},(_,i)=>(i+1)*5);
-const eventQuestDefs=[{id:"cases",title:"Открой 15 кейсов",goal:15,reward:250,xp:150},{id:"upgrades",title:"Проведи 8 апгрейдов",goal:8,reward:300,xp:125},{id:"sales",title:"Продай 8 предметов",goal:8,reward:250,xp:100}];
-const weeklyQuestDefs=[{id:"cases",title:"Открой 20 кейсов",desc:"Каждое открытие приближает к награде.",goal:20,reward:300,xp:150},{id:"upgrades",title:"Проведи 10 апгрейдов",desc:"Победы и поражения учитываются одинаково.",goal:10,reward:400,xp:200},{id:"sales",title:"Продай 10 предметов",desc:"Подойдут обычная продажа и выкуп ботом.",goal:10,reward:250,xp:100},{id:"passRewards",title:"Забери 3 награды Battle Pass",desc:"Получай открытые награды любой ветки.",goal:3,reward:250,xp:150}];
 
 
-const passFree=[75,150,0,250,375,0,450,0,600,1000,...Array.from({length:40},(_,i)=>Math.round((300+Math.floor(i/5)*100+(i%5)*50)*.55))],passPremium=[150,300,0,450,750,0,900,0,1250,0,...Array.from({length:40},(_,i)=>Math.round((600+Math.floor(i/5)*200+(i%5)*100)*.6))];
 
 
 
 
 let jackpotSpinning=false;
-const jackpotBotNames=["BOT • Shadow","BOT • Ace","BOT • Ghost"];
-const jackpotBotProfiles={calm:[[.18,.28],[.12,.2],[.06,.12]],normal:[[.45,.8],[.25,.55],[.1,.35]],aggressive:[[.8,1.2],[.55,.9],[.35,.65]]};
 
 
 
