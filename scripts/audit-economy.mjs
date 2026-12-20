@@ -95,6 +95,7 @@ if (!game.includes('action==="sell"&&item.seasonExclusive')) throw new Error("Se
 if (!sources["ui.js"].includes('sellDropBtn").disabled=!!item.seasonExclusive')) throw new Error("Season-exclusive reward is not keep-only in the UI");
 if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(sources["ui.js"])) throw new Error("Trade-up guard helper is not used by UI");
 if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
+if (!sources["ui.js"].includes('modal.classList.add("show","revealed");modal.setAttribute("aria-hidden","false")')) throw new Error("Recovered case reward modal is not made visible");
 if (contract.isTradeUpContractAllowed(null, 1000) || contract.isTradeUpContractAllowed({ expectedValue: 799 }, 1000) || !contract.isTradeUpContractAllowed({ expectedValue: 800 }, 1000)) throw new Error("Trade-up 80% boundary test failed");
 if (!/не менее 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
