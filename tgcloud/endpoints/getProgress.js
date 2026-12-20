@@ -3,10 +3,12 @@ import { eq } from 'sdk/db';
 import { playerProgress, playerCollection, progressClaims } from '../schema.js';
 import { CATALOG } from '../lib/catalog.js';
 import { requireTelegramUser, ensureProfile } from '../lib/profile.js';
+import { consumeRateLimit } from '../lib/limits.js';
 
 export default async function (_input, ctx) {
   const user = requireTelegramUser(ctx);
   await ensureProfile(user);
+  await consumeRateLimit(user.id, 'progress_read', 60);
   const [progress, collection, claims] = await Promise.all([
     db.select().from(playerProgress).where(eq(playerProgress.userId, user.id)).get(),
     db.select().from(playerCollection).where(eq(playerCollection.userId, user.id)).all(),
@@ -26,7 +28,7 @@ export default async function (_input, ctx) {
       sales: progress.sales, mythicDrops: progress.mythicDrops,
     },
     battlePass: {
-      xp: progress.passXp, premium: !!progress.premiumPass,
+      xp: progress.passXp, premium: !!progress.premiumPass, premiumPrice: 50000,
       level: Math.min(50, Math.floor(progress.passXp / 100)),
     },
     progression: {
