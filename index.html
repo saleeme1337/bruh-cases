@@ -1977,6 +1977,75 @@ body.case-open-view .mobile-dock{display:none!important}
  }
 }
 </style>
+<style id="bruh-agent-cinematic-concept">
+/* Cinematic roster-card treatment inspired by the approved BRUH CASES concept */
+.collector-agent-portrait{position:relative;display:block;isolation:isolate;overflow:hidden;min-height:148px;aspect-ratio:4/5;border-radius:8px;background-color:#080d15;background-repeat:no-repeat;box-shadow:0 8px 22px #000b;transition:transform .2s ease,filter .2s ease}
+.collector-agent-portrait:before{content:"";display:block!important;position:absolute;inset:4px;z-index:2;pointer-events:none;border:1px solid var(--agent-frame);border-radius:5px;box-shadow:inset 0 0 18px var(--agent-glow),0 0 12px var(--agent-glow);background:linear-gradient(180deg,#05080c66 0%,transparent 24%,transparent 50%,#05080cdd 100%)}
+.collector-agent-portrait:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#03070a55 0%,transparent 35%,#03070a15 52%,#03070af2 100%),linear-gradient(125deg,var(--agent-glow),transparent 40%);opacity:.85}
+.collector-agent-portrait{background-size:800% 800%;background-position:center}
+.collector-agent-portrait strong{position:absolute;z-index:4;top:10px;left:10px;display:grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border:1px solid #ffffff99;border-radius:3px;background:#05090dcc;color:#fff;font-size:9px;letter-spacing:1px;text-shadow:0 2px 6px #000}
+.collector-agent-portrait small{position:absolute;z-index:4;left:10px;right:9px;bottom:31px;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px;letter-spacing:1.2px;text-transform:uppercase;color:#ffffffd9;text-shadow:0 2px 6px #000}
+.collector-agent-portrait i{position:absolute;z-index:4;left:10px;right:10px;bottom:11px;text-align:left;font-size:9px;font-style:normal;font-weight:1000;letter-spacing:1.5px;color:var(--agent-label);text-shadow:0 2px 7px #000}
+.collector-agent-portrait .agent-card-topline,.collector-agent-portrait .agent-card-serial{position:absolute;z-index:4;top:11px;font-size:6px;line-height:1;letter-spacing:1.1px;font-weight:1000;color:#fff;text-shadow:0 2px 6px #000}
+.collector-agent-portrait .agent-card-topline{left:40px}
+.collector-agent-portrait .agent-card-serial{right:10px}
+.collector-agent-portrait .agent-tier-seal{position:absolute;z-index:4;right:9px;bottom:30px;width:21px;height:21px;display:grid;place-items:center;border:1px solid var(--agent-frame);border-radius:50%;background:#080b10e8;color:var(--agent-label);font-size:11px;font-weight:1000;box-shadow:0 0 12px var(--agent-glow)}
+.collector-agent-portrait.rarity-common{--agent-frame:#c3ccd7;--agent-glow:#8595a8;--agent-label:#e1e8f0;box-shadow:0 0 0 1px #aeb8c533,0 8px 20px #000b}
+.collector-agent-portrait.rarity-uncommon{--agent-frame:#48aaff;--agent-glow:#168bff;--agent-label:#bce6ff;box-shadow:0 0 0 1px #168bff55,0 0 16px #168bff33,0 8px 22px #000b}
+.collector-agent-portrait.rarity-epic{--agent-frame:#c58aff;--agent-glow:#883cff;--agent-label:#e6c8ff;box-shadow:0 0 0 1px #883cff66,0 0 20px #883cff44,0 8px 22px #000b}
+.collector-agent-portrait.rarity-legend{--agent-frame:#ffd477;--agent-glow:#d78b25;--agent-label:#fff0bd;border:1px solid #f5c76a;box-shadow:0 0 0 2px #70491e,0 0 24px #d78b2566,0 8px 25px #000c}
+.collector-agent-portrait.rarity-legend:before{inset:3px;border:2px solid #ffe4a3;box-shadow:inset 0 0 28px #d78b2566,0 0 18px #e6a83caa}
+.collector-agent-portrait.rarity-legend:after{background:linear-gradient(180deg,#2b1a0522 0%,transparent 35%,#080604ef 100%),linear-gradient(115deg,transparent 25%,#ffe5a744 48%,transparent 68%);background-size:220% 100%;animation:bruhMasterSweep 5s ease-in-out infinite}
+.collector-agent-portrait[data-side="T"]{--faction-accent:#d34a43}
+.collector-agent-portrait[data-side="CT"]{--faction-accent:#4a9de8}
+.collector-agent-portrait[data-side="T"]:after{background:linear-gradient(180deg,#18070666 0%,transparent 40%,#05080cf2 100%),linear-gradient(135deg,#d34a4333,transparent 48%)}
+.collector-agent-portrait[data-side="CT"]:after{background:linear-gradient(180deg,#06132166 0%,transparent 40%,#05080cf2 100%),linear-gradient(135deg,#4a9de833,transparent 48%)}
+.collector-agent-portrait.rarity-legend[data-side="T"]:after,.collector-agent-portrait.rarity-legend[data-side="CT"]:after{background:linear-gradient(180deg,#08060422 0%,transparent 38%,#080604ef 100%),linear-gradient(115deg,transparent 25%,#ffe5a744 48%,transparent 68%);background-size:220% 100%}
+@keyframes bruhMasterSweep{0%,15%{background-position:120% 0}75%,100%{background-position:-120% 0}}
+@media(max-width:420px){.collector-agent-portrait{min-height:118px;border-radius:7px}.collector-agent-portrait .agent-tier-seal{right:7px;bottom:28px;width:18px;height:18px;font-size:10px}.collector-agent-portrait i{font-size:8px;bottom:10px}}
+@media(hover:hover){.collector-agent-portrait:hover{transform:translateY(-2px);filter:brightness(1.1)}}
+@media(prefers-reduced-motion:reduce){.collector-agent-portrait.rarity-legend:after{animation:none}.collector-agent-portrait{transition:none}}
+</style>
+\n<style>.collector-agent-portrait{position:relative;display:block;min-height:110px;isolation:isolate;overflow:hidden}.collector-agent-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.collector-agent-portrait strong{position:absolute;top:7px;left:8px;font-size:10px;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px #000}.collector-agent-portrait small{position:absolute;left:7px;bottom:13px;max-width:75%;font-size:7px;letter-spacing:1px;text-align:left;text-shadow:0 2px 5px #000}.collector-agent-portrait i{position:absolute;right:7px;bottom:5px;font-size:7px;font-style:normal;font-weight:900;letter-spacing:1px;text-shadow:0 2px 5px #000}.collector-agent-portrait:before{display:none}</style>\n
+<style id="bruh-agent-card-premium">
+.collector-agent-portrait{position:relative;display:block;isolation:isolate;overflow:hidden;min-height:132px;aspect-ratio:4/5;border:1px solid rgba(255,255,255,.2);border-radius:13px;background-color:#10151d;background-repeat:no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.035);background-size:800% 800%;background-position:center}
+.collector-agent-portrait:before{content:"";display:block!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,9,15,.58) 0%,transparent 27%,transparent 48%,rgba(5,8,13,.18) 58%,rgba(5,8,13,.96) 100%),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%)}
+.collector-agent-portrait:after{content:attr(data-agent-name);position:absolute;z-index:4;left:10px;right:10px;bottom:10px;padding-top:24px;color:#fff;font-size:clamp(10px,2.7vw,14px);line-height:1.08;font-weight:950;letter-spacing:.15px;text-shadow:0 2px 7px #000;overflow-wrap:anywhere;pointer-events:none}
+.collector-agent-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.08)}
+.collector-agent-portrait strong{position:absolute;z-index:5;top:10px;left:10px;display:grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border:1px solid rgba(255,255,255,.55);border-radius:5px;background:rgba(5,10,16,.72);font-size:9px;letter-spacing:1px;color:#fff;text-shadow:0 2px 6px #000}
+.collector-agent-portrait small{position:absolute;z-index:5;left:10px;bottom:31px;max-width:78%;font-size:7px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.75);text-shadow:0 2px 5px #000}
+.collector-agent-portrait i{position:absolute;z-index:5;right:10px;top:12px;font-size:7px;font-style:normal;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 2px 5px #000}
+.collector-agent-portrait.rarity-common{border-color:#9aa7b5}
+.collector-agent-portrait.rarity-uncommon{border-color:#45c99a;box-shadow:0 0 0 1px rgba(69,201,154,.16),0 10px 25px rgba(25,110,80,.22)}
+.collector-agent-portrait.rarity-rare{border-color:#55a9ff;box-shadow:0 0 0 1px rgba(85,169,255,.12),0 10px 24px rgba(0,0,0,.3)}
+.collector-agent-portrait.rarity-epic{border-color:#b17aff;box-shadow:0 0 0 1px rgba(177,122,255,.16),0 10px 25px rgba(72,35,110,.25)}
+.collector-agent-portrait.rarity-legend{border-color:#f0b94f;box-shadow:0 0 0 1px rgba(240,185,79,.2),0 10px 28px rgba(120,76,15,.24)}
+.collector-agent-portrait.rarity-mythic{border-color:#ff6b78;box-shadow:0 0 0 1px rgba(255,107,120,.2),0 0 22px rgba(255,72,93,.22)}
+@media(max-width:420px){.collector-agent-portrait{min-height:118px;border-radius:11px}.collector-agent-portrait:after{left:9px;right:9px;bottom:8px;font-size:11px}.collector-agent-portrait small{left:9px;bottom:29px}}
+
+/* BRUH CASES — rarity-driven agent collectible frames */
+.collector-agent-portrait{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;background-color:#0a1019;background-repeat:no-repeat;box-shadow:0 10px 24px #0008;transition:filter .22s ease,transform .22s ease,box-shadow .22s ease}
+.collector-agent-portrait:before{content:"";display:block!important;position:absolute;inset:5px;border:1px solid var(--agent-frame);border-radius:8px;z-index:1;pointer-events:none;box-shadow:inset 0 0 22px var(--agent-glow),0 0 14px var(--agent-glow)}
+.collector-agent-portrait:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#05080c10 35%,#05080c35 58%,#05080cf0 100%),linear-gradient(135deg,var(--agent-glow),transparent 42%);mix-blend-mode:screen;opacity:.8}
+.collector-agent-portrait .agent-card-topline,.collector-agent-portrait .agent-card-serial{position:absolute;z-index:3;font-size:6px;line-height:1;letter-spacing:1.6px;font-weight:1000;color:var(--agent-label);text-shadow:0 1px 5px #000;pointer-events:none}
+.collector-agent-portrait .agent-card-topline{top:12px;left:12px}
+.collector-agent-portrait .agent-card-serial{right:11px;top:12px;letter-spacing:1px;opacity:.8}
+.collector-agent-portrait strong{position:absolute;z-index:3;left:12px;bottom:32px;font-size:clamp(20px,5vw,32px);font-weight:1000;letter-spacing:1px;color:#fff;text-shadow:0 2px 12px #000,0 0 18px var(--agent-glow)}
+.collector-agent-portrait small{position:absolute;z-index:3;left:13px;right:10px;bottom:19px;text-align:left;font-size:6px;line-height:1.1;letter-spacing:1.1px;font-weight:900;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.collector-agent-portrait i{position:absolute;z-index:3;right:12px;bottom:18px;font-size:6px;font-style:normal;font-weight:1000;letter-spacing:1.2px;color:var(--agent-label);text-shadow:0 1px 5px #000}
+.collector-agent-portrait.rarity-common{--agent-frame:#aeb8c5;--agent-glow:#8293a8;--agent-label:#d8e0e9}
+.collector-agent-portrait.rarity-uncommon{--agent-frame:#43a9ff;--agent-glow:#168bff;--agent-label:#8ed0ff}
+.collector-agent-portrait.rarity-epic{--agent-frame:#bd78ff;--agent-glow:#883cff;--agent-label:#e2baff}
+.collector-agent-portrait.rarity-legend{--agent-frame:#f5c76a;--agent-glow:#d78b25;--agent-label:#ffe3a2;box-shadow:0 0 18px #d78b2540,0 10px 24px #0009}
+.collector-agent-portrait.rarity-legend:before{border-width:2px;inset:4px;box-shadow:inset 0 0 28px #d78b2555,0 0 18px #e6a83c88}
+.collector-agent-portrait.rarity-legend:after{background:linear-gradient(135deg,#ffd77a35,transparent 36%,transparent 68%,#ffb52a25),linear-gradient(180deg,#05080c05 30%,#05080cf5 100%);animation:agentLegendShimmer 5s ease-in-out infinite alternate}
+.collector-agent-portrait.rarity-epic:before{border-width:1.5px;box-shadow:inset 0 0 24px #883cff44,0 0 14px #883cff66}
+.collector-agent-portrait.rarity-uncommon:before{box-shadow:inset 0 0 18px #168bff33,0 0 10px #168bff55}
+@keyframes agentLegendShimmer{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
+@media(hover:hover){.collector-agent-portrait:hover{transform:translateY(-2px);filter:brightness(1.08)}}
+@media(prefers-reduced-motion:reduce){.collector-agent-portrait.rarity-legend:after{animation:none}.collector-agent-portrait{transition:none}}
+
+</style>
 </head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
@@ -2402,43 +2471,5 @@ button.bruh-skin-card.upgrade-choice{padding:8px}
 @media(prefers-reduced-motion:reduce){.collector-agent-portrait.rarity-legend:after{animation:none}}
 </style>
 
-</html>\n<style>.collector-agent-portrait{position:relative;display:block;min-height:110px;isolation:isolate;overflow:hidden}.collector-agent-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.collector-agent-portrait strong{position:absolute;top:7px;left:8px;font-size:10px;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px #000}.collector-agent-portrait small{position:absolute;left:7px;bottom:13px;max-width:75%;font-size:7px;letter-spacing:1px;text-align:left;text-shadow:0 2px 5px #000}.collector-agent-portrait i{position:absolute;right:7px;bottom:5px;font-size:7px;font-style:normal;font-weight:900;letter-spacing:1px;text-shadow:0 2px 5px #000}.collector-agent-portrait:before{display:none}</style>\n
-<style id="bruh-agent-card-premium">
-.collector-agent-portrait{position:relative;display:block;isolation:isolate;overflow:hidden;min-height:132px;aspect-ratio:4/5;border:1px solid rgba(255,255,255,.2);border-radius:13px;background-color:#10151d;background-repeat:no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.035);background-size:800% 800%;background-position:center}
-.collector-agent-portrait:before{content:"";display:block!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,9,15,.58) 0%,transparent 27%,transparent 48%,rgba(5,8,13,.18) 58%,rgba(5,8,13,.96) 100%),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%)}
-.collector-agent-portrait:after{content:attr(data-agent-name);position:absolute;z-index:4;left:10px;right:10px;bottom:10px;padding-top:24px;color:#fff;font-size:clamp(10px,2.7vw,14px);line-height:1.08;font-weight:950;letter-spacing:.15px;text-shadow:0 2px 7px #000;overflow-wrap:anywhere;pointer-events:none}
-.collector-agent-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.08)}
-.collector-agent-portrait strong{position:absolute;z-index:5;top:10px;left:10px;display:grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border:1px solid rgba(255,255,255,.55);border-radius:5px;background:rgba(5,10,16,.72);font-size:9px;letter-spacing:1px;color:#fff;text-shadow:0 2px 6px #000}
-.collector-agent-portrait small{position:absolute;z-index:5;left:10px;bottom:31px;max-width:78%;font-size:7px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.75);text-shadow:0 2px 5px #000}
-.collector-agent-portrait i{position:absolute;z-index:5;right:10px;top:12px;font-size:7px;font-style:normal;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 2px 5px #000}
-.collector-agent-portrait.rarity-common{border-color:#9aa7b5}
-.collector-agent-portrait.rarity-uncommon{border-color:#45c99a;box-shadow:0 0 0 1px rgba(69,201,154,.16),0 10px 25px rgba(25,110,80,.22)}
-.collector-agent-portrait.rarity-rare{border-color:#55a9ff;box-shadow:0 0 0 1px rgba(85,169,255,.12),0 10px 24px rgba(0,0,0,.3)}
-.collector-agent-portrait.rarity-epic{border-color:#b17aff;box-shadow:0 0 0 1px rgba(177,122,255,.16),0 10px 25px rgba(72,35,110,.25)}
-.collector-agent-portrait.rarity-legend{border-color:#f0b94f;box-shadow:0 0 0 1px rgba(240,185,79,.2),0 10px 28px rgba(120,76,15,.24)}
-.collector-agent-portrait.rarity-mythic{border-color:#ff6b78;box-shadow:0 0 0 1px rgba(255,107,120,.2),0 0 22px rgba(255,72,93,.22)}
-@media(max-width:420px){.collector-agent-portrait{min-height:118px;border-radius:11px}.collector-agent-portrait:after{left:9px;right:9px;bottom:8px;font-size:11px}.collector-agent-portrait small{left:9px;bottom:29px}}
 
-/* BRUH CASES — rarity-driven agent collectible frames */
-.collector-agent-portrait{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;background-color:#0a1019;background-repeat:no-repeat;box-shadow:0 10px 24px #0008;transition:filter .22s ease,transform .22s ease,box-shadow .22s ease}
-.collector-agent-portrait:before{content:"";display:block!important;position:absolute;inset:5px;border:1px solid var(--agent-frame);border-radius:8px;z-index:1;pointer-events:none;box-shadow:inset 0 0 22px var(--agent-glow),0 0 14px var(--agent-glow)}
-.collector-agent-portrait:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#05080c10 35%,#05080c35 58%,#05080cf0 100%),linear-gradient(135deg,var(--agent-glow),transparent 42%);mix-blend-mode:screen;opacity:.8}
-.collector-agent-portrait .agent-card-topline,.collector-agent-portrait .agent-card-serial{position:absolute;z-index:3;font-size:6px;line-height:1;letter-spacing:1.6px;font-weight:1000;color:var(--agent-label);text-shadow:0 1px 5px #000;pointer-events:none}
-.collector-agent-portrait .agent-card-topline{top:12px;left:12px}
-.collector-agent-portrait .agent-card-serial{right:11px;top:12px;letter-spacing:1px;opacity:.8}
-.collector-agent-portrait strong{position:absolute;z-index:3;left:12px;bottom:32px;font-size:clamp(20px,5vw,32px);font-weight:1000;letter-spacing:1px;color:#fff;text-shadow:0 2px 12px #000,0 0 18px var(--agent-glow)}
-.collector-agent-portrait small{position:absolute;z-index:3;left:13px;right:10px;bottom:19px;text-align:left;font-size:6px;line-height:1.1;letter-spacing:1.1px;font-weight:900;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.collector-agent-portrait i{position:absolute;z-index:3;right:12px;bottom:18px;font-size:6px;font-style:normal;font-weight:1000;letter-spacing:1.2px;color:var(--agent-label);text-shadow:0 1px 5px #000}
-.collector-agent-portrait.rarity-common{--agent-frame:#aeb8c5;--agent-glow:#8293a8;--agent-label:#d8e0e9}
-.collector-agent-portrait.rarity-uncommon{--agent-frame:#43a9ff;--agent-glow:#168bff;--agent-label:#8ed0ff}
-.collector-agent-portrait.rarity-epic{--agent-frame:#bd78ff;--agent-glow:#883cff;--agent-label:#e2baff}
-.collector-agent-portrait.rarity-legend{--agent-frame:#f5c76a;--agent-glow:#d78b25;--agent-label:#ffe3a2;box-shadow:0 0 18px #d78b2540,0 10px 24px #0009}
-.collector-agent-portrait.rarity-legend:before{border-width:2px;inset:4px;box-shadow:inset 0 0 28px #d78b2555,0 0 18px #e6a83c88}
-.collector-agent-portrait.rarity-legend:after{background:linear-gradient(135deg,#ffd77a35,transparent 36%,transparent 68%,#ffb52a25),linear-gradient(180deg,#05080c05 30%,#05080cf5 100%);animation:agentLegendShimmer 5s ease-in-out infinite alternate}
-.collector-agent-portrait.rarity-epic:before{border-width:1.5px;box-shadow:inset 0 0 24px #883cff44,0 0 14px #883cff66}
-.collector-agent-portrait.rarity-uncommon:before{box-shadow:inset 0 0 18px #168bff33,0 0 10px #168bff55}
-@keyframes agentLegendShimmer{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
-@media(hover:hover){.collector-agent-portrait:hover{transform:translateY(-2px);filter:brightness(1.08)}}
-@media(prefers-reduced-motion:reduce){.collector-agent-portrait.rarity-legend:after{animation:none}.collector-agent-portrait{transition:none}}
-
-</style>
+</html>
