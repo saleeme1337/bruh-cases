@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "data.js"
+      - "cs2-collectibles.js"
       - "game.js"
       - "state.js"
       - "ui.js"
@@ -29,6 +30,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check data.js
+          node --check cs2-collectibles.js
           node --check game.js
           node --check state.js
           node --check ui.js

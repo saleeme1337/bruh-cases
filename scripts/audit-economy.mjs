@@ -6,12 +6,12 @@ import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(resolve(root, name), "utf8");
-const files = ["data.js", "game.js", "state.js", "ui.js", "index.html"];
+const files = ["cs2-collectibles.js", "data.js", "game.js", "state.js", "ui.js", "index.html"];
 const sources = Object.fromEntries(files.map((name) => [name, read(name)]));
 for (const [name, source] of Object.entries(sources)) if (name.endsWith(".js") || name.endsWith(".mjs")) new vm.Script(source, { filename: name });
 
 const context = vm.createContext({ window: {} });
-vm.runInContext(sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
+vm.runInContext(sources["cs2-collectibles.js"] + "\n" + sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
 const { catalog, cases } = context.__auditData;
 const game = sources["game.js"];
 const helperStart = game.indexOf("function getBalancedContractDistribution");
@@ -33,7 +33,7 @@ const nextRarity = { rare: "epic", epic: "legend", legend: "mythic" };
 const contractChecks = [];
 for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   const basePool = catalog.map((item, id) => ({ item, id }))
-    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive && item.contractEligible !== false
       && Number.isSafeInteger(item.value) && item.value > 0);
   for (const stake of [1000, 5000, 10000, 50000, 100000, 500000]) {
     const pool = basePool;
@@ -65,10 +65,10 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
 }
 const realContractCombinationChecks = [];
 for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
-  const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive
+  const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive && item.contractEligible !== false
     && Number.isSafeInteger(item.value) && item.value > 0);
   const rewardPool = catalog.map((item, id) => ({ item, id }))
-    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
+    .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive && item.contractEligible !== false
       && Number.isSafeInteger(item.value) && item.value > 0);
   const stakeCounts = new Map();
   const visit = (start, depth, stake) => {
@@ -120,6 +120,7 @@ const loadPendingDrop = (pendingDrop) => {
     setItem: () => {}
   };
   const stateContext = vm.createContext({ window: {}, localStorage: storage, console: { warn: () => {} } });
+  vm.runInContext(sources["cs2-collectibles.js"], stateContext);
   vm.runInContext(sources["data.js"], stateContext);
   vm.runInContext(sources["state.js"] + "\nglobalThis.__loadedState = state;", stateContext);
   return stateContext.__loadedState.pendingDrop;
@@ -136,7 +137,7 @@ if (loadPendingDrop({ id: validDropId, caseIndex: 999 }) !== null) throw new Err
 
 const upgradeChecks = [];
 for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
-  for (const multiplier of [2, 5, 10]) {
+  for (const multiplier of [1.5, 2, 5, 10]) {
     const targetValue = sourceValue * multiplier;
     const chance = sourceValue / targetValue * 100;
     const expectedValue = chance / 100 * targetValue;
@@ -147,6 +148,38 @@ for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
     upgradeChecks.push({ sourceValue, multiplier, chancePct: chance, expectedReturnPct: 100,
       insuranceMarkupPct: +((fee / Math.max(0.000001, expectedProtection) - 1) * 100).toFixed(2) });
   }
+}
+const upgradeStart = game.indexOf("function formatUpgradeChance");
+const upgradeEnd = game.indexOf("function rollDrop", upgradeStart);
+if (upgradeStart < 0 || upgradeEnd < 0) throw new Error("Upgrade probability helpers not found");
+const upgradeContext = vm.createContext({ state: { inventory: [0] }, catalog: [{ value: 100 }] });
+vm.runInContext(game.slice(upgradeStart, upgradeEnd) + "\nglobalThis.__upgrade = { getUpgradeChance, formatUpgradeChance };", upgradeContext);
+const upgrade = upgradeContext.__upgrade;
+const upgradeFormulaChecks = [];
+for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
+  for (const multiplier of [2, 5, 10]) {
+    const targetValue = sourceValue * multiplier;
+    upgradeContext.state.inventory = [0];
+    upgradeContext.catalog = [{ value: sourceValue }, { value: targetValue }];
+    const chance = upgrade.getUpgradeChance(0, 1);
+    const expectedValue = chance / 100 * targetValue;
+    if (Math.abs(chance - 100 / multiplier) > 1e-10) throw new Error("Upgrade chance does not match the displayed multiplier");
+    if (Math.abs(expectedValue - sourceValue) > 1e-8) throw new Error("Upgrade expected value drift");
+    const fee = Math.ceil(sourceValue * 0.15 * (1 - chance / 100) * 1.10);
+    const expectedProtection = sourceValue * 0.15 * (1 - chance / 100);
+    if (fee + 0.000001 < expectedProtection * 1.10) throw new Error("Insurance markup below 10%");
+    upgradeFormulaChecks.push({ sourceValue, multiplier, chancePct: chance, expectedReturnPct: 100, insuranceFee: fee });
+  }
+}
+upgradeContext.state.inventory = [0];
+upgradeContext.catalog = [{ value: 100 }, { value: 99 }];
+if (upgrade.getUpgradeChance(0, 1) !== null) throw new Error("Upgrade accepted a target below the source value");
+if (!game.includes("target.value<requiredValue")) throw new Error("Upgrade multiplier floor guard is missing");
+if (!game.includes("indexes.length!==1") || !game.includes("При проигрыше исходный предмет будет потерян")) {
+  throw new Error("Single-item upgrade confirmation and stake guard are missing");
+}
+if (!sources["index.html"].includes("upgradeSelectionSummary") || sources["index.html"].includes("upgradeBatchSize")) {
+  throw new Error("Redesigned single-item upgrade UI is incomplete");
 }
 const jackpotChecks = [];
 for (const mine of [100, 1000, 10000]) {

@@ -99,13 +99,14 @@ function runTradeUpContract(){
  if(indexes.length!==5||indexes.some(i=>!Number.isInteger(i)||i<0||i>=state.inventory.length))return;
  const ids=indexes.map(i=>state.inventory[i]),items=ids.map(id=>catalog[id]);
  if(items.some(item=>!item||item.seasonExclusive)){bruhFeedback("Сезонные эксклюзивы защищены от контрактов обмена.","error");return}
+ if(items.some(item=>item.contractEligible===false)){bruhFeedback("Граффити и значки — коллекционные предметы, они не участвуют в контрактах обмена.","error");return}
  const rarity=items[0].rarity,next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
  if(!next||!items.every(item=>item.rarity===rarity))return;
  const values=items.map(item=>Number(item.value));
  if(values.some(value=>!Number.isSafeInteger(value)||value<1)){bruhFeedback("В контракте обнаружена некорректная стоимость предмета.","error");return}
  const stake=values.reduce((sum,value)=>sum+value,0);
  if(!Number.isSafeInteger(stake)||stake<1){bruhFeedback("Суммарная стоимость контракта слишком велика.","error");return}
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0);
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&x.item.contractEligible!==false&&Number.isSafeInteger(x.item.value)&&x.item.value>0);
  if(!pool.length){bruhFeedback("Для следующей редкости пока нет доступных наград.","error");return}
  const distribution=getBalancedContractDistribution(pool,stake);
  if(!isTradeUpContractAllowed(distribution,stake)){
@@ -208,7 +209,7 @@ function getUpgradeChance(sourceIndex,targetIndex){
  // Честный ценовой шанс: стоимость ставки / стоимость выбранного дропа × 100.
  // Поэтому точный ×2 = 50%, ×5 = 20%, ×10 = 10%; более дорогая цель снижает шанс.
  const exactChance=Number(source.value)/Number(target.value)*100;
- return Math.min(100,Math.max(0,Number(exactChance.toFixed(4))));
+ return Math.min(100,Math.max(0,exactChance));
 }
 
 function rollDrop(drops){if(!Array.isArray(drops)||!drops.length)throw new Error("У кейса нет списка предметов");const valid=drops.filter(d=>d&&Number.isInteger(d.id)&&catalog[d.id]&&Number.isFinite(d.weight)&&d.weight>0);const total=valid.reduce((sum,d)=>sum+d.weight,0);if(!total)throw new Error("Некорректные веса дропа");let roll=Math.random()*total;for(const drop of valid){roll-=drop.weight;if(roll<0)return drop.id}return valid[valid.length-1].id}
@@ -306,16 +307,34 @@ window.cancelMarketListing=id=>{
 };
 
 window.selectUpgradeSource=n=>{
- if(upgradeRunning||!Number.isInteger(n)||n<0||n>=state.inventory.length||catalog[state.inventory[n]]?.seasonExclusive)return;
- if(upgradeSourceSelection.has(n))upgradeSourceSelection.delete(n);
- else{const max=Number(document.getElementById("upgradeBatchSize").value||1);if(upgradeSourceSelection.size>=max)upgradeSourceSelection.delete([...upgradeSourceSelection][0]);upgradeSourceSelection.add(n)}
- document.getElementById("upgradeItem").value=upgradeSourceSelection.size?String([...upgradeSourceSelection][0]):"";
- document.getElementById("targetItem").value="";
+ if(upgradeRunning||!Number.isInteger(n)||n<0||n>=state.inventory.length)return;
+ const item=catalog[state.inventory[n]];
+ if(!item||item.seasonExclusive||!Number.isSafeInteger(item.value)||item.value<1)return;
+ if(upgradeSourceSelection.has(n))upgradeSourceSelection.clear();
+ else{upgradeSourceSelection.clear();upgradeSourceSelection.add(n)}
+ upgradeTargetPage=0;
+ const sourceSelect=document.getElementById("upgradeItem");
+ sourceSelect.innerHTML='<option value="">Выбери предмет</option>'+(upgradeSourceSelection.size?'<option value="'+n+'">'+escapeHTML(item.name)+' — '+item.value+' ₽</option>':"");
+ sourceSelect.value=upgradeSourceSelection.size?String(n):"";
+ const targetSelect=document.getElementById("targetItem");
+ targetSelect.innerHTML='<option value="">Сначала выбери цель</option>';
  document.getElementById("upgradeResult").textContent="";
  updateChance();
 };
 
-window.selectUpgradeTarget=n=>{if(upgradeRunning||!Number.isInteger(n)||!catalog[n]||catalog[n].seasonExclusive)return;const selected=[...upgradeSourceSelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive);if(!selected.length)return;const floor=Math.max(...selected.map(i=>catalog[state.inventory[i]].value))*upgradeMultiplier;if(catalog[n].value<floor)return;document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
+window.selectUpgradeTarget=n=>{
+ if(upgradeRunning||!Number.isInteger(n)||!catalog[n])return;
+ const selected=[...upgradeSourceSelection];
+ if(selected.length!==1)return;
+ const source=catalog[state.inventory[selected[0]]],target=catalog[n];
+ if(!source||!target||target.seasonExclusive||!Number.isSafeInteger(target.value)||target.value<source.value*upgradeMultiplier)return;
+ const rarity=document.getElementById("upgradeTargetRarity").value;
+ if(rarity!=="all"&&target.rarity!==rarity)return;
+ const targetSelect=document.getElementById("targetItem");
+ targetSelect.innerHTML='<option value="">Сначала выбери цель</option><option value="'+n+'">'+escapeHTML(target.name)+' — '+target.value+' ₽</option>';
+ targetSelect.value=String(n);
+ updateChance();
+};
 
 window.sellItem=i=>{
  if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;
@@ -411,65 +430,99 @@ window.openCase=(i,quick=false)=>withLock(async()=>{
 /* Upgrade execution flow */
 window.performUpgrade=()=>withLock(async()=>{
  if(upgradeRunning||caseOpening)return;
- const indexes=[...new Set([...upgradeSourceSelection])].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive).sort((a,b)=>a-b);
- const batch=Number(document.getElementById("upgradeBatchSize").value||1),targetRaw=document.getElementById("targetItem").value,ti=targetRaw===""?-1:Number(targetRaw),target=Number.isInteger(ti)?catalog[ti]:null;
- if(indexes.length!==batch||!target||target.seasonExclusive){document.getElementById("upgradeResult").textContent="Выбери нужное количество исходных предметов и конкретный дроп из списка справа.";return}
- if(indexes.some(i=>!catalog[state.inventory[i]]||catalog[state.inventory[i]].seasonExclusive)){document.getElementById("upgradeResult").textContent="Эти предметы нельзя расходовать в апгрейде.";return}
- const maxSourceValue=Math.max(...indexes.map(i=>catalog[state.inventory[i]].value));
- const requiredValue=maxSourceValue*upgradeMultiplier;
- if(target.value<requiredValue){document.getElementById("upgradeResult").textContent="Цель не соответствует выбранному множителю ×"+upgradeMultiplier+".";return}
- const attemptChances=indexes.map(i=>getUpgradeChance(i,ti));
- if(attemptChances.some(chance=>chance===null)){document.getElementById("upgradeResult").textContent="Не удалось рассчитать шанс. Проверь выбранные предметы.";return}
- if(document.getElementById("upgradeTargetRarity").value!=="all"&&target.rarity!==document.getElementById("upgradeTargetRarity").value){document.getElementById("upgradeResult").textContent="Выбранный дроп не подходит под фильтр редкости.";return}
+ const indexes=[...upgradeSourceSelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length);
+ const targetRaw=document.getElementById("targetItem").value,ti=targetRaw===""?-1:Number(targetRaw);
+ if(indexes.length!==1||!Number.isInteger(ti)||ti<0||ti>=catalog.length){
+  document.getElementById("upgradeResult").textContent="Выбери один предмет и одну конкретную цель.";
+  return;
+ }
+ const sourceIndex=indexes[0],sourceId=state.inventory[sourceIndex],source=catalog[sourceId],target=catalog[ti];
+ if(!source||source.seasonExclusive||!Number.isSafeInteger(source.value)||source.value<1||!target||target.seasonExclusive||!Number.isSafeInteger(target.value)||target.value<1){
+  document.getElementById("upgradeResult").textContent="Один из предметов недоступен для апгрейда.";
+  return;
+ }
+ const requiredValue=source.value*upgradeMultiplier;
+ if(!Number.isFinite(requiredValue)||target.value<requiredValue){
+  document.getElementById("upgradeResult").textContent="Цель должна стоить минимум в "+upgradeMultiplier+" раза дороже ставки.";
+  return;
+ }
+ const rarityFilter=document.getElementById("upgradeTargetRarity").value;
+ if(rarityFilter!=="all"&&target.rarity!==rarityFilter){
+  document.getElementById("upgradeResult").textContent="Цель не подходит под выбранную редкость.";
+  return;
+ }
+ const chance=getUpgradeChance(sourceIndex,ti);
+ if(chance===null||!Number.isFinite(chance)||chance<=0||chance>66.666667){
+  document.getElementById("upgradeResult").textContent="Не удалось безопасно рассчитать шанс. Проверь выбранные предметы.";
+  return;
+ }
  const insurance=document.getElementById("upgradeInsurance").checked;
- const insuranceFees=indexes.map((i,position)=>insurance?Math.ceil(catalog[state.inventory[i]].value*.15*(1-attemptChances[position]/100)*1.10):0);
- const insuranceFee=insuranceFees.reduce((sum,fee)=>sum+fee,0);
- if(!Number.isSafeInteger(insuranceFee)||insuranceFee<0||state.balance<insuranceFee){document.getElementById("upgradeResult").textContent="Не хватает ₽ на страховку ("+insuranceFee.toLocaleString("ru-RU")+" ₽).";return}
- if(insurance&& !window.confirm("Подключить страховку за "+insuranceFee.toLocaleString("ru-RU")+" ₽? Она даёт 15% шанс сохранить каждый проигравший предмет. Цена рассчитывается отдельно для каждой попытки."))return;
- upgradeSourceSelection.clear();inventorySelection.clear();
- upgradeRunning=true;
- const btn=document.getElementById("upgradeBtn"),sourceSelect=document.getElementById("upgradeItem"),targetSelect=document.getElementById("targetItem");
- btn.disabled=true;sourceSelect.disabled=true;targetSelect.disabled=true;document.getElementById("upgradeBatchSize").disabled=true;document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.disabled=true);document.getElementById("upgradeCustomMultiplier").disabled=true;document.getElementById("upgradeTargetRarity").disabled=true;document.getElementById("upgradeTargetSearch").disabled=true;document.getElementById("upgradeInsurance").disabled=true;
- let wins=0,losses=0,saved=0,spentValue=0;
- document.getElementById("upgradeResult").textContent="Запускаем серию апгрейдов...";
+ const expectedProtection=source.value*.15*(1-chance/100);
+ const insuranceFee=insurance?Math.ceil(expectedProtection*1.10):0;
+ if(!Number.isSafeInteger(insuranceFee)||insuranceFee<0||state.balance<insuranceFee){
+  document.getElementById("upgradeResult").textContent="Не хватает ₽ на страховку ("+insuranceFee.toLocaleString("ru-RU")+" ₽).";
+  return;
+ }
+ const confirmation=[
+  "ПОДТВЕРЖДЕНИЕ АПГРЕЙДА",
+  "",
+  "Ставка: "+source.name+" · "+source.value.toLocaleString("ru-RU")+" ₽",
+  "Цель: "+target.name+" · "+target.value.toLocaleString("ru-RU")+" ₽",
+  "Коэффициент: ×"+(target.value/source.value).toFixed(2).replace(".",","),
+  "Шанс успеха: "+formatUpgradeChance(chance),
+  "Ожидаемая стоимость награды: "+source.value.toLocaleString("ru-RU")+" ₽ (100% ставки)",
+  insurance?"Страховка: −"+insuranceFee.toLocaleString("ru-RU")+" ₽ · 15% шанс сохранить ставку при проигрыше.":"Страховка выключена.",
+  "",
+  "При проигрыше исходный предмет будет потерян. Начать?"
+ ].join("\n");
+ if(!window.confirm(confirmation))return;
+
+ const won=Math.random()*100<chance;
+ const protectedItem=insurance&&!won&&Math.random()<.15;
+ const btn=document.getElementById("upgradeBtn");
+ upgradeRunning=true;btn.disabled=true;
+ document.getElementById("upgradeStatus").textContent="Готовим одиночный апгрейд...";
+ document.getElementById("upgradeResult").textContent="";
+ document.getElementById("upgradeSessionStats").textContent="";
+ let resultCommitted=false;
  try{
-  for(const originalIndex of indexes){
-   const currentIndex=originalIndex-spentValue;
-   const sourceId=state.inventory[currentIndex],source=catalog[sourceId],chance=getUpgradeChance(currentIndex,ti);
-   if(!source||chance===null)throw new Error("Исходный предмет изменился до завершения серии");
-   const won=Math.random()*100<chance;
-   document.getElementById("upgradeStatus").textContent="Попытка "+(wins+losses+1)+" из "+indexes.length;
-   await playUpgradeWheel(chance,won);
-   // Charge insurance only after the attempt animation completed. If the
-   // animation fails, this attempt keeps its source and pays no fee.
-   const attemptFee=insuranceFees[spentValue]||0;
-   if(attemptFee>state.balance)throw new Error("Недостаточно средств для страховки текущей попытки");
-   if(attemptFee)state.balance-=attemptFee;
-   state.inventory.splice(currentIndex,1);
-   state.stats.upgrades++;addSeasonProgress("upgrades");addPassXP(25);addWeeklyProgress("upgrades");
-   ensureDailyTasksCurrent();state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
-   if(won){
-    state.inventory.push(ti);markCollectionItem(ti);state.stats.wins++;wins++;
-    addHistory("win","Апгрейд успешен: "+target.name,source.name+" → "+target.name+" • шанс "+formatUpgradeChance(chance),target.rarity);
-   }else{
-    state.stats.losses++;losses++;
-    const protectedItem=insurance&&Math.random()<.15;
-    if(protectedItem){state.inventory.push(sourceId);saved++;addHistory("loss","Страховка спасла предмет",source.name+" сохранился после проигрыша • шанс "+formatUpgradeChance(chance),source.rarity)}
-    else addHistory("loss","Апгрейд не удался",source.name+" сгорел • шанс "+formatUpgradeChance(chance),source.rarity);
-   }
-   spentValue++;
-   document.getElementById("upgradeSessionStats").innerHTML="<span>Попыток: <b>"+(wins+losses)+"</b></span><span>Побед: <b>"+wins+"</b></span><span>Поражений: <b>"+losses+"</b></span><span>Спасено: <b>"+saved+"</b></span>";
-   save();
+  await playUpgradeWheel(chance,won);
+  if(insuranceFee>state.balance)throw new Error("Баланс изменился до списания страховки");
+  if(insuranceFee)state.balance-=insuranceFee;
+  state.inventory.splice(sourceIndex,1);
+  state.stats.upgrades++;
+  resultCommitted=true;
+  addSeasonProgress("upgrades");addPassXP(25);addWeeklyProgress("upgrades");
+  ensureDailyTasksCurrent();state.dailyTasks.upgrades=Math.min(1,(state.dailyTasks.upgrades||0)+1);
+  if(won){
+   state.inventory.push(ti);markCollectionItem(ti);state.stats.wins++;
+   addHistory("win","Апгрейд успешен: "+target.name,source.name+" → "+target.name+" • шанс "+formatUpgradeChance(chance),target.rarity);
+   document.getElementById("upgradeResult").textContent="УСПЕХ! Получен "+target.name+" · "+target.value.toLocaleString("ru-RU")+" ₽.";
+  }else if(protectedItem){
+   state.inventory.push(sourceId);state.stats.losses++;
+   addHistory("loss","Страховка спасла предмет",source.name+" сохранён после проигрыша • шанс "+formatUpgradeChance(chance),source.rarity);
+   document.getElementById("upgradeResult").textContent="Неудача, но страховка спасла "+source.name+".";
+  }else{
+   state.stats.losses++;
+   addHistory("loss","Апгрейд не удался",source.name+" потерян • шанс "+formatUpgradeChance(chance),source.rarity);
+   document.getElementById("upgradeResult").textContent="Неудача. "+source.name+" потерян.";
   }
-  const chargedInsurance=insuranceFees.slice(0,spentValue).reduce((sum,fee)=>sum+fee,0);
-  document.getElementById("upgradeResult").textContent="Серия завершена: "+wins+" побед · "+losses+" поражений"+(saved?" · страховка спасла "+saved:"")+"."+(chargedInsurance?" Страховка: −"+chargedInsurance.toLocaleString("ru-RU")+" ₽.":"");
-  upgradeSourceSelection.clear();render();bruhFeedback("Апгрейд завершён · "+wins+" побед · "+losses+" поражений",wins?"success":"neutral");
- }catch(error){console.error("Ошибка мультиапгрейда:",error);document.getElementById("upgradeResult").textContent="Ошибка во время серии. Уже завершённые попытки сохранены."}
- finally{
-  upgradeRunning=false;btn.disabled=false;sourceSelect.disabled=false;targetSelect.disabled=false;document.getElementById("upgradeBatchSize").disabled=false;document.querySelectorAll("[data-upgrade-multiplier]").forEach(b=>b.disabled=false);document.getElementById("upgradeCustomMultiplier").disabled=false;document.getElementById("upgradeTargetRarity").disabled=false;document.getElementById("upgradeTargetSearch").disabled=false;document.getElementById("upgradeInsurance").disabled=false;updateChance();
+  document.getElementById("upgradeSessionStats").innerHTML="<span>Ставка: <b>"+source.value.toLocaleString("ru-RU")+" ₽</b></span><span>Шанс: <b>"+formatUpgradeChance(chance)+"</b></span><span>"+(won?"Получено":"Потеряно")+": <b>"+(won?target.value:protectedItem?source.value:0).toLocaleString("ru-RU")+" ₽</b></span>"+(insuranceFee?'<span>Страховка: <b>−'+insuranceFee.toLocaleString("ru-RU")+' ₽</b></span>':"");
+  save();
+  upgradeSourceSelection.clear();
+  document.getElementById("upgradeItem").innerHTML='<option value="">Выбери предмет</option>';
+  document.getElementById("targetItem").innerHTML='<option value="">Сначала выбери цель</option>';
+  document.getElementById("upgradeTargetSearch").value="";
+  render();
+  bruhFeedback(won?"Апгрейд успешен · "+target.name:protectedItem?"Предмет спасён страховкой":"Апгрейд не удался",won?"success":protectedItem?"neutral":"error");
+ }catch(error){
+  console.error("Ошибка апгрейда:",error);
+  document.getElementById("upgradeResult").textContent=resultCommitted?"Результат уже сохранён. Перезагрузи интерфейс, если он не обновился.":"Не удалось завершить анимацию. Предмет и баланс не изменены.";
+ }finally{
+  upgradeRunning=false;
+  updateChance();
  }
 });
-
 
 
 /* Daily, weekly, seasonal and collection reward actions */

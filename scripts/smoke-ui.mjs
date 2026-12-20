@@ -20,9 +20,27 @@ try {
     });
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26, null, { timeout: 15000 });
 
-    assert.equal(await page.locator("#caseGrid .case-card").count(), 23, "all cases should render");
+    assert.equal(await page.locator("#caseGrid .case-card").count(), 26, "all cases should render");
+    const collectibleAudit = await page.evaluate(() => ({
+      graffiti: catalog.filter(item => item.category === "graffiti").length,
+      pins: catalog.filter(item => item.category === "pin").length,
+      graffitiCase: cases.find(box => box.name === "Граффити")?.drops.length,
+      pinCase: cases.find(box => box.name === "Значки")?.drops.length
+    }));
+    assert.ok(collectibleAudit.graffiti >= 2144, "all CS2 graffiti should be in the catalog and case");
+    assert.ok(collectibleAudit.pins >= 45, "all CS2 pins should be in the catalog and case");
+    assert.equal(collectibleAudit.graffitiCase, collectibleAudit.graffiti, "graffiti case should include the complete catalog");
+    assert.equal(collectibleAudit.pinCase, collectibleAudit.pins, "pin case should include the complete catalog");
+    await page.evaluate(() => window.showCaseDetails(cases.findIndex(box => box.name === "Граффити")));
+    await page.waitForSelector("#caseMoreDropsBtn");
+    assert.equal(await page.locator("#caseDetailsGrid .drop-preview-card").count(), 80, "large case preview should render in batches");
+    await page.locator("#caseMoreDropsBtn").click();
+    assert.equal(await page.locator("#caseDetailsGrid .drop-preview-card").count(), 160, "large case preview should append the next batch");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
+
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
     await page.locator("#caseGrid .case-open-btn").first().click();
@@ -31,6 +49,83 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
 
+    const upgradeSetup = await page.evaluate(() => {
+      const candidates = catalog.map((item, id) => ({ item, id }))
+        .filter(({ item }) => item && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0)
+        .sort((a, b) => a.item.value - b.item.value);
+      const source = candidates[0];
+      if (!source) throw new Error("No eligible upgrade source exists");
+      const save = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+      save.inventory = Array(60).fill(source.id);
+      save.pendingDrop = null;
+      localStorage.setItem("bruhDemo", JSON.stringify(save));
+      return { sourceId: source.id, sourceValue: source.item.value };
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
+    await page.evaluate(() => window.switchTab("upgrade", false));
+    await page.waitForFunction(() => document.querySelectorAll("#upgradeSourceGrid .upgrade-choice").length === 48);
+    assert.equal(await page.locator("#upgradeBatchSize").count(), 0, "upgrader should use one source item per attempt");
+    await page.locator("#upgradeSourceMore").click();
+    assert.equal(await page.locator("#upgradeSourceGrid .upgrade-choice").count(), 60, "source inventory should paginate without losing items");
+    const targetId = await page.evaluate((sourceValue) => {
+      const id = catalog.findIndex(item => item && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value >= sourceValue * 2);
+      if (id < 0) throw new Error("No valid upgrade target exists");
+      window.selectUpgradeSource(0);
+      window.selectUpgradeTarget(id);
+      return id;
+    }, upgradeSetup.sourceValue);
+    await page.waitForFunction(() => document.getElementById("upgradeBtn") && !document.getElementById("upgradeBtn").disabled);
+    const upgradePreview = await page.evaluate(({ sourceValue, targetId }) => ({
+      chance: document.getElementById("upgradeChanceBig").textContent,
+      expected: document.getElementById("upgradeSelectionSummary").textContent,
+      target: catalog[targetId].value,
+      calculated: formatUpgradeChance(sourceValue / catalog[targetId].value * 100),
+      targetCards: document.querySelectorAll("#upgradeTargetGrid .upgrade-choice").length,
+      moreVisible: !document.getElementById("upgradeTargetMore").hidden
+    }), { sourceValue: upgradeSetup.sourceValue, targetId });
+    assert.equal(upgradePreview.chance, upgradePreview.calculated, "upgrade chance should match exact source/target values");
+    assert.match(upgradePreview.expected, /100%/, "upgrade preview should disclose its expected value");
+    assert.equal(upgradePreview.targetCards, 48, "target list should render only the first page");
+    assert.ok(upgradePreview.moreVisible, "large target lists should offer pagination");
+    await page.locator("#upgradeTargetMore").click();
+    assert.equal(await page.locator("#upgradeTargetGrid .upgrade-choice").count(), 96, "target pagination should append the next page");
+    await page.locator('[data-upgrade-multiplier="1.5"]').click();
+    const lowRiskTarget = await page.evaluate((sourceValue) => {
+      const id = catalog.findIndex(item => item && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value >= sourceValue * 1.5);
+      if (id < 0) throw new Error("No valid 1.5x upgrade target exists");
+      window.selectUpgradeTarget(id);
+      return id;
+    }, upgradeSetup.sourceValue);
+    const lowRiskChance = await page.evaluate(({ sourceValue, targetId }) =>
+      Number(document.getElementById("upgradeChanceBig").textContent.replace(",", ".").replace("%", "")), 
+      { sourceValue: upgradeSetup.sourceValue, targetId: lowRiskTarget });
+    assert.ok(lowRiskChance <= 66.666667 && lowRiskChance > 0, "1.5x preset should cap success chance at two thirds");
+    await page.evaluate(() => {
+      document.getElementById("upgradeInsurance").checked = false;
+      document.getElementById("upgradeInsuranceToggle").setAttribute("aria-pressed", "false");
+    });
+    await page.locator("#upgradeInsuranceToggle").click();
+    const insurancePreview = await page.evaluate(() => ({
+      checked: document.getElementById("upgradeInsurance").checked,
+      hint: document.getElementById("upgradeInsuranceHint").textContent,
+      pressed: document.getElementById("upgradeInsuranceToggle").getAttribute("aria-pressed")
+    }));
+    assert.equal(insurancePreview.checked, true, "insurance toggle should stay enabled");
+    assert.equal(insurancePreview.pressed, "true", "insurance toggle should expose its enabled state");
+    assert.match(insurancePreview.hint, /Премия/, "insurance premium should be shown before launch");
+    await page.locator("#upgradeInsuranceToggle").click();
+    page.once("dialog", dialog => dialog.accept());
+    await page.evaluate(() => { const original = Math.random; Math.random = () => { Math.random = original; return 0; }; });
+    await page.locator("#upgradeBtn").click();
+    await page.waitForSelector("#upgradeMachine.success", { timeout: 10000 });
+    await page.waitForFunction(() => state.stats.upgrades === 1 && state.stats.wins === 1, null, { timeout: 5000 });
+    const upgradeResult = await page.evaluate((targetId) => ({
+      lastItem: state.inventory[state.inventory.length - 1],
+      result: document.getElementById("upgradeResult").textContent
+    }), lowRiskTarget);
+    assert.equal(upgradeResult.lastItem, lowRiskTarget, "successful upgrade should replace the source with the exact selected target");
+    assert.match(upgradeResult.result, /УСПЕХ/, "successful upgrade should show the awarded target");
     for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
@@ -55,9 +150,9 @@ try {
       let viable = null;
       for (const { source, target } of transitions) {
         const sourceItems = catalog.map((item, id) => ({ item, id }))
-          .filter(({ item }) => item && item.rarity === source && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0)
+          .filter(({ item }) => item && item.rarity === source && !item.seasonExclusive && item.contractEligible !== false && Number.isSafeInteger(item.value) && item.value > 0)
           .sort((a, b) => a.item.value - b.item.value);
-        const targetPool = catalog.map((item, id) => ({ item, id })).filter(({ item }) => item && item.rarity === target && !item.seasonExclusive && Number.isSafeInteger(item.value) && item.value > 0);
+        const targetPool = catalog.map((item, id) => ({ item, id })).filter(({ item }) => item && item.rarity === target && !item.seasonExclusive && item.contractEligible !== false && Number.isSafeInteger(item.value) && item.value > 0);
         for (const candidate of sourceItems) {
           const stake = candidate.item.value * 5;
           const distribution = getBalancedContractDistribution(targetPool, stake);
@@ -76,7 +171,7 @@ try {
       return viable;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 5);
     const contractCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
@@ -141,7 +236,7 @@ try {
     });
     assert.ok(swapScenario, "catalog should contain a blocked contract that becomes valid after one owned-item swap");
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 6);
     const swapCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
@@ -188,7 +283,7 @@ try {
       return chosen;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 1);
     const balanceBeforeCancel = await page.evaluate(() => state.balance);
@@ -300,7 +395,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], "browser runtime should not throw page errors");
-  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: 23,
+  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: 26,
     caseOddsHidden: true, interruptedOpeningRecovery: true, pageErrors }, null, 2));
 } finally {
   await browser.close();
