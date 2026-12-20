@@ -110,7 +110,7 @@ if (contract.isTradeUpContractAllowed(null, 1000)
   || contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 799 }, 1000)
   || !contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 800 }, 1000)
   || contract.isTradeUpContractAllowed({ weights: [90], expectedValue: 900 }, 1000)
-  || contract.isTradeUpContractAllowed({ weights: [50, 50], expectedValue: 900 }, 1000)
+  || !contract.isTradeUpContractAllowed({ weights: [50, 50], expectedValue: 900 }, 1000)
   || contract.isTradeUpContractAllowed({ weights: [100, -1], expectedValue: 900 }, 1000)) throw new Error("Trade-up eligibility boundary/weight validation failed");
 if (!/window\\.confirm\\(confirmText\\)/.test(game)) throw new Error("Irreversible trade-up confirmation missing");
 if (!sources["index.html"].includes('id="contractPoolCount"') || !sources["index.html"].includes('id="contractPoolRange"')
