@@ -52,6 +52,7 @@ if(!state.market.listings.length){
 if(!state.market.butterflyDopplerSeeded){
  const dopplerSeedIds=Object.values(butterflyDopplerIds),sellers=["MarketBot","SkinDealer","TradeHub","BRUH Trader"];
  dopplerSeedIds.forEach((itemId,index)=>{
+  if(!Number.isSafeInteger(state.market.nextId)||state.market.nextId>=Number.MAX_SAFE_INTEGER)return;
   if(state.market.listings.some(listing=>listing.owner==="bot"&&listing.itemId===itemId))return;
   const item=catalog[itemId],botMistake=Math.random()<0.0005,basePrice=Math.max(1,Math.floor(Number(item.value)||1));
   state.market.listings.push({id:state.market.nextId++,itemId,price:botMistake?Math.max(1,Math.floor(basePrice*.05)):basePrice,botMistake,seller:sellers[index%sellers.length],owner:"bot"});
