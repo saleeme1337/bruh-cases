@@ -109,7 +109,7 @@ function runTradeUpContract(){
  const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0&&x.item.value<=cap);
  if(!pool.length){bruhFeedback("Недостаточная стоимость ставки. Результат должен быть не дороже 95% суммарной стоимости пяти предметов.","error");return}
  const distribution=getBalancedContractDistribution(pool,stake);
- if(!distribution||distribution.expectedValue<stake*.80){
+ if(!isTradeUpContractAllowed(distribution,stake)){
   bruhFeedback("Обмен отменён: доступные предметы следующей редкости возвращают меньше 80% стоимости ставки. Подбери другие предметы.","error");return
  }
  const chosen=pickBalancedContractDrop(pool,stake,distribution);
@@ -169,6 +169,10 @@ function getBalancedContractDistribution(pool,stake){
  weights[0]+=100-weights.reduce((sum,value)=>sum+value,0);
  const expectedValue=values.reduce((sum,value,index)=>sum+value*weights[index]/100,0);
  return {weights,expectedValue,minValue:Math.min(...values),maxValue:Math.max(...values),targetValue:target};
+}
+
+function isTradeUpContractAllowed(distribution,stake){
+ return !!distribution&&Number.isSafeInteger(stake)&&stake>0&&Number.isFinite(distribution.expectedValue)&&distribution.expectedValue>=stake*.80;
 }
 
 function pickBalancedContractDrop(pool,stake,distribution=getBalancedContractDistribution(pool,stake)){
