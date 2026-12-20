@@ -218,20 +218,28 @@ try {
     }, valuableSaleSetup.id, { timeout: 5000 });
 
     await page.evaluate(() => window.switchTab("profile", false));
-    const downloadPromise = page.waitForEvent("download");
-    await page.locator("#saveExportBtn").click();
-    const saveDownload = await downloadPromise;
-    assert.match(saveDownload.suggestedFilename(), /^bruh-cases-save-\d{4}-\d{2}-\d{2}\.json$/,
-      "save export should download a dated JSON backup");
-    const importFixture = await page.evaluate(() => {
-      const snapshot = JSON.parse(JSON.stringify(state));
-      const inventory = snapshot.inventory.slice();
-      snapshot.balance = 12345;
-      return {
-        expectedInventory: inventory,
-        payload: { format: "BRUH_CASES_SAVE", version: 1, exportedAt: new Date().toISOString(), state: snapshot }
-      };
+    const exportCapture = await page.evaluate(async () => {
+      let blob = null, anchor = null;
+      const originalCreate = URL.createObjectURL;
+      const originalClick = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = value => { blob = value; return originalCreate.call(URL, value); };
+      HTMLAnchorElement.prototype.click = function() { anchor = { download: this.download, href: this.href }; };
+      try { exportGameSave(); }
+      finally {
+        URL.createObjectURL = originalCreate;
+        HTMLAnchorElement.prototype.click = originalClick;
+      }
+      if (!blob || !anchor) throw new Error("Save export did not create a downloadable Blob link");
+      return { filename: anchor.download, payload: JSON.parse(await blob.text()) };
     });
+    assert.match(exportCapture.filename, /^bruh-cases-save-\d{4}-\d{2}-\d{2}\.json$/,
+      "save export should prepare a dated JSON download");
+    assert.equal(exportCapture.payload.format, "BRUH_CASES_SAVE", "exported backup should use the BRUH save format");
+    const importFixture = {
+      expectedInventory: exportCapture.payload.state.inventory.slice(),
+      payload: exportCapture.payload
+    };
+    importFixture.payload.state.balance = 12345;
     page.once("dialog", async dialog => {
       assert.match(dialog.message(), /Импорт заменит текущий прогресс/);
       await dialog.accept();
