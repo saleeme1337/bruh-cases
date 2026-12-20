@@ -98,14 +98,14 @@ function runTradeUpContract(){
  const indexes=[...new Set([...inventorySelection])].sort((a,b)=>a-b);
  if(indexes.length!==5||indexes.some(i=>!Number.isInteger(i)||i<0||i>=state.inventory.length))return;
  const ids=indexes.map(i=>state.inventory[i]),items=ids.map(id=>catalog[id]);
- if(items.some(item=>!item||item.seasonExclusive)){bruhFeedback("Сезонные эксклюзивы защищены от контрактов обмена.","error");return}
+ if(items.some(item=>!item||item.seasonExclusive||item.contractEligible===false)){bruhFeedback("Граффити и значки — коллекционные предметы, они не участвуют в контрактах обмена.","error");return}
  const rarity=items[0].rarity,next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
  if(!next||!items.every(item=>item.rarity===rarity))return;
  const values=items.map(item=>Number(item.value));
  if(values.some(value=>!Number.isSafeInteger(value)||value<1)){bruhFeedback("В контракте обнаружена некорректная стоимость предмета.","error");return}
  const stake=values.reduce((sum,value)=>sum+value,0);
  if(!Number.isSafeInteger(stake)||stake<1){bruhFeedback("Суммарная стоимость контракта слишком велика.","error");return}
- const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&Number.isSafeInteger(x.item.value)&&x.item.value>0);
+ const pool=catalog.map((item,id)=>({item,id})).filter(x=>x.item&&x.item.rarity===next&&!x.item.seasonExclusive&&x.item.contractEligible!==false&&Number.isSafeInteger(x.item.value)&&x.item.value>0);
  if(!pool.length){bruhFeedback("Для следующей редкости пока нет доступных наград.","error");return}
  const distribution=getBalancedContractDistribution(pool,stake);
  if(!isTradeUpContractAllowed(distribution,stake)){
