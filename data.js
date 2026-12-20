@@ -75,9 +75,27 @@ cases.forEach((box,caseIndex)=>{
 cases.sort((a,b)=>a.price-b.price);
 // Target a sustainable expected return while keeping every listed item obtainable.
 function balanceCaseOdds(box){
- const values=box.drops.map(drop=>catalog[drop.id].value);
- const floor=.04,remaining=100-floor*values.length;
- const baseReturn=values.reduce((sum,value)=>sum+value*floor,0)/100;
+ if(!box||!Array.isArray(box.drops)||!box.drops.length)return;
+ if(box.collectorCase){
+  const total=box.drops.reduce((sum,drop)=>sum+Math.max(0,Number(drop.weight)||0),0);
+  if(total<=0)throw new Error("У коллекционного кейса некорректные веса");
+  box.drops.forEach(drop=>drop.weight=+(Math.max(0,Number(drop.weight)||0)*100/total).toFixed(4));
+  const correction=100-box.drops.reduce((sum,drop)=>sum+drop.weight,0);
+  box.drops[0].weight=+(box.drops[0].weight+correction).toFixed(4);
+  return;
+ }
+ const maxValueForCase=Math.max(box.price*80,box.price+5000);
+ const filtered=box.drops.filter(drop=>catalog[drop.id]&&catalog[drop.id].value<=maxValueForCase);
+ if(filtered.length>=4)box.drops=filtered;
+ const values=box.drops.map(drop=>Number(catalog[drop.id]?.value)||0);
+ if(values.some(value=>value<=0))throw new Error("В кейсе найдена некорректная стоимость предмета: "+box.name);
+ const floors=values.map(value=>{
+  const ratio=value/Math.max(1,box.price);
+  return ratio<=5?.04:ratio<=20?.02:ratio<=80?.005:.001;
+ });
+ const floorTotal=floors.reduce((sum,value)=>sum+value,0);
+ const remaining=100-floorTotal;
+ const baseReturn=values.reduce((sum,value,index)=>sum+value*floors[index],0)/100;
  const minReturn=baseReturn+remaining*Math.min(...values)/100;
  const maxReturn=baseReturn+remaining*Math.max(...values)/100;
  let target=box.price*.90;
@@ -87,7 +105,7 @@ function balanceCaseOdds(box){
  const expectedAt=alpha=>{
   const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
   const total=scores.reduce((sum,value)=>sum+value,0)||1;
-  return values.reduce((sum,value,index)=>sum+value*(floor+remaining*scores[index]/total)/100,0);
+  return values.reduce((sum,value,index)=>sum+value*(floors[index]+remaining*scores[index]/total)/100,0);
  };
  let low=-8,high=8;
  for(let iteration=0;iteration<72;iteration++){
@@ -97,11 +115,10 @@ function balanceCaseOdds(box){
  const alpha=(low+high)/2;
  const scores=values.map(value=>Math.exp(Math.max(-40,Math.min(40,-alpha*(Math.log(value)-baseLog)))));
  const total=scores.reduce((sum,value)=>sum+value,0)||1;
- box.drops.forEach((drop,index)=>drop.weight=+(floor+remaining*scores[index]/total).toFixed(4));
+ box.drops.forEach((drop,index)=>drop.weight=+(floors[index]+remaining*scores[index]/total).toFixed(4));
  const correction=100-box.drops.reduce((sum,drop)=>sum+drop.weight,0);
  box.drops[0].weight=+(box.drops[0].weight+correction).toFixed(4);
 }
-cases.forEach(balanceCaseOdds);
 /* BRUH COLLECTOR: current CS2 non-weapon collectibles */
 const collectorItems=[
  {name:"'Medium Rare' Crasswater | Guerrilla Warfare",value:5200,rarity:"legend",emoji:"🪖",category:"agent",art:"agent",agentSide:"T",faction:"Guerrilla Warfare",agentTier:"Master"},
@@ -230,4 +247,4 @@ const dopplerCase=cases.find(box=>box.name==="Допплер");
 if(!dopplerCase)throw new Error("Кейс «Допплер» не найден");
 const dopplerExisting=new Set(dopplerCase.drops.map(drop=>drop.id));
 Object.values(butterflyDopplerIds).forEach(id=>{if(!dopplerExisting.has(id))dopplerCase.drops.push({id,weight:.04})});
-balanceCaseOdds(dopplerCase);
+cases.forEach(balanceCaseOdds);
