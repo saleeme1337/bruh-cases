@@ -91,7 +91,7 @@ function balanceCaseOdds(box){
  if(values.some(value=>value<=0))throw new Error("В кейсе найдена некорректная стоимость предмета: "+box.name);
  const floors=values.map(value=>{
   const ratio=value/Math.max(1,box.price);
-  return ratio<=5?.04:ratio<=20?.02:ratio<=80?.005:.001;
+  return ratio <= 5 ? 0.04 : ratio <= 20 ? 0.02 : ratio <= 80 ? 0.005 : 0.001;
  });
  const floorTotal=floors.reduce((sum,value)=>sum+value,0);
  const remaining=100-floorTotal;
@@ -247,4 +247,5 @@ const dopplerCase=cases.find(box=>box.name==="Допплер");
 if(!dopplerCase)throw new Error("Кейс «Допплер» не найден");
 const dopplerExisting=new Set(dopplerCase.drops.map(drop=>drop.id));
 Object.values(butterflyDopplerIds).forEach(id=>{if(!dopplerExisting.has(id))dopplerCase.drops.push({id,weight:.04})});
+// Балансируем только после всех добавлений и окончательных цен каталога.
 cases.forEach(balanceCaseOdds);
