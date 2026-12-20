@@ -47,11 +47,10 @@ export default async function (input, ctx) {
     return response(user.id, oldRound, previous, true);
   }
 
-  if (profile.balance < amount) return { completed: false, reason: 'insufficient_balance', balance: profile.balance, required: amount };
-  if (!Number.isSafeInteger(Math.ceil(amount * 4.75))) throw new EndpointError('Jackpot total exceeds safe limits');
-
   await consumeRateLimit(user.id, 'jackpot_join', 20);
   await ensureAuditTriggers();
+  if (profile.balance < amount) return { completed: false, reason: 'insufficient_balance', balance: profile.balance, required: amount };
+  if (!Number.isSafeInteger(Math.ceil(amount * 4.75))) throw new EndpointError('Jackpot total exceeds safe limits');
   let round = await db.select().from(jackpotRounds)
     .where(and(eq(jackpotRounds.userId, user.id), eq(jackpotRounds.status, 'active'))).get();
   if (!round) {
