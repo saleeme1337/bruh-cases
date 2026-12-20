@@ -6,12 +6,12 @@ import vm from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(resolve(root, name), "utf8");
-const files = ["data.js", "game.js", "state.js", "ui.js", "index.html"];
+const files = ["cs2-collectibles.js", "data.js", "game.js", "state.js", "ui.js", "index.html"];
 const sources = Object.fromEntries(files.map((name) => [name, read(name)]));
 for (const [name, source] of Object.entries(sources)) if (name.endsWith(".js") || name.endsWith(".mjs")) new vm.Script(source, { filename: name });
 
 const context = vm.createContext({ window: {} });
-vm.runInContext(sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
+vm.runInContext(sources["cs2-collectibles.js"] + "\n" + sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
 const { catalog, cases } = context.__auditData;
 const game = sources["game.js"];
 const helperStart = game.indexOf("function getBalancedContractDistribution");
@@ -120,6 +120,7 @@ const loadPendingDrop = (pendingDrop) => {
     setItem: () => {}
   };
   const stateContext = vm.createContext({ window: {}, localStorage: storage, console: { warn: () => {} } });
+  vm.runInContext(sources["cs2-collectibles.js"], stateContext);
   vm.runInContext(sources["data.js"], stateContext);
   vm.runInContext(sources["state.js"] + "\nglobalThis.__loadedState = state;", stateContext);
   return stateContext.__loadedState.pendingDrop;
