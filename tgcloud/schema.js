@@ -219,3 +219,55 @@ export const inventorySales = table('bruh_inventory_sales', {
   uniqueItem: uniqueIndex('bruh_inventory_sales_request_inventory_uq').on(t.userId, t.requestId, t.inventoryId),
   byPlayer: index('bruh_inventory_sales_user_created_idx').on(t.userId, t.createdAt),
 }));
+
+
+// Server-authoritative progression counters and rolling task windows.
+export const playerProgress = table('bruh_player_progress', {
+  userId: integer('user_id').primaryKey(),
+  cases: integer('cases').notNull().default(0),
+  upgrades: integer('upgrades').notNull().default(0),
+  wins: integer('wins').notNull().default(0),
+  sales: integer('sales').notNull().default(0),
+  mythicDrops: integer('mythic_drops').notNull().default(0),
+  passXp: integer('pass_xp').notNull().default(0),
+  levelXp: integer('level_xp').notNull().default(0),
+  premiumPass: integer('premium_pass').notNull().default(0),
+  dailyDate: text('daily_date').notNull().default(''),
+  dailyOpens: integer('daily_opens').notNull().default(0),
+  dailyUpgrades: integer('daily_upgrades').notNull().default(0),
+  dailySales: integer('daily_sales').notNull().default(0),
+  weeklyKey: text('weekly_key').notNull().default(''),
+  weeklyCases: integer('weekly_cases').notNull().default(0),
+  weeklyUpgrades: integer('weekly_upgrades').notNull().default(0),
+  weeklySales: integer('weekly_sales').notNull().default(0),
+  weeklyPassRewards: integer('weekly_pass_rewards').notNull().default(0),
+  seasonEndsAt: integer('season_ends_at').notNull(),
+  seasonCases: integer('season_cases').notNull().default(0),
+  seasonUpgrades: integer('season_upgrades').notNull().default(0),
+  seasonSales: integer('season_sales').notNull().default(0),
+  updatedAt: integer('updated_at').notNull(),
+});
+
+export const playerCollection = table('bruh_player_collection', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  itemId: integer('item_id').notNull(),
+  firstSeenAt: integer('first_seen_at').notNull(),
+}, (t) => ({
+  uniqueItem: uniqueIndex('bruh_player_collection_user_item_uq').on(t.userId, t.itemId),
+  byPlayer: index('bruh_player_collection_user_idx').on(t.userId, t.firstSeenAt),
+}));
+
+export const progressClaims = table('bruh_progress_claims', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  claimKey: text('claim_key').notNull(),
+  claimType: text('claim_type').notNull(),
+  reward: integer('reward').notNull().default(0),
+  xp: integer('xp').notNull().default(0),
+  itemId: integer('item_id').notNull().default(-1),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  once: uniqueIndex('bruh_progress_claims_user_key_uq').on(t.userId, t.claimKey),
+  byPlayer: index('bruh_progress_claims_user_created_idx').on(t.userId, t.createdAt),
+}));
