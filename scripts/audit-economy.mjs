@@ -195,6 +195,15 @@ if (!sources["ui.js"].includes('contractPoolCount') || !sources["ui.js"].include
   || !sources["ui.js"].includes('contractPoolReturn') || !sources["ui.js"].includes('contractPoolStake')) {
   throw new Error("Trade-up preview values are not updated by inventory UI");
 }
+if (!sources["ui.js"].includes("function findContractSwapSuggestion(")
+  || !sources["ui.js"].includes("function applyContractSwapSuggestion(")
+  || !sources["index.html"].includes('id="contractSuggestion"')) {
+  throw new Error("Actionable trade-up replacement hints are missing");
+}
+if (!sources["ui.js"].includes("isTradeUpContractAllowed(distribution,nextStake)")
+  || !sources["ui.js"].includes("Одной заменой из текущего инвентаря")) {
+  throw new Error("Trade-up suggestions do not validate replacement affordability or explain unavailable swaps");
+}
 if (!/80–95%/.test(sources["index.html"])) throw new Error("Contract 80–95% return disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
 
