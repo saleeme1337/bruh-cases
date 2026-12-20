@@ -211,8 +211,8 @@ if (!game.includes('action==="sell"&&item.value>=10000&&!window.confirm("ДОР�
   throw new Error("High-value sale confirmations or readable line breaks are missing");
 }
 if (!sources["ui.js"].includes('format:"BRUH_CASES_SAVE"')
-  || !sources["ui.js"].includes('id="saveExportBtn"')
-  || !sources["ui.js"].includes('id="saveImportInput"')
+  || !sources["index.html"].includes('id="saveExportBtn"')
+  || !sources["index.html"].includes('id="saveImportInput"')
   || !sources["ui.js"].includes("candidate.syncUpdatedAt=Date.now()")
   || !sources["ui.js"].includes('localStorage.setItem("bruhDemoBackup",previous)')) {
   throw new Error("Save export/import or pre-import backup protection is missing");
