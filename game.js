@@ -28,6 +28,7 @@ function sellSelectedItems(){
  const indexes=[...inventorySelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&catalog[state.inventory[i]]&&!catalog[state.inventory[i]].seasonExclusive).sort((a,b)=>b-a);
  if(!indexes.length)return;
  const payoutPreview=indexes.reduce((sum,i)=>sum+Math.floor(catalog[state.inventory[i]].value),0);
+ if(!canCreditBalance(payoutPreview)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
  const valuable=indexes.map(i=>catalog[state.inventory[i]]).filter(item=>item.value>=10000);
  let confirmText="Продать "+indexes.length+" предметов за "+payoutPreview.toLocaleString("ru-RU")+" ₽?";
  if(valuable.length)confirmText+="\\n\\nВНИМАНИЕ: среди них дорогие предметы:\\n"+valuable.map(item=>item.name+" — "+item.value.toLocaleString("ru-RU")+" ₽").join("\\n")+"\\n\\nПродажа необратима. Продолжить?";
@@ -151,7 +152,7 @@ function adminChange(sign){let amount=Number(document.getElementById("adminAmoun
 
 
 /* Additional game actions extracted from index.html */
-function marketCanCredit(amount){
+function canCreditBalance(amount){
  return Number.isSafeInteger(amount)&&amount>=0&&Number.isSafeInteger(state.balance)&&state.balance<=Number.MAX_SAFE_INTEGER-amount;
 }
 
@@ -191,7 +192,7 @@ window.sellMarketListingToBot=id=>{
  if(!item||item.seasonExclusive){bruhFeedback("Этот предмет нельзя продавать.","error");return}
  const maxPrice=Math.floor(item.value*1.2),payout=marketBotOffer(item,listing.price);
  if(!Number.isSafeInteger(listing.price)||listing.price<1||listing.price>maxPrice){bruhFeedback("Этот лот превышает лимит цены. Сними его и выставь заново не дороже "+maxPrice.toLocaleString("ru-RU")+" ₽.","error");return}
- if(payout<1||!marketCanCredit(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
+ if(payout<1||!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}
  if(!window.confirm("Бот выкупит "+item.name+" за "+payout.toLocaleString("ru-RU")+" ₽ без комиссии. Максимальная выплата — 100% базовой стоимости. Подтвердить?"))return;
  state.market.listings.splice(index,1);
  state.balance+=payout;
@@ -229,7 +230,7 @@ window.selectUpgradeSource=n=>{
 
 window.selectUpgradeTarget=n=>{if(upgradeRunning||!Number.isInteger(n)||!catalog[n]||catalog[n].seasonExclusive)return;const selected=[...upgradeSourceSelection].filter(i=>Number.isInteger(i)&&i>=0&&i<state.inventory.length&&!catalog[state.inventory[i]].seasonExclusive);if(!selected.length)return;const floor=Math.max(...selected.map(i=>catalog[state.inventory[i]].value))*upgradeMultiplier;if(catalog[n].value<floor)return;document.getElementById("targetItem").value=String(n);updateChance();renderUpgradePanels()};
 
-window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
+window.sellItem=i=>{if(upgradeRunning||caseOpening||!Number.isInteger(i)||i<0||i>=state.inventory.length)return;const item=catalog[state.inventory[i]];if(!item){bruhFeedback("Предмет не найден. Обнови инвентарь.","error");return}if(item.seasonExclusive){bruhFeedback("Сезонный эксклюзив нельзя продать.","error");return}if(item.value>=10000&&!window.confirm("ДОРОГОЙ ПРЕДМЕТ\\n\\n"+item.name+"\\nСтоимость: "+item.value.toLocaleString("ru-RU")+" ₽\\nВыплата: "+Math.floor(item.value).toLocaleString("ru-RU")+" ₽\\n\\nПродажа необратима. Точно продать?"))return;inventorySelection.clear();upgradeSourceSelection.clear();const id=state.inventory.splice(i,1)[0];const payout=Math.floor(catalog[id].value);if(!canCreditBalance(payout)){bruhFeedback("Невозможно безопасно начислить выплату. Проверь баланс.","error");return}state.balance+=payout;state.stats.sales++;addSeasonProgress("sales");addPassXP(10);addWeeklyProgress("sales");addHistory("sell","Продан предмет: "+catalog[id].name,"+"+payout.toLocaleString("ru-RU")+" ₽",catalog[id].rarity);state.dailyTasks.sells=Math.min(1,(state.dailyTasks.sells||0)+1);document.getElementById("dropResult").textContent="Продано: "+catalog[id].name+" • +"+payout+" ₽";bruhFeedback("Продано · +"+payout.toLocaleString("ru-RU")+" ₽");save()};
 
 function decideDrop(action){
  if(!pendingDrop||!["keep","sell"].includes(action))return;
