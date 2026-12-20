@@ -111,3 +111,32 @@ export async function ensureProgressTriggers() {
       WHERE user_id = NEW.user_id;
     END;`);
 }
+
+
+export async function ensureProgressClaimTriggers() {
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_claim_validate
+    BEFORE INSERT ON bruh_progress_claims
+    BEGIN
+      SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM bruh_profiles WHERE user_id = NEW.user_id)
+        THEN RAISE(ABORT, 'progress_profile_missing') END;
+      SELECT CASE WHEN (SELECT balance FROM bruh_profiles WHERE user_id = NEW.user_id) > 9007199254740991 - NEW.reward
+        THEN RAISE(ABORT, 'progress_balance_overflow') END;
+    END;`);
+  await db.run(`CREATE TRIGGER IF NOT EXISTS bruh_progress_claim_apply
+    AFTER INSERT ON bruh_progress_claims
+    BEGIN
+      UPDATE bruh_profiles SET balance = balance + NEW.reward, updated_at = NEW.created_at
+      WHERE user_id = NEW.user_id;
+      UPDATE bruh_player_progress SET
+        pass_xp = MIN(5000, pass_xp + NEW.xp),
+        level_xp = MIN(49500, level_xp + NEW.xp),
+        weekly_pass_rewards = CASE WHEN NEW.claim_type = 'battlepass' AND weekly_key = date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') THEN weekly_pass_rewards + 1
+          WHEN NEW.claim_type = 'battlepass' THEN 1 ELSE weekly_pass_rewards END,
+        weekly_key = CASE WHEN NEW.claim_type = 'battlepass' THEN date('now','-' || ((cast(strftime('%w','now') as integer)+6)%7) || ' days') ELSE weekly_key END,
+        updated_at = NEW.created_at
+      WHERE user_id = NEW.user_id;
+      INSERT INTO bruh_inventory (user_id, item_id, opening_id, created_at)
+      SELECT NEW.user_id, NEW.item_id, -2000000000 - NEW.id, NEW.created_at
+      WHERE NEW.item_id >= 0;
+    END;`);
+}
