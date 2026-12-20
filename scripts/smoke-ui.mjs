@@ -94,7 +94,7 @@ try {
       return viable;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 5);
     const contractCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
@@ -159,7 +159,7 @@ try {
     });
     assert.ok(swapScenario, "catalog should contain a blocked contract that becomes valid after one owned-item swap");
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 6);
     const swapCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
@@ -206,7 +206,7 @@ try {
       return chosen;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 26);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 1);
     const balanceBeforeCancel = await page.evaluate(() => state.balance);
