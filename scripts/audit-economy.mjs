@@ -46,7 +46,7 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   }
 }
 if (!/distribution\.expectedValue<stake\*\.80/.test(game)) throw new Error("80% contract guard missing");
-if (!/returns at least 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
+if (!/не менее 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
 
 console.log(JSON.stringify({
