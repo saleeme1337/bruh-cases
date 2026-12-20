@@ -42,14 +42,18 @@ try {
     }
 
     await page.evaluate(() => {
-      const rareItems = catalog.map((item, id) => ({ item, id }))
-        .filter(({ item }) => item.rarity === "rare" && !item.seasonExclusive)
-        .sort((a, b) => b.item.value - a.item.value)
-        .slice(0, 5)
-        .map(({ id }) => id);
-      if (rareItems.length !== 5) throw new Error("Not enough rare items for trade-up preview test");
+      const transitions = [{ source: "rare", target: "epic" }, { source: "epic", target: "legend" }, { source: "legend", target: "mythic" }];
+      const viable = transitions.map(({ source, target }) => {
+        const sourceItems = catalog.map((item, id) => ({ item, id }))
+          .filter(({ item }) => item.rarity === source && !item.seasonExclusive && Number.isSafeInteger(item.value))
+          .sort((a, b) => b.item.value - a.item.value);
+        const targetMin = Math.min(...catalog.filter(item => item.rarity === target && !item.seasonExclusive).map(item => item.value));
+        return sourceItems[0] && Number.isFinite(targetMin) && sourceItems[0].item.value * 5 * .95 >= targetMin
+          ? { id: sourceItems[0].id, source } : null;
+      }).filter(Boolean);
+      if (!viable.length) throw new Error("No viable rarity transition for trade-up preview test");
       const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
-      saved.inventory = rareItems;
+      saved.inventory = Array(5).fill(viable[0].id);
       saved.pendingDrop = null;
       localStorage.setItem("bruhDemo", JSON.stringify(saved));
     });
