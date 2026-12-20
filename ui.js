@@ -811,7 +811,18 @@ document.getElementById("upgradeSourceSort").addEventListener("change",()=>{upgr
 document.getElementById("upgradeTargetSearch").addEventListener("input",()=>{upgradeTargetPage=0;document.getElementById("targetItem").innerHTML='<option value="">Сначала выбери цель</option>';updateChance()});
 document.getElementById("upgradeTargetRarity").addEventListener("change",()=>{upgradeTargetPage=0;document.getElementById("targetItem").innerHTML='<option value="">Сначала выбери цель</option>';updateChance()});
 document.getElementById("upgradeTargetSort").addEventListener("change",()=>{upgradeTargetPage=0;renderUpgradePanels()});
-document.getElementById("upgradeInsurance").addEventListener("change",()=>{updateChance()});
+document.getElementById("upgradeInsurance").addEventListener("change",()=>{
+ updateChance();
+ const checkbox=document.getElementById("upgradeInsurance"),hint=document.getElementById("upgradeInsuranceHint");
+ if(!checkbox.checked)return;
+ const selected=[...upgradeSourceSelection],index=selected.length===1?selected[0]:-1;
+ const source=index>=0?catalog[state.inventory[index]]:null,targetId=Number(document.getElementById("targetItem").value),target=Number.isInteger(targetId)?catalog[targetId]:null;
+ const chance=source&&target?getUpgradeChance(index,targetId):null;
+ if(source&&target&&chance!==null){
+  const fee=Math.ceil(source.value*.15*(1-chance/100)*1.10);
+  hint.textContent="Премия "+fee.toLocaleString("ru-RU")+" ₽ за попытку. При проигрыше 15% шанс вернуть исходный предмет; премия списывается при любом исходе.";
+ }
+});
 
 
 
