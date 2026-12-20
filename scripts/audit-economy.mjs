@@ -108,21 +108,30 @@ if (/value<=cap/.test(game) || /value<=cap/.test(sources["ui.js"])) throw new Er
 if (!game.includes("distribution.expectedValue<=stake*.95")) throw new Error("Trade-up upper expected-return guard missing");
 if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
 if (!sources["ui.js"].includes('modal.classList.add("show","revealed");modal.setAttribute("aria-hidden","false")')) throw new Error("Recovered case reward modal is not made visible");
+const validContract = (expectedValue, minValue = 500, maxValue = 1500, weights = [100]) => ({ weights, expectedValue, minValue, maxValue });
 if (contract.isTradeUpContractAllowed(null, 1000)
-  || contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 799 }, 1000)
-  || !contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 800 }, 1000)
-  || !contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 950 }, 1000)
-  || contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 951 }, 1000)
-  || contract.isTradeUpContractAllowed({ weights: [90], expectedValue: 900 }, 1000)
-  || !contract.isTradeUpContractAllowed({ weights: [50, 50], expectedValue: 900 }, 1000)
-  || contract.isTradeUpContractAllowed({ weights: [100, -1], expectedValue: 900 }, 1000)) throw new Error("Trade-up 80–95% return band/weight validation failed");
+  || contract.isTradeUpContractAllowed(validContract(799), 1000)
+  || !contract.isTradeUpContractAllowed(validContract(800), 1000)
+  || !contract.isTradeUpContractAllowed(validContract(950), 1000)
+  || contract.isTradeUpContractAllowed(validContract(951), 1000)
+  || contract.isTradeUpContractAllowed(validContract(900, 950, 1000), 1000)
+  || !contract.isTradeUpContractAllowed(validContract(900, 500, 1500, [50, 50]), 1000)
+  || contract.isTradeUpContractAllowed(validContract(900, 500, 1500, [100, -1]), 1000)
+  || contract.isTradeUpContractAllowed(validContract(900, 1000, 500), 1000)
+  || contract.getBalancedContractDistribution([{ item: { value: 10.5 } }], 1000) !== null
+  || contract.pickBalancedContractDrop([{ item: { value: 100 } }], 1000, { weights: [100], expectedValue: 900, minValue: 100, maxValue: 100 }) !== null) {
+  throw new Error("Trade-up 80–95% return band/input validation failed");
+}
 if (!game.includes("if(!window.confirm(confirmText))return;")) throw new Error("Irreversible trade-up confirmation missing");
 if (!sources["index.html"].includes('id="contractPoolCount"') || !sources["index.html"].includes('id="contractPoolRange"')
   || !sources["index.html"].includes('id="contractPoolReturn"') || !sources["index.html"].includes('id="contractPoolStake"')) {
   throw new Error("Trade-up preview panel is incomplete");
 }
-if (!sources["index.html"].includes('id="contractPoolItems"') || !sources["ui.js"].includes('distribution.weights[index].toFixed(2)')) {
-  throw new Error("Trade-up reward odds list is missing");
+if (!sources["index.html"].includes('id="contractPoolItems"') || !sources["ui.js"].includes('weight.toFixed(3)')) {
+  throw new Error("Trade-up precise reward odds list is missing");
+}
+if (!sources["index.html"].includes('id="contractPoolBreakEven"') || !sources["ui.js"].includes('breakEvenPct.toFixed(3)')) {
+  throw new Error("Trade-up break-even probability preview is missing");
 }
 if (!sources["ui.js"].includes('contractPoolCount') || !sources["ui.js"].includes('contractPoolRange')
   || !sources["ui.js"].includes('contractPoolReturn') || !sources["ui.js"].includes('contractPoolStake')) {
