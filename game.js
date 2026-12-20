@@ -98,7 +98,8 @@ function runTradeUpContract(){
  const indexes=[...new Set([...inventorySelection])].sort((a,b)=>a-b);
  if(indexes.length!==5||indexes.some(i=>!Number.isInteger(i)||i<0||i>=state.inventory.length))return;
  const ids=indexes.map(i=>state.inventory[i]),items=ids.map(id=>catalog[id]);
- if(items.some(item=>!item||item.seasonExclusive||item.contractEligible===false)){bruhFeedback("Граффити и значки — коллекционные предметы, они не участвуют в контрактах обмена.","error");return}
+ if(items.some(item=>!item||item.seasonExclusive)){bruhFeedback("Сезонные эксклюзивы защищены от контрактов обмена.","error");return}
+ if(items.some(item=>item.contractEligible===false)){bruhFeedback("Граффити и значки — коллекционные предметы, они не участвуют в контрактах обмена.","error");return}
  const rarity=items[0].rarity,next={rare:"epic",epic:"legend",legend:"mythic"}[rarity];
  if(!next||!items.every(item=>item.rarity===rarity))return;
  const values=items.map(item=>Number(item.value));
