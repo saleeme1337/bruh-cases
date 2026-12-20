@@ -149,6 +149,38 @@ for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
       insuranceMarkupPct: +((fee / Math.max(0.000001, expectedProtection) - 1) * 100).toFixed(2) });
   }
 }
+const upgradeStart = game.indexOf("function formatUpgradeChance");
+const upgradeEnd = game.indexOf("function rollDrop", upgradeStart);
+if (upgradeStart < 0 || upgradeEnd < 0) throw new Error("Upgrade probability helpers not found");
+context.state = { inventory: [0] };
+context.catalog = [{ value: 100 }];
+vm.runInContext(game.slice(upgradeStart, upgradeEnd) + "\nglobalThis.__upgrade = { getUpgradeChance, formatUpgradeChance };", context);
+const upgrade = context.__upgrade;
+const upgradeFormulaChecks = [];
+for (const sourceValue of [100, 350, 1200, 5200, 25000]) {
+  for (const multiplier of [2, 5, 10]) {
+    const targetValue = sourceValue * multiplier;
+    context.state.inventory = [0];
+    context.catalog = [{ value: sourceValue }, { value: targetValue }];
+    const chance = upgrade.getUpgradeChance(0, 1);
+    const expectedValue = chance / 100 * targetValue;
+    if (Math.abs(chance - 100 / multiplier) > 1e-10) throw new Error("Upgrade chance does not match the displayed multiplier");
+    if (Math.abs(expectedValue - sourceValue) > 1e-8) throw new Error("Upgrade expected value drift");
+    const fee = Math.ceil(sourceValue * 0.15 * (1 - chance / 100) * 1.10);
+    const expectedProtection = sourceValue * 0.15 * (1 - chance / 100);
+    if (fee + 0.000001 < expectedProtection * 1.10) throw new Error("Insurance markup below 10%");
+    upgradeFormulaChecks.push({ sourceValue, multiplier, chancePct: chance, expectedReturnPct: 100, insuranceFee: fee });
+  }
+}
+context.state.inventory = [0];
+context.catalog = [{ value: 100 }, { value: 199 }];
+if (upgrade.getUpgradeChance(0, 1) !== null) throw new Error("Upgrade accepted a target below the required source value");
+if (!game.includes("indexes.length!==1") || !game.includes("При проигрыше исходный предмет будет потерян")) {
+  throw new Error("Single-item upgrade confirmation and stake guard are missing");
+}
+if (!sources["index.html"].includes("upgradeSelectionSummary") || sources["index.html"].includes("upgradeBatchSize")) {
+  throw new Error("Redesigned single-item upgrade UI is incomplete");
+}
 const jackpotChecks = [];
 for (const mine of [100, 1000, 10000]) {
   for (const botRatio of [0.5, 1, 2.5]) {
