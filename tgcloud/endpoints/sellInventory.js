@@ -97,9 +97,15 @@ export default async function (input, ctx) {
   } catch (error) {
     const replay = await previousSale(user.id, requestId);
     if (replay.length) return saleResult(user.id, assertSameSale(replay, inventoryIds), true);
-    const stillOwned = await db.select().from(inventoryItems)
-      .where(and(eq(inventoryItems.id, inventoryIds[0]), eq(inventoryItems.userId, user.id))).get();
-    if (!stillOwned) return { completed: false, reason: 'source_not_owned' };
+    const freshProfile = await db.select().from(profiles).where(eq(profiles.userId, user.id)).get();
+    if (freshProfile && freshProfile.balance > Number.MAX_SAFE_INTEGER - totalPayout) {
+      return { completed: false, reason: 'balance_limit', balance: freshProfile.balance, payout: totalPayout };
+    }
+    for (const inventoryId of inventoryIds) {
+      const stillOwned = await db.select().from(inventoryItems)
+        .where(and(eq(inventoryItems.id, inventoryId), eq(inventoryItems.userId, user.id))).get();
+      if (!stillOwned) return { completed: false, reason: 'source_not_owned', inventoryId };
+    }
     throw error;
   }
 
