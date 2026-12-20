@@ -2048,14 +2048,19 @@ body.case-open-view .mobile-dock{display:none!important}
 <script src="./game.js"></script>
 <script src="./ui.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded",()=>{
- if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
- syncAchievements();
- syncPlayerLevelRewards();
- try{localStorage.setItem("bruhDemo",JSON.stringify(state))}catch(e){}
- render();
- (()=>{const el=document.getElementById("heroGreeting");if(!el)return;const user=window.Telegram?.WebApp?.initDataUnsafe?.user;const first=(user?.first_name||"").trim();el.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋";})();
-},{once:true});
+(()=>{
+ const init=()=>{
+  if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
+  syncAchievements();
+  syncPlayerLevelRewards();
+  try{localStorage.setItem("bruhDemo",JSON.stringify(state))}catch(e){}
+  render();
+  const el=document.getElementById("heroGreeting");
+  if(el){const user=window.Telegram?.WebApp?.initDataUnsafe?.user,first=(user?.first_name||"").trim();el.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋"}
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+ else init();
+})();
 </script>
 
 
