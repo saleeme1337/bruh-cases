@@ -436,11 +436,18 @@ function seasonSkinArt(item){
 }
 
 function collectorItemArt(item){
+ if(item.category==="agent" && Number.isInteger(item.agentArtIndex)){const col=item.agentArtIndex%8,row=Math.floor(item.agentArtIndex/8);return '<div class="item-art collector-art collector-agent-portrait" style="background-image:url(assets/agents/agent-roster.svg);background-size:800% 800%;background-position:'+((col/7)*100)+'% '+((row/7)*100)+'%"><strong>'+(item.agentSide==="CT"?"CT":"T")+'</strong><small>'+escapeHTML(item.faction||"")+'</small><i>'+escapeHTML(item.agentTier||"")+'</i></div>';}
  if(item.category==="agent"){
-  const initials=item.name.replace(/\\s*\\|.*$/,"").replace(/['’]/g,"").split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
-  const seed=Array.from(item.name).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),hue=seed%360;
-  const side=item.agentSide==="CT"?"COUNTER-TERRORIST":"TERRORIST";
-  return '<div class="item-art collector-art collector-agent-portrait" style="--agent-hue:'+hue+'"><div class="agent-portrait-grid"></div><div class="agent-portrait-silhouette">◉</div><strong>'+initials+'</strong><small>'+side+'</small><i>'+item.agentTier+'</i></div>';
+  const seed=Array.from(item.name||"AGENT").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
+  const hue=seed%360,skin=["#d9a17c","#edbd98","#a96f50","#e4b18d","#79513e"][seed%5],hair=["#20232c","#49352d","#b7a18a","#17191f","#704a32"][Math.floor(seed/5)%5],gear=["#263b4b","#4b3b31","#263d34","#343747","#5a4433"][Math.floor(seed/11)%5];
+  const side=item.agentSide==="CT"?"CT":"T",tier=String(item.agentTier||"AGENT").toUpperCase();
+  const mask=seed%4===0,helmet=seed%3!==0,goggles=seed%5===0,beard=seed%4===1;
+  const face=mask?'<path d="M66 103 Q90 115 114 103 L110 139 Q90 154 70 139Z" fill="#17212b" stroke="#718493" stroke-width="2"/><path d="M73 119 L107 119" stroke="#9eabb6" stroke-width="3"/>':'<path d="M70 105 Q90 114 110 105 L106 143 Q90 157 74 143Z" fill="'+skin+'"/>';
+  const headgear=helmet?'<path d="M57 83 Q58 35 90 34 Q124 35 123 83 L113 91 L67 91Z" fill="'+gear+'" stroke="#8fa3b4" stroke-width="3"/><path d="M57 78 Q90 67 123 78" stroke="#b8c7d0" stroke-width="4"/>':'<path d="M61 70 Q90 21 119 70 L113 86 L67 86Z" fill="'+hair+'"/>';
+  const beardShape=beard?'<path d="M72 137 Q90 157 108 137 L103 153 Q90 166 77 153Z" fill="'+hair+'"/>':'';
+  const glasses=goggles?'<rect x="69" y="91" width="18" height="10" rx="4" fill="#111923" stroke="#9db6c6"/><rect x="93" y="91" width="18" height="10" rx="4" fill="#111923" stroke="#9db6c6"/><path d="M87 95 H93" stroke="#9db6c6" stroke-width="2"/>':'';
+  const faction=escapeHTML(item.faction||"SPECIAL UNIT"),name=escapeHTML(item.name||"AGENT");
+  return '<div class="item-art collector-art collector-agent-portrait" style="--agent-hue:'+hue+'"><svg viewBox="0 0 180 220" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+seed+'" x2="0" y2="1"><stop stop-color="hsl('+hue+' 65% 38%)"/><stop offset="1" stop-color="#101722"/></linearGradient><radialGradient id="gl'+seed+'"><stop stop-color="hsl('+hue+' 90% 68%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl('+hue+' 90% 40%)" stop-opacity="0"/></radialGradient></defs><rect width="180" height="220" fill="url(#ag'+seed+')"/><circle cx="90" cy="85" r="95" fill="url(#gl'+seed+')"/><path d="M20 220 Q25 163 62 151 L90 143 L118 151 Q155 163 160 220Z" fill="'+gear+'" stroke="#8798a6" stroke-width="2"/><path d="M65 150 L90 171 L115 150 L123 220 H57Z" fill="#17232e"/><path d="M79 139 H101 V163 Q90 174 79 163Z" fill="'+skin+'"/><path d="M64 83 Q64 55 90 53 Q116 55 116 83 V113 Q116 142 90 148 Q64 142 64 113Z" fill="'+skin+'" stroke="#3a2b27" stroke-width="2"/><path d="M65 99 Q73 91 83 98 M97 98 Q107 91 115 99" stroke="#28252a" stroke-width="4" fill="none"/><path d="M86 117 L90 120 L94 117" stroke="#754b3c" stroke-width="2" fill="none"/>'+face+beardShape+headgear+glasses+'<path d="M30 183 L56 163 M150 183 L124 163" stroke="#b8c6cf" stroke-opacity=".35" stroke-width="3"/><path d="M0 193 H180" stroke="hsl('+hue+' 90% 75%)" stroke-opacity=".6" stroke-width="2"/></svg><strong>'+side+'</strong><small>'+faction+'</small><i>'+tier+'</i></div>';
  }
  const palettes={graffiti:["#ff6bd6","#3c174a"],pin:["#f6d477","#4b3515"],music:["#a88cff","#211b4b"]},p=palettes[item.category]||palettes.pin;
  const symbol={smile:"☻",skull:"☠",dragon:"♨",gold:"★",ice:"❄",crown:"♛",night:"♫",round:"◖",anthem:"♪"}[item.art]||item.emoji;

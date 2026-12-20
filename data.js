@@ -200,9 +200,9 @@ const cs2AgentCatalog=[
  ["Special Agent Ava","CT","FBI","Master"]
 ];
 const agentTierData={Master:{value:5200,rarity:"legend"},Superior:{value:2400,rarity:"epic"},Exceptional:{value:1100,rarity:"uncommon"},Distinguished:{value:600,rarity:"common"}};
-collectorItems.slice(0,3).forEach((item,i)=>{const [name,side,faction,tier]=cs2AgentCatalog[i];const data=agentTierData[tier];Object.assign(item,{name:name+" | "+faction,value:data.value,rarity:data.rarity,category:"agent",art:"agent",agentSide:side,faction,agentTier:tier});});
+collectorItems.slice(0,3).forEach((item,i)=>{const [name,side,faction,tier]=cs2AgentCatalog[i];const data=agentTierData[tier];Object.assign(item,{name:name+" | "+faction,value:data.value,rarity:data.rarity,category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:i,image:"assets/agents/agent-roster.svg"});});
 const collectorItemIds=collectorItems.map(item=>{const id=catalog.length;catalog.push({...item,image:"",collectorItem:true});return id;});
-cs2AgentCatalog.slice(3).forEach(([name,side,faction,tier])=>{const data=agentTierData[tier];const id=catalog.length;catalog.push({name:name+" | "+faction,value:data.value,rarity:data.rarity,emoji:"🪖",category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,image:"",collectorItem:true});collectorItemIds.push(id);});
+cs2AgentCatalog.slice(3).forEach(([name,side,faction,tier],index)=>{const data=agentTierData[tier];const id=catalog.length;catalog.push({name:name+" | "+faction,value:data.value,rarity:data.rarity,emoji:"🪖",category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:index+3,image:"assets/agents/agent-roster.svg",collectorItem:true});collectorItemIds.push(id);});
 cases.push({name:"Коллекционер BRUH",price:1320,emoji:"🎒",collectorCase:true,drops:collectorItemIds.map(id=>{const item=catalog[id];return {id,weight:item.category==="agent"?({Master:.6,Superior:1.5,Exceptional:4,Distinguished:9}[item.agentTier]||1):({graffiti:8,pin:5,music:1.5}[item.category]||1)}})});
 balanceCaseOdds(cases[cases.length-1]);
 
