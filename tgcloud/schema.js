@@ -11,6 +11,7 @@ export const profiles = table('bruh_profiles', {
   firstName: text('first_name'),
   balance: integer('balance').notNull().default(500),
   lastDaily: text('last_daily'),
+  jackpotDifficulty: text('jackpot_difficulty').notNull().default('normal'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
 });
