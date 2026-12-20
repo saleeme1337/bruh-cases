@@ -660,6 +660,11 @@ document.getElementById("jackpotBet").addEventListener("input",renderJackpot);do
 document.getElementById("jackpotSpin").onclick=async()=>{const es=state.jackpot.entries;if(jackpotSpinning||!es.some(e=>e.name==="Ты")){document.getElementById("jackpotResult").textContent="Сначала внеси ₽ в банк.";return}const round=drawJackpotWinner(jackpotPool());if(!round){document.getElementById("jackpotResult").textContent="Не удалось проверить банк. Обнови страницу и попробуй снова.";return}const {winner:w,total,center}=round,wheel=document.getElementById("jackpotWheel");jackpotSpinning=true;renderJackpot();wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;wheel.style.transition="transform 6.4s cubic-bezier(.08,.72,.08,1)";wheel.style.transform="rotate("+(360*7-center)+"deg)";document.getElementById("jackpotResult").textContent="🎰 Рулетка вращается...";await new Promise(resolve=>setTimeout(resolve,6600));const mine=es.filter(e=>e.name==="Ты").reduce((s,e)=>s+e.amount,0);document.getElementById("jackpotResult").textContent=settleJackpotRound(w,total,mine)};
 document.getElementById("adminGive").onclick=()=>adminChange(1);document.getElementById("adminTake").onclick=()=>adminChange(-1);
 
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
-save();
-const heroGreeting=document.getElementById("heroGreeting");if(heroGreeting){const user=window.Telegram?.WebApp?.initDataUnsafe?.user,first=(user?.first_name||"").trim();heroGreeting.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋"}
+const initializeBruhApp=async()=>{
+ if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0b0d12");Telegram.WebApp.setBackgroundColor("#0b0d12");Telegram.WebApp.enableClosingConfirmation()}catch(e){}}
+ const cloudResult=await(window.bruhCloudSyncReady||Promise.resolve({available:false}));
+ if(cloudResult?.reloadRequired){window.location.reload();return}
+ save();
+ const heroGreeting=document.getElementById("heroGreeting");if(heroGreeting){const user=window.Telegram?.WebApp?.initDataUnsafe?.user,first=(user?.first_name||"").trim();heroGreeting.textContent=first?("ПРИВЕТ, "+first.toLocaleUpperCase("ru-RU")+"! 👋"):"РАДЫ ТЕБЯ ВИДЕТЬ 👋"}
+};
+initializeBruhApp().catch(error=>{console.warn("Ошибка запуска BRUH CASES",error);save()});
