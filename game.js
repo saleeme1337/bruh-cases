@@ -377,7 +377,7 @@ window.openCase=(i,quick=false)=>withLock(async()=>{
   }
   awarded=true;finishCaseModal(id,i);
  }catch(error){
-  if(charged&&!awarded)state.balance+=selected.price;save();
+  if(charged&&!awarded){state.balance+=selected.price;pendingDrop=null;state.pendingDrop=null;}save();
   document.getElementById("dropResult").textContent="Не удалось открыть кейс. Монеты возвращены. Попробуй ещё раз.";
   console.error("Ошибка открытия кейса:",error);
   const modal=document.getElementById("caseModal");document.getElementById("caseOpeningStage").classList.remove("is-revealing","is-complete");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");
