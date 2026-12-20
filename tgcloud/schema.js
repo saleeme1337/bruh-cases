@@ -202,3 +202,20 @@ export const adminRoles = table('bruh_admin_roles', {
   assignedBy: integer('assigned_by').notNull(),
   createdAt: integer('created_at').notNull(),
 });
+
+
+// One atomic sale statement may contain multiple item rows under one request key.
+export const inventorySales = table('bruh_inventory_sales', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull(),
+  requestId: text('request_id').notNull(),
+  sequence: integer('sequence').notNull(),
+  inventoryId: integer('inventory_id').notNull(),
+  itemId: integer('item_id').notNull(),
+  payout: integer('payout').notNull(),
+  createdAt: integer('created_at').notNull(),
+}, (t) => ({
+  requestSequence: uniqueIndex('bruh_inventory_sales_request_sequence_uq').on(t.userId, t.requestId, t.sequence),
+  uniqueItem: uniqueIndex('bruh_inventory_sales_request_inventory_uq').on(t.userId, t.requestId, t.inventoryId),
+  byPlayer: index('bruh_inventory_sales_user_created_idx').on(t.userId, t.createdAt),
+}));
