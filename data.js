@@ -209,9 +209,9 @@ const pinCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="pin");
 const musicCollectorIds=collectorItemIds.filter(id=>catalog[id].category==="music");
 cases.push({name:"Коллекция агентов",price:1320,emoji:"🎒",collectorCase:true,drops:agentCollectorIds.map(id=>{const item=catalog[id];return {id,weight:({Master:.6,Superior:1.5,Exceptional:4,Distinguished:9}[item.agentTier]||1)}})});
 const addCollectibleCase=(name,price,emoji,ids,weights)=>cases.push({name,price,emoji,collectorCase:true,collectibleCase:true,drops:ids.map((id,index)=>({id,weight:weights[index]}))});
-addCollectibleCase("Граффити",500,"🎨",graffitiCollectorIds,[70,25,5]);
-addCollectibleCase("Значки",800,"🏅",pinCollectorIds,[70,25,5]);
-addCollectibleCase("Музыкальные наборы",3500,"🎵",musicCollectorIds,[70,25,5]);
+addCollectibleCase("Граффити",550,"🎨",graffitiCollectorIds,[70,25,5]);
+addCollectibleCase("Значки",850,"🏅",pinCollectorIds,[70,25,5]);
+addCollectibleCase("Музыкальные наборы",3800,"🎵",musicCollectorIds,[70,25,5]);
 cases.slice(-4).forEach(balanceCaseOdds);
 
 
