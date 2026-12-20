@@ -166,6 +166,19 @@ function renderMarket(){
  renderBruhPriceRegister();
 }
 
+let bruhCalendarRefreshTimer=null;
+function scheduleBruhCalendarRefresh(){
+ if(bruhCalendarRefreshTimer!==null)return;
+ const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
+ bruhCalendarRefreshTimer=setTimeout(()=>{
+  bruhCalendarRefreshTimer=null;
+  render();
+ },Math.max(1000,nextMidnight.getTime()-now.getTime()));
+}
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)render();
+});
+
 function render(){
  ensureDailyTasksCurrent();
  const catalogCountTag=document.getElementById("catalogCountTag"),caseCountTag=document.getElementById("caseCountTag");if(catalogCountTag)catalogCountTag.textContent="✦ "+catalog.length+" предметов";if(caseCountTag)caseCountTag.textContent="◈ "+cases.length+" кейсов";
@@ -192,6 +205,7 @@ function render(){
 
  document.getElementById("refCode").textContent="BRUH"+String((window.Telegram?.WebApp?.initDataUnsafe?.user?.id)||"PLAYER").slice(-6);
  updateChance();
+ scheduleBruhCalendarRefresh();
 }
 
 function renderUpgradeHistory(){
