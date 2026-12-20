@@ -40,6 +40,16 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
     const distribution = contract.getBalancedContractDistribution(pool, stake);
     const allowed = contract.isTradeUpContractAllowed(distribution, stake);
     if (allowed !== (!!distribution && distribution.expectedValue >= stake * 0.80)) throw new Error("Contract eligibility helper returned an inconsistent result");
+    if (distribution) {
+      const weightTotal = distribution.weights.reduce((sum, weight) => sum + weight, 0);
+      if (distribution.weights.length !== pool.length || distribution.weights.some((weight) => !Number.isFinite(weight) || weight < 0)
+        || Math.abs(weightTotal - 100) > 0.001) throw new Error("Contract probability weights are invalid");
+      if (distribution.minValue !== Math.min(...pool.map((entry) => entry.item.value))
+        || distribution.maxValue !== Math.max(...pool.map((entry) => entry.item.value))) throw new Error("Contract payout range is inaccurate");
+      if (distribution.expectedValue < distribution.minValue - 0.001 || distribution.expectedValue > distribution.maxValue + 0.001) {
+        throw new Error("Contract expected return is outside the possible payout range");
+      }
+    }
     contractChecks.push({ sourceRarity, stake, candidates: pool.length,
       expectedReturnPct: distribution ? +(distribution.expectedValue / stake * 100).toFixed(2) : null,
       allowed });
@@ -96,7 +106,21 @@ if (!sources["ui.js"].includes('sellDropBtn").disabled=!!item.seasonExclusive'))
 if (!/isTradeUpContractAllowed\(distribution,stake\)/.test(sources["ui.js"])) throw new Error("Trade-up guard helper is not used by UI");
 if (!/drops\.some\(drop=>drop&&drop\.id===savedPendingDrop\.id\)/.test(sources["state.js"])) throw new Error("Pending case reward is not checked against its case pool");
 if (!sources["ui.js"].includes('modal.classList.add("show","revealed");modal.setAttribute("aria-hidden","false")')) throw new Error("Recovered case reward modal is not made visible");
-if (contract.isTradeUpContractAllowed(null, 1000) || contract.isTradeUpContractAllowed({ expectedValue: 799 }, 1000) || !contract.isTradeUpContractAllowed({ expectedValue: 800 }, 1000)) throw new Error("Trade-up 80% boundary test failed");
+if (contract.isTradeUpContractAllowed(null, 1000)
+  || contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 799 }, 1000)
+  || !contract.isTradeUpContractAllowed({ weights: [100], expectedValue: 800 }, 1000)
+  || contract.isTradeUpContractAllowed({ weights: [90], expectedValue: 900 }, 1000)
+  || contract.isTradeUpContractAllowed({ weights: [50, 50], expectedValue: 900 }, 1000)
+  || contract.isTradeUpContractAllowed({ weights: [100, -1], expectedValue: 900 }, 1000)) throw new Error("Trade-up eligibility boundary/weight validation failed");
+if (!/window\\.confirm\\(confirmText\\)/.test(game)) throw new Error("Irreversible trade-up confirmation missing");
+if (!sources["index.html"].includes('id="contractPoolCount"') || !sources["index.html"].includes('id="contractPoolRange"')
+  || !sources["index.html"].includes('id="contractPoolReturn"') || !sources["index.html"].includes('id="contractPoolStake"')) {
+  throw new Error("Trade-up preview panel is incomplete");
+}
+if (!sources["ui.js"].includes('contractPoolCount') || !sources["ui.js"].includes('contractPoolRange')
+  || !sources["ui.js"].includes('contractPoolReturn') || !sources["ui.js"].includes('contractPoolStake')) {
+  throw new Error("Trade-up preview values are not updated by inventory UI");
+}
 if (!/не менее 80%/i.test(sources["index.html"])) throw new Error("Contract UI disclosure missing");
 if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight\}%/.test(sources["ui.js"])) throw new Error("Drop odds still appear in case UI");
 
