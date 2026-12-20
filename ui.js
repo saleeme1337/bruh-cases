@@ -137,14 +137,15 @@ function updateInventoryActions(){
  const pool=next?catalog.filter(x=>x.rarity===next&&!x.seasonExclusive&&x.value<=cap):[];
  const eligible=same&&count===5&&!!next&&pool.length>0;
  const distribution=eligible?getBalancedContractDistribution(pool,stake):null;
+ const contractAllowed=eligible&&isTradeUpContractAllowed(distribution,stake);
  const minimum=next?Math.min(...catalog.filter(x=>x.rarity===next&&!x.seasonExclusive).map(x=>x.value)):0;
  const countEl=document.getElementById("contractCount"),fill=document.getElementById("contractProgressFill"),infoEl=document.getElementById("contractInfo"),btn=document.getElementById("contractBtn");
  if(countEl)countEl.textContent=count+" / 5";
  if(fill)fill.style.width=Math.min(100,count/5*100)+"%";
  const expected=distribution?Math.round(distribution.expectedValue):0,returnPct=distribution?distribution.expectedValue/Math.max(1,stake)*100:0;
  const expectedText=distribution?"Ожидаемый возврат ~"+expected.toLocaleString("ru-RU")+" ₽ ("+returnPct.toFixed(1).replace(".",",")+"%). Диапазон: "+Math.floor(distribution.minValue).toLocaleString("ru-RU")+"–"+Math.floor(distribution.maxValue).toLocaleString("ru-RU")+" ₽.":"";
- if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Суммарная стоимость слишком мала. Нужно минимум "+Math.ceil(minimum/.95).toLocaleString("ru-RU")+" ₽.":distribution?"Пул ограничен "+cap.toLocaleString("ru-RU")+" ₽ (95% ставки). "+expectedText:"Не удалось рассчитать вероятность результата.";
- if(btn)btn.disabled=!eligible||!distribution||caseOpening||upgradeRunning;
+ if(infoEl)infoEl.textContent=count===0?"Выбери 5 предметов одной редкости в инвентаре.":!same?"Для контракта нужны предметы одной редкости.":count!==5?"Выбрано "+count+". Нужно ровно 5 предметов "+rarities[0].toUpperCase()+".":!next?"Для этой редкости пока нет следующего уровня.":!pool.length?"Суммарная стоимость слишком мала. Нужно минимум "+Math.ceil(minimum/.95).toLocaleString("ru-RU")+" ₽.":!distribution?"Не удалось рассчитать вероятность результата.":!contractAllowed?"Контракт недоступен: ожидаемый возврат ниже 80% ставки. "+expectedText:"Пул ограничен "+cap.toLocaleString("ru-RU")+" ₽ (95% ставки). "+expectedText;
+ if(btn)btn.disabled=!contractAllowed||caseOpening||upgradeRunning;
 }
 
 function renderBruhPriceRegister(){
