@@ -17,7 +17,24 @@ function addSeasonProgress(id,n=1){const q=eventQuestDefs.find(x=>x.id===id);if(
 
 function addWeeklyProgress(id,amount=1){if(!state.weeklyTasks||state.weeklyTasks.week!==currentWeekKey())state.weeklyTasks={week:currentWeekKey(),cases:0,upgrades:0,sales:0,passRewards:0,claimed:{},grandClaimed:false};const def=weeklyQuestDefs.find(x=>x.id===id);if(def)state.weeklyTasks[id]=Math.min(def.goal,(Number(state.weeklyTasks[id])||0)+Math.max(0,Math.floor(Number(amount)||0)))}
 
-function claimPassReward(track,i,persist=true){if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>49)return;const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];if(state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return;let detail="";if(reward){state.balance+=reward;detail="+"+reward+" ₽"}else{const itemId=seasonExclusiveIds[track]?.[i];if(!Number.isInteger(itemId)||!catalog[itemId])return;state.inventory.push(itemId);markCollectionItem(itemId);detail="Эксклюзивный предмет: "+catalog[itemId].name}claimed.push(i);addWeeklyProgress("passRewards");addHistory("bonus","Награда Battle Pass",detail);if(persist){bruhFeedback("Награда Battle Pass получена");save()}}
+function claimPassReward(track,i,persist=true){
+ if(!["free","premium"].includes(track)||!Number.isInteger(i)||i<0||i>49||!state.battlePass)return false;
+ const prem=track==="premium",claimed=prem?state.battlePass.claimedPremium:state.battlePass.claimedFree,reward=prem?passPremium[i]:passFree[i];
+ if(!Array.isArray(claimed)||!Number.isSafeInteger(state.battlePass.xp)||state.battlePass.xp<(i+1)*100||claimed.includes(i)||(prem&&!state.battlePass.premium))return false;
+ if(!Number.isSafeInteger(reward)||reward<0)return false;
+ let detail="";
+ if(reward>0){
+  if(!canCreditBalance(reward))return false;
+  state.balance+=reward;detail="+"+reward+" ₽";
+ }else{
+  const itemId=seasonExclusiveIds[track]?.[i];
+  if(!Number.isInteger(itemId)||!catalog[itemId])return false;
+  state.inventory.push(itemId);markCollectionItem(itemId);detail="Эксклюзивный предмет: "+catalog[itemId].name;
+ }
+ claimed.push(i);addWeeklyProgress("passRewards");addHistory("bonus","Награда Battle Pass",detail);
+ if(persist){bruhFeedback("Награда Battle Pass получена");save()}
+ return true;
+}
 
 function syncJackpotBots(){const mine=state.jackpot.entries.filter(e=>e.name==="Ты").reduce((s,e)=>s+e.amount,0);if(!mine){state.jackpot.botRatios=null;return[]}if(!state.jackpot.botRatios){const profile=jackpotBotProfiles[state.jackpot.difficulty]||jackpotBotProfiles.normal;state.jackpot.botRatios=profile.map(([min,max])=>min+Math.random()*(max-min))}return jackpotBotNames.map((name,i)=>({name,amount:Math.max(1,Math.round(mine*state.jackpot.botRatios[i]))}))}
 
@@ -366,15 +383,62 @@ window.performUpgrade=()=>withLock(async()=>{
 /* Daily, weekly, seasonal and collection reward actions */
 function setProfileTitle(value){state.achievements.title=String(value||"");save()}
 function setProfileFrame(value){state.achievements.frame=String(value||"");save()}
-function claimDailyBonus(){if(state.lastDaily===new Date().toDateString())return false;state.balance+=50;state.lastDaily=new Date().toDateString();addHistory("bonus","Получен ежедневный бонус","+50 ₽");document.getElementById("dailyMsg").textContent="50 ₽ начислено!";bruhFeedback("Ежедневный бонус · +50 ₽");save();return true}
-function claimWeeklyTask(id){const task=weeklyQuestDefs.find(t=>t.id===id),w=state.weeklyTasks;if(!task||w.claimed[id]||(w[id]||0)<task.goal)return false;w.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);addHistory("bonus","Еженедельное задание: "+task.title,"+"+task.reward+" ₽ · +"+task.xp+" XP");bruhFeedback("Задание выполнено · +"+task.reward+" ₽");save();return true}
-function claimWeeklyGrandReward(){const w=state.weeklyTasks;if(w.grandClaimed||weeklyQuestDefs.some(t=>(w[t.id]||0)<t.goal))return false;w.grandClaimed=true;state.balance+=500;addPassXP(400);addHistory("bonus","Недельный суперприз","+500 ₽ · +400 XP");bruhFeedback("Недельный суперприз · +500 ₽");save();return true}
-function claimSeasonEventTask(id){const q=eventQuestDefs.find(x=>x.id===id),ev=state.seasonEvent;if(!q||ev.claimed.includes(q.id)||(ev[q.id]||0)<q.goal)return false;ev.claimed.push(q.id);state.balance+=q.reward;addPassXP(q.xp);addHistory("bonus","Событие: "+q.title,"+"+q.reward+" ₽ · +"+q.xp+" XP");bruhFeedback("Награда события · +"+q.reward+" ₽");save();return true}
-function claimSeasonEventGrandReward(){const ev=state.seasonEvent;if(ev.grandClaimed||eventQuestDefs.some(q=>(ev[q.id]||0)<q.goal))return false;ev.grandClaimed=true;state.balance+=300;addPassXP(300);addHistory("bonus","Финальная награда события","+300 ₽ · +300 XP");bruhFeedback("Финальная награда · +300 ₽");save();return true}
-function claimCollectionReward(n){const owned=state.collectionSeen.length,pct=Math.floor(owned/catalog.length*100),rewards={25:{rub:250,xp:100},50:{rub:500,xp:200},75:{rub:1000,xp:300},100:{rub:2000,xp:500}},r=rewards[n];if(!r||pct<n||state.collectionRewards.includes(n))return false;state.collectionRewards.push(n);state.balance+=r.rub;addPassXP(r.xp);addHistory("bonus","Награда коллекционера: "+n+"%","+"+r.rub+" ₽ · +"+r.xp+" XP");bruhFeedback("Коллекция · +"+r.rub+" ₽");save();return true}
-function claimDailyTask(id){const tasks={opens:{goal:2,reward:50,xp:50},upgrades:{goal:1,reward:75,xp:75},sells:{goal:1,reward:50,xp:25}},task=tasks[id];if(!task||state.dailyTasks.claimed[id]||(state.dailyTasks[id]||0)<task.goal)return false;state.dailyTasks.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);addHistory("bonus","Задание выполнено: "+({opens:"Открой 2 кейса",upgrades:"Проведи 1 апгрейд",sells:"Продай 1 предмет"}[id]),"+"+task.reward+" ₽ · +"+task.xp+" XP");save();return true}
-function claimAllPassRewards(){if(!window.confirm("Забрать все доступные награды Battle Pass?"))return false;for(let i=0;i<50;i++){if(state.battlePass.xp>=(i+1)*100){if(!state.battlePass.claimedFree.includes(i))claimPassReward("free",i,false);if(state.battlePass.premium&&!state.battlePass.claimedPremium.includes(i))claimPassReward("premium",i,false)}}bruhFeedback("Все доступные награды Battle Pass получены");save();return true}
-function purchasePremiumPass(){if(state.battlePass.premium||state.balance<PASS_PREMIUM_PRICE)return false;if(!window.confirm("Открыть Premium Battle Pass за "+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽? Откроются все премиальные награды текущего и будущих уровней."))return false;state.balance-=PASS_PREMIUM_PRICE;state.battlePass.premium=true;addHistory("bonus","Открыт Premium Battle Pass","-50 000 ₽");save();return true}
+function claimDailyBonus(){
+ const today=new Date().toDateString();
+ if(state.lastDaily===today||!canCreditBalance(50))return false;
+ state.balance+=50;state.lastDaily=today;addHistory("bonus","Получен ежедневный бонус","+50 ₽");
+ document.getElementById("dailyMsg").textContent="50 ₽ начислено!";bruhFeedback("Ежедневный бонус · +50 ₽");save();return true;
+}
+function claimWeeklyTask(id){
+ const task=weeklyQuestDefs.find(t=>t.id===id),w=state.weeklyTasks;
+ if(!task||!w||w.week!==currentWeekKey()||!w.claimed||w.claimed[id]||(w[id]||0)<task.goal||!Number.isSafeInteger(task.reward)||task.reward<0||!Number.isSafeInteger(task.xp)||task.xp<0||!canCreditBalance(task.reward))return false;
+ w.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);
+ addHistory("bonus","Еженедельное задание: "+task.title,"+"+task.reward+" ₽ · +"+task.xp+" XP");bruhFeedback("Задание выполнено · +"+task.reward+" ₽");save();return true;
+}
+function claimWeeklyGrandReward(){
+ const w=state.weeklyTasks;
+ if(!w||w.week!==currentWeekKey()||w.grandClaimed||weeklyQuestDefs.some(t=>(w[t.id]||0)<t.goal)||!canCreditBalance(500))return false;
+ w.grandClaimed=true;state.balance+=500;addPassXP(400);addHistory("bonus","Недельный суперприз","+500 ₽ · +400 XP");bruhFeedback("Недельный суперприз · +500 ₽");save();return true;
+}
+function claimSeasonEventTask(id){
+ const q=eventQuestDefs.find(x=>x.id===id),ev=state.seasonEvent;
+ if(!q||!ev||!Array.isArray(ev.claimed)||Date.now()>=Number(ev.endsAt)||ev.claimed.includes(q.id)||(ev[q.id]||0)<q.goal||!Number.isSafeInteger(q.reward)||q.reward<0||!Number.isSafeInteger(q.xp)||q.xp<0||!canCreditBalance(q.reward))return false;
+ ev.claimed.push(q.id);state.balance+=q.reward;addPassXP(q.xp);addHistory("bonus","Событие: "+q.title,"+"+q.reward+" ₽ · +"+q.xp+" XP");bruhFeedback("Награда события · +"+q.reward+" ₽");save();return true;
+}
+function claimSeasonEventGrandReward(){
+ const ev=state.seasonEvent;
+ if(!ev||Date.now()>=Number(ev.endsAt)||ev.grandClaimed||eventQuestDefs.some(q=>(ev[q.id]||0)<q.goal)||!canCreditBalance(300))return false;
+ ev.grandClaimed=true;state.balance+=300;addPassXP(300);addHistory("bonus","Финальная награда события","+300 ₽ · +300 XP");bruhFeedback("Финальная награда · +300 ₽");save();return true;
+}
+function claimCollectionReward(n){
+ const seen=Array.isArray(state.collectionSeen)?new Set(state.collectionSeen.filter(id=>Number.isInteger(id)&&id>=0&&id<catalog.length)):new Set();
+ const pct=Math.floor(seen.size/catalog.length*100),rewards={25:{rub:250,xp:100},50:{rub:500,xp:200},75:{rub:1000,xp:300},100:{rub:2000,xp:500}},r=rewards[n];
+ if(!r||pct<n||!Array.isArray(state.collectionRewards)||state.collectionRewards.includes(n)||!canCreditBalance(r.rub))return false;
+ state.collectionRewards.push(n);state.balance+=r.rub;addPassXP(r.xp);addHistory("bonus","Награда коллекционера: "+n+"%","+"+r.rub+" ₽ · +"+r.xp+" XP");bruhFeedback("Коллекция · +"+r.rub+" ₽");save();return true;
+}
+function claimDailyTask(id){
+ const tasks={opens:{goal:2,reward:50,xp:50},upgrades:{goal:1,reward:75,xp:75},sells:{goal:1,reward:50,xp:25}},task=tasks[id],daily=state.dailyTasks;
+ if(!task||!daily||daily.date!==new Date().toDateString()||!daily.claimed||daily.claimed[id]||(daily[id]||0)<task.goal||!canCreditBalance(task.reward))return false;
+ daily.claimed[id]=true;state.balance+=task.reward;addPassXP(task.xp);
+ addHistory("bonus","Задание выполнено: "+({opens:"Открой 2 кейса",upgrades:"Проведи 1 апгрейд",sells:"Продай 1 предмет"}[id]),"+"+task.reward+" ₽ · +"+task.xp+" XP");save();return true;
+}
+function claimAllPassRewards(){
+ if(!window.confirm("Забрать все доступные награды Battle Pass?"))return false;
+ let claimed=0;
+ for(let i=0;i<50;i++){
+  if(state.battlePass.xp>=(i+1)*100){
+   if(!state.battlePass.claimedFree.includes(i)&&claimPassReward("free",i,false))claimed++;
+   if(state.battlePass.premium&&!state.battlePass.claimedPremium.includes(i)&&claimPassReward("premium",i,false))claimed++;
+  }
+ }
+ if(!claimed){bruhFeedback("Нет доступных наград для получения","neutral");return false}
+ bruhFeedback("Получено наград Battle Pass: "+claimed);save();return true;
+}
+function purchasePremiumPass(){
+ if(state.battlePass.premium||!Number.isSafeInteger(PASS_PREMIUM_PRICE)||PASS_PREMIUM_PRICE<1||!Number.isSafeInteger(state.balance)||state.balance<PASS_PREMIUM_PRICE)return false;
+ if(!window.confirm("Открыть Premium Battle Pass за "+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽? Откроются все премиальные награды текущего и будущих уровней."))return false;
+ state.balance-=PASS_PREMIUM_PRICE;state.battlePass.premium=true;addHistory("bonus","Открыт Premium Battle Pass","-"+PASS_PREMIUM_PRICE.toLocaleString("ru-RU")+" ₽");save();return true;
+}
 function setJackpotDifficulty(value){if(jackpotSpinning||state.jackpot.entries.length)return false;state.jackpot.difficulty=["calm","normal","aggressive"].includes(value)?value:"normal";state.jackpot.botRatios=null;renderJackpot();save();return true}
 function joinJackpot(){const input=document.getElementById("jackpotBet"),amount=Number(input.value);if(jackpotSpinning||!Number.isSafeInteger(amount)||amount<1||state.balance<amount||state.jackpot.entries.length>=20)return false;state.balance-=amount;state.jackpot.entries.push({name:"Ты",amount});syncJackpotBots();input.value="";document.getElementById("jackpotResult").textContent="Ставка "+amount.toLocaleString("ru-RU")+" ₽ принята. Доля в банке добавлена на рулетку.";renderJackpot();save();return true}
 
