@@ -68,7 +68,19 @@ function renderJackpot(){const es=state.jackpot.entries,pool=jackpotPool(),total
 
 function rarityName(value){return rarityLabels[value]||String(value||"").toUpperCase()}
 
-function itemArt(item){if(item.collectorItem)return collectorItemArt(item);if(item.seasonExclusive)return seasonSkinArt(item);if(item.bruhOriginal){const hue=Array.from(item.name).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%360;return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'"><span>'+item.emoji+'</span><i></i><b>BRUH</b></div>'}return item.image?'<div class="item-art"><img src="'+item.image+'" alt="'+escapeHTML(item.name)+'" loading="lazy" decoding="async" onerror="this.remove()" onload="this.nextElementSibling.style.display=\'none\'"><span>'+item.emoji+'</span></div>':'<div class="item-art"><span>'+item.emoji+'</span></div>'}
+function itemArt(item){
+ if(item.collectorItem)return collectorItemArt(item);
+ if(item.seasonExclusive)return seasonSkinArt(item);
+ const fallback=escapeHTML(item.emoji||"◇");
+ if(item.bruhOriginal){
+  const hue=Array.from(item.name||"BRUH").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%360;
+  return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'" role="img" aria-label="'+escapeHTML(item.name||"Авторский предмет BRUH")+'"><span>'+fallback+'</span><i></i><b>BRUH</b></div>';
+ }
+ if(item.image){
+  return '<div class="item-art skin-image-art"><img src="'+escapeHTML(item.image)+'" alt="'+escapeHTML(item.name||"Предмет")+'" loading="lazy" decoding="async" onerror="this.parentElement.classList.add(\'is-fallback\');this.remove()" onload="this.parentElement.classList.add(\'is-loaded\')"><span class="item-art-fallback" aria-hidden="true">'+fallback+'</span></div>';
+ }
+ return '<div class="item-art skin-image-art is-fallback"><span class="item-art-fallback" aria-hidden="true">'+fallback+'</span></div>';
+}
 
 function skinWearLabel(item){const wear=item.marketQuote?.wear;if(wear)return (wear==="Minimal Wear"?"MW · НЕМНОГО ПОНОШЕННОЕ":wear==="Field-Tested"?"FT · ПОСЛЕ ПОЛЕВЫХ":wear.toUpperCase())+(item.marketPriceStatus==="reference"?" · ОРИЕНТИР":"");if(item.seasonExclusive)return "SEASON 01";if(item.bruhOriginal)return "BRUH ORIGINAL";if(item.collectorItem)return "COLLECTOR DROP";if(item.marketPriceStatus==="out_of_stock")return "НЕТ В НАЛИЧИИ";if(item.marketPriceStatus==="needs_verification")return "ИЗНОС НЕ УТОЧНЁН";return "ИЗНОС НЕ УКАЗАН"}
 
