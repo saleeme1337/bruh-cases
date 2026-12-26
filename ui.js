@@ -119,13 +119,16 @@ function generatedSkinArt(item){
  const name=String(item.name||"CS2 ITEM"),model=name.split("|")[0].replace(/^★\\s*/,"").trim()||"CS2 ITEM";
  const seed=Array.from(name).reduce((n,ch)=>(n*33+ch.charCodeAt(0))>>>0,5381);
  const hue=seed%360,id="skin"+seed.toString(36),rarity=String(item.rarity||"common").toLowerCase();
- const type=/knife|karambit|bayonet|daggers|kukri|talon|ursus|navaja|stiletto|nomad|paracord|survival|classic|falchion|flip|gut|huntsman|bowie|skeleton/i.test(model)?"knife":
+ const type=/relic|one of one/i.test(name)?"relic":
+  /knife|karambit|bayonet|daggers|kukri|talon|ursus|navaja|stiletto|nomad|paracord|survival|classic|falchion|flip|gut|huntsman|bowie|skeleton/i.test(model)?"knife":
   /gloves/i.test(name)?"gloves":
   /^(AWP|SSG|SCAR|G3SG1|Scout)/i.test(model)?"sniper":
   /^(Glock|USP|P250|P2000|Five-SeveN|Tec-9|Desert Eagle|Dual Berettas|CZ75|R8)/i.test(model)?"pistol":
   /^(XM|Nova|MAG-7|Sawed-Off)/i.test(model)?"shotgun":
   /^(MP|MAC|P90|UMP|PP-Bizon)/i.test(model)?"smg":"rifle";
- const art=type==="knife"
+ const art=type==="relic"
+  ?'<path d="M100 25 L151 57 L163 112 L100 164 L37 112 L49 57Z" fill="url(#'+id+'m)" stroke="#fff" stroke-opacity=".72" stroke-width="3"/><path d="M100 25 L100 164 M49 57 L151 57 M37 112 L163 112 M49 57 L100 112 L151 57 M37 112 L100 25 L163 112" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><circle cx="100" cy="94" r="20" fill="#0d1522" fill-opacity=".72" stroke="#fff" stroke-opacity=".65" stroke-width="2"/><path d="M90 94H110 M100 84V104" stroke="#fff" stroke-width="3"/>'
+  :type==="knife"
   ?'<path d="M27 126 L143 55 Q158 46 171 51 L151 78 L53 145 L35 145Z" fill="url(#'+id+'m)"/><path d="M27 126 L53 145 L45 163 L18 143Z" fill="#222b39" stroke="#d7e4f4" stroke-opacity=".65"/><path d="M47 135 L61 151 M57 128 L71 144 M67 121 L81 137" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M143 55 L171 51 L151 78 L53 145" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>'
   :type==="gloves"
   ?'<path d="M47 145 Q35 119 43 90 L51 55 Q57 43 64 54 L67 91 L75 39 Q82 27 89 42 L88 89 L99 34 Q108 24 113 40 L106 91 L122 53 Q132 45 136 59 L122 119 Q114 153 85 164Z" fill="url(#'+id+'m)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M48 113 Q85 128 124 108 M61 143 L111 139" stroke="#fff" stroke-opacity=".55" stroke-width="4" fill="none"/>'
@@ -140,8 +143,7 @@ function itemArt(item){
  if(item.seasonExclusive)return seasonSkinArt(item);
  const fallback=escapeHTML(item.emoji||"◇");
  if(item.bruhOriginal&&!item.image){
-  const hue=Array.from(item.name||"BRUH").reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7)%360;
-  return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'" role="img" aria-label="'+escapeHTML(item.name||"Авторский предмет BRUH")+'"><span>'+fallback+'</span><i></i><b>BRUH</b></div>';
+  return generatedSkinArt(item).replace('class="item-art generated-skin-art"','class="item-art generated-skin-art bruh-original-generated"');
  }
  const generated=generatedSkinArt(item);
  if(item.image){
