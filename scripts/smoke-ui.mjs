@@ -30,7 +30,7 @@ try {
     assert.equal(await page.locator("#collectionGrid .collection-skin-card .bruh-skin-stage .item-art").count(), await page.evaluate(() => catalog.length),
       "every collection card should include item artwork or its fallback");
     const artCoverage = await page.evaluate(() => ({
-      expectedGenerated: catalog.filter(item => !item.image && !item.collectorItem && !item.seasonExclusive && !item.bruhOriginal).length,
+      expectedGenerated: catalog.filter(item => !item.image && !item.collectorItem && !item.seasonExclusive).length,
       generated: document.querySelectorAll("#collectionGrid .collection-skin-card .generated-skin-art").length,
       agentPortraits: document.querySelectorAll("#collectionGrid .collection-skin-card .collector-agent-portrait").length,
       collectorCards: catalog.filter(item => item.collectorItem).length
