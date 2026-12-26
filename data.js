@@ -118,7 +118,66 @@ const collectorItems=[
  {name:"Музыкальный набор | Night Drive",value:2400,rarity:"epic",emoji:"🎵",category:"music",art:"night"},
  {name:"Музыкальный набор | Last Round",value:5200,rarity:"legend",emoji:"🎧",category:"music",art:"round"},
  {name:"Музыкальный набор | BRUH Anthem",value:12500,rarity:"mythic",emoji:"🎼",category:"music",art:"anthem"}
+]; 
+const marketCollectorItems=[];
+const collectorFX={eurRub:87.5963,date:"2026-12-26"};
+const collectorRarity=eur=>eur<.1?"common":eur<.75?"uncommon":eur<2.5?"rare":eur<8?"epic":"legend";
+const addMarketCollector=(category,name,eur,emoji)=>{
+ const value=Math.max(1,Math.round(eur*collectorFX.eurRub));
+ marketCollectorItems.push({
+  name,value,rarity:collectorRarity(eur),emoji,category,collectorItem:true,
+  marketPriceStatus:"reference",
+  marketQuote:{source:"CS.MONEY",currency:"EUR",eur,rate:collectorFX.eurRub,checked:collectorFX.date,
+   url:category==="graffiti"?"https://cs.money/csgo/graffiti/":category==="pin"?"https://cs.money/csgo/pins/":"https://cs.money/csgo/music-kits/",
+   note:"Starting price shown on the CS.MONEY category page; converted at the Bank of Russia EUR/RUB reference rate."}
+ });
+};
+const graffitiQuotes=[
+ ["8-Ball (Monarch Blue)",.02],["Backstab (Battle Green)",.02],["Banana",.30],["Bling (Tracer Yellow)",.02],
+ ["Cheongsam",2.51],["Cocky (Blood Red)",.02],["Crown",2.39],["Death Sentence (Shark White)",.02],
+ ["Eat It (Tracer Yellow)",.02],["Eco (Violent Violet)",.02],["Eye Spy (Desert Amber)",.02],["GGEZ (Blood Red)",.03],
+ ["GGWP (Shark White)",.05],["GTG (Violent Violet)",.02],["Guardian",.32],["Heart (Tiger Orange)",.05],
+ ["Ivette",.58],["Jump Shot (Violent Violet)",.02],["Karambit (Desert Amber)",.02],["Keep the Change (Jungle Green)",.02],
+ ["King Me (Tracer Yellow)",.05],["Lambda (Tiger Orange)",.02],["Lightbulb (Tracer Yellow)",.13],["Loser (Shark White)",.07],
+ ["Mr. Teeth (Princess Pink)",.02],["NaCl (Shark White)",.03],["Ninja (Jungle Green)",.02],["Noscope (Shark White)",.04],
+ ["Piggles (Desert Amber)",.03],["Popdog (Jungle Green)",.02],["QQ (Shark White)",.05],["Quickdraw (Blood Red)",.02],
+ ["Rage Mode (Blood Red)",.02],["Sheriff (Battle Green)",.05],["Sorry (Blood Red)",.02],["Speechless (Shark White)",.07],
+ ["Still Happy (Bazooka Pink)",.04],["Take Flight (Tiger Orange)",.02],["Tamara",2.67],["Toasted (Dust Brown)",.02],
+ ["Tombstone (Shark White)",.09],["Welcome to the Clutch",.54],["Wings",.95],["Worry (Blood Red)",.03],["X-Knives (SWAT Blue)",.02]
 ];
+graffitiQuotes.forEach(([name,eur])=>addMarketCollector("graffiti","Sealed Graffiti | "+name,eur,"🎨"));
+const pinQuotes=[
+ ["Aces High",5.81],["Alyx",23.27],["Baggage",2.23],["Black Mesa",4.35],["Bloodhound",5.25],
+ ["Bravo",2.69],["Brigadier General",12.07],["Cache",8.46],["Canals",2.22],["Chroma",10.13],
+ ["City 17",2.76],["Civil Protection",13.80],["CMB",3.48],["Cobblestone",5.01],["Combine Helmet",3.59],
+ ["Copper Lambda",4.86],["Death Sentence",2.60],["Dust II",23.04],["Easy Peasy",2.46],["Guardian 2",2.46],
+ ["Guardian 3",1.80],["Guardian Elite",27.83],["Guardian",2.88],["Headcrab Glyph",3.28],["Health",20.91],
+ ["Howl",36.20],["Hydra",4.20],["Inferno 2",2.40],["Inferno",3.98],["Italy",2.68],["Lambda",4.23],
+ ["Militia",2.40],["Mirage",7.07],["Nuke",4.08],["Office",6.06],["Overpass",2.92],["Phoenix",3.04],
+ ["Sustenance!",4.49],["Tactics",2.43],["Train",2.41],["Valeria Phoenix",44.25],["Victory",3.74],
+ ["Vortigaunt",4.66],["Welcome to the Clutch",2.34],["Wildfire",3.10]
+];
+pinQuotes.forEach(([name,eur])=>addMarketCollector("pin",name+" Pin",eur,"📍"));
+const musicQuotes=[
+ ["3kliksphilip","Heading for the Source",.58],["Adam Beyer","Red Room",2.44],["ALRT","DOPAMINE HIT",3.38],
+ ["AWOLNATION","I Am",1.77],["bbno$","u mad!",1.62],["borne","Give It To Me",2.94],
+ ["Daniel Sadowski","Eye of the Dragon",.79],["Denzel Curry","ULTIMATE",2.62],["Dren","Gunman Taco Truck",10.15],
+ ["DRYDEN","Feel The Power",.92],["Feed Me","High Noon",2.03],["Ghost","Skeletá",1.18],
+ ["Humanity's Last Breath","Void",.46],["ISOxo","inhuman",3.03],["James and the Cold Gun","Chewing Glass",.62],
+ ["Juelz","Floorspace",.92],["Juelz","Shooters",.53],["KILL SCRIPT","All Night",1.24],
+ ["Killer Mike","MICHAEL",11.80],["Knock2","dashstar*",8.02],["Knock2","Make U SWEAT!",.77],
+ ["Meechy Darko","Gothic Luxury",1.13],["Midnight Riders","All I Want for Christmas",2.59],
+ ["Mord Fustang","Diamonds",1.37],["Neck Deep","The Lowlife Pack",1.93],
+ ["Perfect World","Ay Hey",1.68],["Perfect World","花脸 Hua Lian (Painted Face)",2.13],
+ ["PVRIS","Evergreen",1.68],["Rad Cat","Reason",.96],["Scarlxrd","CHAIN$AW.LXADXUT.",1.41],
+ ["Scarlxrd","King, Scar",1.92],["Selective Response","No Love Only Pleasure",1.62],
+ ["Sullivan King","Lock Me Up",.56],["The Verkkars & n0thing","Flashbang Dance",1.77],
+ ["The Verkkars","EZ4ENCE",2.07],["Tigercub","The Perfume of Decay",.49],
+ ["Tim Huling","Neo Noir",.50],["Tree Adams and Ben Bromfield","M.U.D.D. FORCE",.50],
+ ["TWERL and Ekko & Sidetrack","Under Bright Lights",6.69],["Various Artists","Hotline Miami",1.93]
+];
+musicQuotes.forEach(([artist,title,eur])=>addMarketCollector("music","Music Kit | "+artist+", "+title,eur,"🎵"));
+collectorItems.push(...marketCollectorItems);
 const cs2AgentCatalog=[
  ["'Medium Rare' Crasswater","T","Guerrilla Warfare","Master"],
  ["'The Doctor' Romanov","T","Sabre","Master"],
@@ -276,6 +335,18 @@ Object.entries(caseVarietyAdds).forEach(([caseName,itemIds])=>{
   if(!catalog[id]||present.has(id))return;
   box.drops.push({id,weight:1});
   present.add(id);
+ });
+});
+const collectorCaseNames={graffiti:"Граффити",pin:"Значки",music:"Музыкальные наборы"};
+Object.entries(collectorCaseNames).forEach(([category,caseName])=>{
+ const box=cases.find(entry=>entry.name===caseName);
+ if(!box)throw new Error("Не найден коллекционный кейс: "+caseName);
+ const present=new Set(box.drops.map(drop=>drop.id));
+ catalog.forEach((item,id)=>{
+  if(item.collectorItem&&item.category===category&&!present.has(id)){
+   box.drops.push({id,weight:1});
+   present.add(id);
+  }
  });
 });
 // Балансируем только после всех добавлений и окончательных цен каталога.
