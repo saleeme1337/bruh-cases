@@ -95,6 +95,18 @@ if (helperStart < 0 || helperEnd < 0) throw new Error("Contract distribution hel
 vm.runInContext(game.slice(helperStart, helperEnd) + "\nglobalThis.__contract = { getBalancedContractDistribution, pickBalancedContractDrop, isTradeUpContractAllowed };", context);
 const contract = context.__contract;
 
+const starterCaseNames=["Первый шаг","Арсенал","Охотник","Снайперский"];
+const starterCases=starterCaseNames.map(name=>cases.find(box=>box.name===name));
+if(starterCases.some(box=>!box||box.drops.length!==10)){
+  throw new Error("Starter case diversity audit failed: each starter case must contain 10 drops");
+}
+for(let left=0;left<starterCases.length;left++){
+  for(let right=left+1;right<starterCases.length;right++){
+    const leftIds=new Set(starterCases[left].drops.map(drop=>drop.id));
+    const overlap=starterCases[right].drops.filter(drop=>leftIds.has(drop.id)).length;
+    if(overlap>1)throw new Error(`Starter case overlap too high: ${starterCases[left].name} / ${starterCases[right].name} share ${overlap} drops`);
+  }
+}
 const caseRows = cases.map((box) => {
   const total = box.drops.reduce((sum, drop) => sum + drop.weight, 0);
   const expected = box.drops.reduce((sum, drop) => sum + drop.weight * catalog[drop.id].value, 0) / total;
