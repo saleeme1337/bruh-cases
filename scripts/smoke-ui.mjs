@@ -201,6 +201,7 @@ try {
 
       await page.evaluate(() => {
         const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+        saved.balance = 10000;
         saved.jackpot = { entries: [], lastResult: "", botRatios: null, difficulty: "normal", history: [] };
         localStorage.setItem("bruhDemo", JSON.stringify(saved));
       });
