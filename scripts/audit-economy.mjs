@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import vm from "node:vm";
@@ -13,6 +13,43 @@ for (const [name, source] of Object.entries(sources)) if (name.endsWith(".js") |
 const context = vm.createContext({ window: {} });
 vm.runInContext(sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
 const { catalog, cases } = context.__auditData;
+
+// Audit every catalog record that feeds an item card.
+const allowedRarities = new Set(["common", "uncommon", "rare", "epic", "legend", "mythic", "exclusive"]);
+const catalogIssues = [];
+const seenNames = new Set();
+for (const [id, item] of catalog.entries()) {
+  if (!item || typeof item.name !== "string" || !item.name.trim()) catalogIssues.push(`item #${id}: missing name`);
+  if (!Number.isSafeInteger(item?.value) || item.value <= 0) catalogIssues.push(`item #${id}: invalid value`);
+  if (!allowedRarities.has(item?.rarity)) catalogIssues.push(`item #${id}: invalid rarity ${item?.rarity}`);
+  if (item?.name && seenNames.has(item.name)) catalogIssues.push(`item #${id}: duplicate name ${item.name}`);
+  if (item?.name) seenNames.add(item.name);
+  if (item?.image && typeof item.image !== "string") catalogIssues.push(`item #${id}: invalid image field`);
+  if (typeof item?.image === "string" && item.image && !/^https:\\/\\//.test(item.image)
+    && !existsSync(resolve(root, item.image))) catalogIssues.push(`item #${id}: missing local art ${item.image}`);
+  if (!item?.image && !item?.collectorItem && !item?.seasonExclusive && !item?.bruhOriginal) {
+    catalogIssues.push(`item #${id}: no image and no dedicated art fallback`);
+  }
+}
+if (catalogIssues.length) throw new Error("Catalog/card audit failed:\\n" + catalogIssues.join("\\n"));
+
+const agentItems = catalog.filter((item) => item.category === "agent");
+const agentArtIndexes = agentItems.map((item) => item.agentArtIndex).sort((a, b) => a - b);
+if (agentItems.length !== 63 || agentArtIndexes.some((index, i) => index !== i)) {
+  throw new Error("Agent card audit failed: expected 63 unique portrait-sheet slots 0–62");
+}
+const collectorCounts = Object.fromEntries(["graffiti", "pin", "music"].map((category) => [
+  category, catalog.filter((item) => item.category === category && item.collectorItem).length
+]));
+if (Object.values(collectorCounts).some((count) => count < 3)) {
+  throw new Error("Collector card audit failed: a collector category has fewer than three entries");
+}
+for (const box of cases) {
+  const ids = box.drops.map((drop) => drop.id);
+  if (new Set(ids).size !== ids.length) throw new Error(`${box.name}: duplicate reward IDs`);
+  if (ids.some((id) => !Number.isInteger(id) || !catalog[id])) throw new Error(`${box.name}: reward points outside catalog`);
+  if (!Number.isSafeInteger(box.price) || box.price <= 0) throw new Error(`${box.name}: invalid case price`);
+}
 const game = sources["game.js"];
 const helperStart = game.indexOf("function getBalancedContractDistribution");
 const helperEnd = game.indexOf("function formatUpgradeChance", helperStart);
