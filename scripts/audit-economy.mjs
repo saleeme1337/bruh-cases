@@ -63,7 +63,7 @@ for (const [id, item] of catalog.entries()) {
   if (item.value !== expectedValue) {
     collectorPriceIssues.push(`item #${id}: value ${item.value} does not match quote conversion ${expectedValue}`);
   }
-  if (!quote.checked || !/^https:\\/\\//.test(quote.url || "")) {
+  if (!quote.checked || !(quote.url || "").startsWith("https://")) {
     collectorPriceIssues.push(`item #${id}: market quote lacks a check date or HTTPS source`);
   }
 }
