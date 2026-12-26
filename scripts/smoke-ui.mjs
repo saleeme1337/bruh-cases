@@ -110,6 +110,51 @@ try {
       }
     }
 
+    if (viewport.name === "desktop") {
+      const upgradeSetup = await page.evaluate(() => {
+        let sourceId = -1, targetId = -1;
+        for (let id = 0; id < catalog.length && sourceId < 0; id++) {
+          const source = catalog[id];
+          if (!source || source.seasonExclusive || !Number.isSafeInteger(source.value) || source.value < 100) continue;
+          const target = catalog.findIndex(item => item && !item.seasonExclusive && item.value >= source.value * 2);
+          if (target >= 0) { sourceId = id; targetId = target; }
+        }
+        if (sourceId < 0 || targetId < 0) throw new Error("No valid ×2 upgrade pair exists in the catalog");
+        const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+        saved.balance = 10000;
+        saved.inventory = [sourceId];
+        saved.pendingDrop = null;
+        localStorage.setItem("bruhDemo", JSON.stringify(saved));
+        return { sourceId, targetId, sourceValue: catalog[sourceId].value, targetValue: catalog[targetId].value };
+      });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
+      await page.evaluate(() => window.switchTab("upgrade", false));
+      await page.evaluate(({ sourceId, targetId }) => {
+        window.selectUpgradeSource(0);
+        window.selectUpgradeTarget(targetId);
+        window.sleep = async () => {};
+        Math.random = () => 0;
+      }, upgradeSetup);
+      assert.equal(await page.locator("#upgradeBtn").isDisabled(), false,
+        "valid ×2 upgrade should enable the execute button");
+      await page.locator("#upgradeBtn").click();
+      await page.waitForFunction((targetId) => state.inventory.includes(targetId) && state.stats.upgrades === 1 && state.stats.wins === 1,
+        upgradeSetup.targetId, { timeout: 5000 });
+      const upgradeResult = await page.evaluate(() => ({
+        inventory: state.inventory.slice(),
+        upgrades: state.stats.upgrades,
+        wins: state.stats.wins,
+        losses: state.stats.losses,
+        balance: state.balance
+      }));
+      assert.deepEqual(upgradeResult.inventory, [upgradeSetup.targetId], "winning upgrade should replace the source item with the target");
+      assert.equal(upgradeResult.upgrades, 1, "upgrade should increment the attempt counter");
+      assert.equal(upgradeResult.wins, 1, "winning upgrade should increment wins");
+      assert.equal(upgradeResult.losses, 0, "winning upgrade should not increment losses");
+      assert.equal(upgradeResult.balance, 10000, "uninsured upgrade should not charge the wallet");
+    }
+
     const tradeUpSetup = await page.evaluate(() => {
       const transitions = [{ source: "rare", target: "epic" }, { source: "epic", target: "legend" }, { source: "legend", target: "mythic" }];
       let viable = null;
