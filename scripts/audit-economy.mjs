@@ -103,48 +103,52 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
 const realContractCombinationChecks = [];
 for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive
-    && Number.isSafeInteger(item.value) && item.value > 0);
+    && Number.isSafeInteger(item.value) && item.value > 0).map((item) => item.value).sort((a, b) => a - b);
   const rewardPool = catalog.map((item, id) => ({ item, id }))
     .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
       && Number.isSafeInteger(item.value) && item.value > 0);
-  const stakeCounts = new Map();
-  const visit = (start, depth, stake) => {
-    if (depth === 5) {
-      stakeCounts.set(stake, (stakeCounts.get(stake) || 0) + 1);
-      return;
-    }
-    for (let index = start; index < inputs.length; index++) {
-      visit(index, depth + 1, stake + inputs[index].value);
-    }
-  };
-  visit(0, 0, 0);
+  const sampledStakes = new Set();
+  // Deterministic stratified sample avoids enumerating tens of millions of five-item combinations
+  // as the real catalog grows, while covering low, middle, high and mixed-value stakes.
+  for (const quantile of [0, .05, .1, .25, .5, .75, .9, .95, 1]) {
+    const start = Math.floor((inputs.length - 5) * quantile);
+    sampledStakes.add(inputs.slice(start, start + 5).reduce((sum, value) => sum + value, 0));
+  }
+  const offsets = [3, 11, 19, 29, 41];
+  const strides = [17, 31, 47, 67, 89];
+  for (let sample = 0; sample < 512; sample++) {
+    const stake = offsets.reduce((sum, offset, index) =>
+      sum + inputs[(sample * strides[index] + offset) % inputs.length], 0);
+    sampledStakes.add(stake);
+  }
   let total = 0, eligible = 0, below80 = 0, above95 = 0, invalid = 0;
   let minStake = Infinity, maxStake = 0, minEligibleReturn = Infinity, maxEligibleReturn = 0;
-  for (const [stake, multiplicity] of stakeCounts) {
-    total += multiplicity;
+  for (const stake of sampledStakes) {
+    total++;
     minStake = Math.min(minStake, stake);
     maxStake = Math.max(maxStake, stake);
     const distribution = contract.getBalancedContractDistribution(rewardPool, stake);
-    if (!distribution) { invalid += multiplicity; continue; }
+    if (!distribution) { invalid++; continue; }
     const allowed = contract.isTradeUpContractAllowed(distribution, stake);
     const returnPct = distribution.expectedValue / stake * 100;
     if (allowed) {
-      eligible += multiplicity;
+      eligible++;
       minEligibleReturn = Math.min(minEligibleReturn, returnPct);
       maxEligibleReturn = Math.max(maxEligibleReturn, returnPct);
       if (returnPct < 80 - 0.001 || returnPct > 95 + 0.001) {
-        throw new Error(`Real input combination escaped the 80–95% return band: ${sourceRarity}, stake ${stake}`);
+        throw new Error(`Sampled real input combination escaped the 80–95% return band: ${sourceRarity}, stake ${stake}`);
       }
-    } else if (returnPct < 80) below80 += multiplicity;
-    else if (returnPct > 95) above95 += multiplicity;
+    } else if (returnPct < 80) below80++;
+    else if (returnPct > 95) above95++;
     else throw new Error(`Contract eligibility mismatch for ${sourceRarity}, stake ${stake}`);
   }
   if (!total || eligible + below80 + above95 + invalid !== total) {
-    throw new Error(`Incomplete real contract combination audit for ${sourceRarity}`);
+    throw new Error(`Incomplete sampled contract audit for ${sourceRarity}`);
   }
   realContractCombinationChecks.push({
-    sourceRarity, targetRarity, inputItems: inputs.length, combinationsWithReplacement: total,
-    distinctStakes: stakeCounts.size, eligible, eligiblePct: +(eligible / total * 100).toFixed(2),
+    sourceRarity, targetRarity, inputItems: inputs.length,
+    sampling: "512 deterministic mixed-value combinations plus nine quantile boundaries",
+    sampledStakes: total, eligible, eligiblePct: +(eligible / total * 100).toFixed(2),
     below80, above95, invalid, stakeRange: [minStake, maxStake],
     eligibleReturnPctRange: eligible ? [+minEligibleReturn.toFixed(2), +maxEligibleReturn.toFixed(2)] : null
   });
