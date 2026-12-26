@@ -44,6 +44,44 @@ const collectorCounts = Object.fromEntries(["graffiti", "pin", "music"].map((cat
 if (Object.values(collectorCounts).some((count) => count < 3)) {
   throw new Error("Collector card audit failed: a collector category has fewer than three entries");
 }
+
+const collectorPriceIssues = [];
+for (const [id, item] of catalog.entries()) {
+  if (!item?.collectorItem) continue;
+  if (!["agent", "graffiti", "pin", "music"].includes(item.category)) {
+    collectorPriceIssues.push(`item #${id}: unknown collector category ${item.category}`);
+  }
+  const quote = item.marketQuote;
+  if (!quote) continue; // Original BRUH collector content may intentionally have no external quote.
+  const sourcePrice = Number.isFinite(quote.usd) ? quote.usd : quote.eur;
+  const rate = quote.rate;
+  if (!Number.isFinite(sourcePrice) || sourcePrice <= 0 || !Number.isFinite(rate) || rate <= 0) {
+    collectorPriceIssues.push(`item #${id}: malformed market quote`);
+    continue;
+  }
+  const expectedValue = Math.max(1, Math.round(sourcePrice * rate));
+  if (item.value !== expectedValue) {
+    collectorPriceIssues.push(`item #${id}: value ${item.value} does not match quote conversion ${expectedValue}`);
+  }
+  if (!quote.checked || !/^https:\\/\\//.test(quote.url || "")) {
+    collectorPriceIssues.push(`item #${id}: market quote lacks a check date or HTTPS source`);
+  }
+}
+if (collectorPriceIssues.length) {
+  throw new Error("Collector market-reference audit failed:\\n" + collectorPriceIssues.join("\\n"));
+}
+const collectorCaseCategory = { agent: "Агенты CS2", graffiti: "Граффити", pin: "Значки", music: "Музыкальные наборы" };
+for (const [category, caseName] of Object.entries(collectorCaseCategory)) {
+  const box = cases.find((entry) => entry.name === caseName);
+  if (!box) throw new Error(`Missing dedicated collector case: ${caseName}`);
+  const included = new Set(box.drops.map((drop) => drop.id));
+  const missing = catalog.map((item, id) => ({ item, id }))
+    .filter(({ item }) => item.collectorItem && item.category === category)
+    .filter(({ id }) => !included.has(id));
+  if (missing.length) {
+    throw new Error(`${caseName}: ${missing.length} collector cards are not obtainable from its dedicated case`);
+  }
+}
 for (const box of cases) {
   const ids = box.drops.map((drop) => drop.id);
   if (new Set(ids).size !== ids.length) throw new Error(`${box.name}: duplicate reward IDs`);
