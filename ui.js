@@ -292,7 +292,7 @@ document.addEventListener("visibilitychange",()=>{
 function render(){
  ensureDailyTasksCurrent();
  const catalogCountTag=document.getElementById("catalogCountTag"),caseCountTag=document.getElementById("caseCountTag");if(catalogCountTag)catalogCountTag.textContent="✦ "+catalog.length+" предметов";if(caseCountTag)caseCountTag.textContent="◈ "+cases.length+" кейсов";
- const caseGrid=document.getElementById("caseGrid");if(caseGrid){caseGrid.innerHTML=cases.map((c,i)=>`<div class="card case-card case-tone-${i%4} ${i>=20?"winter-case-card":""}"><div class="case-card-top"><span class="case-index">${i>=20?"❄️ WINTER EVENT":"CASE / "+String(i+1).padStart(2,"0")}</span><span class="case-mark">${i>=20?"✦ LIMITED":"✦ DROP"}</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>₽</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`).join("");}
+ const caseGrid=document.getElementById("caseGrid");if(caseGrid){caseGrid.innerHTML=cases.map((c,i)=>`<div class="card case-card case-tone-${i%4} ${c.seasonal?"winter-case-card":""} ${c.collectorCase?"collector-case-card":""}"><div class="case-card-top"><span class="case-index">${c.seasonal?"❄️ WINTER EVENT":c.collectorCase?"COLLECTOR SERIES":"CASE / "+String(i+1).padStart(2,"0")}</span><span class="case-mark">${c.seasonal?"✦ LIMITED":c.collectorCase?"✦ COLLECTION":"✦ DROP"}</span></div><div class="caseart">${caseArtwork(i)}</div><div class="case-card-info"><h3>${c.name}</h3><div class="case-price-row"><span class="price">${c.price.toLocaleString("ru-RU")} <small>₽</small></span><span class="case-drop-count">${c.drops.length} предметов</span></div></div><button class="primary case-open-btn" onclick="showCaseDetails(${i})">ОТКРЫТЬ КЕЙС <span>↗</span></button></div>`).join("");}
  document.getElementById("cases").classList.remove("case-view-active");
  document.getElementById("balance").textContent=state.balance.toLocaleString("ru-RU");
  const heroArt=document.getElementById("heroSkinArt");if(heroArt&&catalog[35])heroArt.innerHTML=itemArt(catalog[35]);
@@ -667,7 +667,11 @@ const caseThemes=[
  {a:"#9caec2",b:"#293b50",kind:"vault",tag:"LEGENDS"},
  {a:"#a98af0",b:"#2b214b",kind:"blackdiamond",tag:"BRUH EXCLUSIVE"},
  {a:"#e85c69",b:"#552034",kind:"gift",tag:"SANTA GIFT"},
- {a:"#9ce8ff",b:"#17436a",kind:"snowglobe",tag:"FROST ARSENAL"}
+ {a:"#9ce8ff",b:"#17436a",kind:"snowglobe",tag:"FROST ARSENAL"},
+ {a:"#c7a66a",b:"#302719",kind:"mask",tag:"AGENTS"},
+ {a:"#a7a7a7",b:"#292b2e",kind:"medal",tag:"GRAFFITI"},
+ {a:"#d4b77d",b:"#352b1b",kind:"diamond",tag:"PINS"},
+ {a:"#b5a2cf",b:"#292238",kind:"crown",tag:"MUSIC KITS"}
 ];
 
 let inventoryRarity="all";
