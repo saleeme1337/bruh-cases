@@ -33,12 +33,14 @@ try {
       expectedGenerated: catalog.filter(item => !item.image && !item.collectorItem && !item.seasonExclusive).length,
       generated: document.querySelectorAll("#collectionGrid .collection-skin-card .generated-skin-art").length,
       agentPortraits: document.querySelectorAll("#collectionGrid .collection-skin-card .collector-agent-portrait").length,
-      collectorCards: catalog.filter(item => item.collectorItem).length
+      collectorCounts: Object.fromEntries(["graffiti", "pin", "music"].map(category =>
+        [category, catalog.filter(item => item.collectorItem && item.category === category).length]))
     }));
     assert.equal(artCoverage.generated, artCoverage.expectedGenerated,
       "every skin without a market image should receive an illustrated fallback: " + JSON.stringify(artCoverage));
     assert.equal(artCoverage.agentPortraits, 63, "all 63 agents should have individual portrait artwork");
-    assert.equal(artCoverage.collectorCards, 9, "all graffiti, pin and music cards should have collector artwork");
+    assert.deepEqual(artCoverage.collectorCounts, { graffiti: 48, pin: 48, music: 43 },
+      "every imported collector item should render with category artwork");
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
     await page.locator("#caseGrid .case-open-btn").first().click();
