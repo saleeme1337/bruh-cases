@@ -203,8 +203,20 @@ const agentTierData={Master:{value:5200,rarity:"legend"},Superior:{value:2400,ra
 collectorItems.slice(0,3).forEach((item,i)=>{const [name,side,faction,tier]=cs2AgentCatalog[i];const data=agentTierData[tier];Object.assign(item,{name:name+" | "+faction,value:data.value,rarity:data.rarity,category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:i,image:"assets/agents/agent-roster.svg"});});
 const collectorItemIds=collectorItems.map(item=>{const id=catalog.length;catalog.push({...item,image:"",collectorItem:true});return id;});
 cs2AgentCatalog.slice(3).forEach(([name,side,faction,tier],index)=>{const data=agentTierData[tier];const id=catalog.length;catalog.push({name:name+" | "+faction,value:data.value,rarity:data.rarity,emoji:"🪖",category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:index+3,image:"assets/agents/agent-roster.svg",collectorItem:true});collectorItemIds.push(id);});
-cases.push({name:"Коллекционер BRUH",price:1320,emoji:"🎒",collectorCase:true,drops:collectorItemIds.map(id=>{const item=catalog[id];return {id,weight:item.category==="agent"?({Master:.6,Superior:1.5,Exceptional:4,Distinguished:9}[item.agentTier]||1):({graffiti:8,pin:5,music:1.5}[item.category]||1)}})});
-balanceCaseOdds(cases[cases.length-1]);
+// Four dedicated collector cases: agents, graffiti, pins and music kits.
+cases[20].seasonal=true;cases[21].seasonal=true;
+const collectorCaseGroups=[
+ {name:"Агенты CS2",price:2400,emoji:"♟",category:"agent",weight:item=>({Master:.7,Superior:1.8,Exceptional:4,Distinguished:8}[item.agentTier]||1)},
+ {name:"Граффити",price:900,emoji:"▧",category:"graffiti",weight:item=>({common:7,uncommon:3,epic:1}[item.rarity]||1)},
+ {name:"Значки",price:1200,emoji:"✦",category:"pin",weight:item=>({uncommon:5,rare:3,legend:1}[item.rarity]||1)},
+ {name:"Музыкальные наборы",price:4500,emoji:"♫",category:"music",weight:item=>({epic:6,legend:2,mythic:1}[item.rarity]||1)}
+];
+collectorCaseGroups.forEach(group=>{
+ const drops=collectorItemIds.filter(id=>catalog[id].category===group.category).map(id=>({id,weight:group.weight(catalog[id])}));
+ if(!drops.length)throw new Error("Пустой коллекционный кейс: "+group.name);
+ const box={name:group.name,price:group.price,emoji:group.emoji,collectorCase:true,categoryTag:"COLLECTOR",drops};
+ cases.push(box);balanceCaseOdds(box);
+});
 
 
 
