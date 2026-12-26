@@ -3,6 +3,7 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
 const pageErrors = [];
+let testedCaseCount = 0;
 const viewports = [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "mobile", width: 390, height: 844 },
@@ -20,9 +21,14 @@ try {
     });
 
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length, null, { timeout: 15000 });
 
-    assert.equal(await page.locator("#caseGrid .case-card").count(), 23, "all cases should render");
+    testedCaseCount = await page.evaluate(() => cases.length);
+    assert.equal(await page.locator("#caseGrid .case-card").count(), testedCaseCount, "all configured cases should render");
+    assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), await page.evaluate(() => catalog.length),
+      "every catalog item should have a collection card");
+    assert.equal(await page.locator("#collectionGrid .collection-skin-card .bruh-skin-stage .item-art").count(), await page.evaluate(() => catalog.length),
+      "every collection card should include item artwork or its fallback");
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
     await page.locator("#caseGrid .case-open-btn").first().click();
@@ -76,7 +82,7 @@ try {
       return viable;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 5);
     const contractCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
@@ -141,7 +147,7 @@ try {
     });
     assert.ok(swapScenario, "catalog should contain a blocked contract that becomes valid after one owned-item swap");
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 6);
     const swapCheckboxes = page.locator("#inventoryList .bruh-skin-select input");
@@ -188,7 +194,7 @@ try {
       return chosen;
     });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === 23);
+    await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
     await page.evaluate(() => window.switchTab("inventory", false));
     await page.waitForFunction(() => document.querySelectorAll("#inventoryList .bruh-skin-card").length === 1);
     const balanceBeforeCancel = await page.evaluate(() => state.balance);
@@ -300,7 +306,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], "browser runtime should not throw page errors");
-  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: 23,
+  console.log(JSON.stringify({ result: "PASS", viewports: viewports.map(x => x.name), cases: testedCaseCount,
     caseOddsHidden: true, interruptedOpeningRecovery: true, pageErrors }, null, 2));
 } finally {
   await browser.close();
