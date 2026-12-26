@@ -69,6 +69,7 @@ try {
     });
     assert.equal(imageFallbackWorks, true, "unavailable market image should switch to the generated item illustration");
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
+    await page.evaluate(() => window.switchTab("cases", false));
 
     await page.locator("#caseGrid .case-open-btn").first().click();
     await page.waitForSelector("#caseModal.show");
