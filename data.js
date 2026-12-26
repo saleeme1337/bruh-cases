@@ -55,23 +55,8 @@ catalog.push(
 {"name":"★ Stiletto Knife | Солнечный осколок","image":"","value":32000,"rarity":"exclusive","emoji":"☀️"}
 );
 catalog.slice(63,91).forEach(item=>item.bruhOriginal=true);
-// BRUH CASES — expanded case-specific pools.
-// Keep six signature drops from each original case and add eight rotating catalog items.
-// All pool weights are normalized to exactly 100.
-cases.forEach((box,caseIndex)=>{
- const signature=box.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,8);
- const signatureTotal=signature.reduce((sum,drop)=>sum+drop.weight,0)||1;
- const additions=Array.from({length:14-signature.length},(_,slot)=>({
-  id:63+((caseIndex*9+slot*5)%28),
-  weight:1
- }));
- box.drops=[
-  ...signature.map(drop=>({id:drop.id,weight:+(drop.weight/signatureTotal*94).toFixed(4)})),
-  ...additions
- ];
- const correction=100-box.drops.reduce((sum,drop)=>sum+drop.weight,0);
- box.drops[0].weight=+(box.drops[0].weight+correction).toFixed(4);
-});
+// Preserve the hand-curated, case-specific drop pools.
+// Do not inject a shared rotating item set: it made unrelated cases feel identical.
 cases.sort((a,b)=>a.price-b.price);
 // Target a sustainable expected return while keeping every listed item obtainable.
 function balanceCaseOdds(box){
