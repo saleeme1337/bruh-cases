@@ -25,6 +25,7 @@ try {
 
     testedCaseCount = await page.evaluate(() => cases.length);
     assert.equal(await page.locator("#caseGrid .case-card").count(), testedCaseCount, "all configured cases should render");
+    await page.evaluate(() => window.switchTab("collection", false));
     assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), 60,
       "collection should initially render one page of cards");
     await page.locator("#collectionCategory").selectOption("graffiti");
