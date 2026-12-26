@@ -29,6 +29,16 @@ try {
       "every catalog item should have a collection card");
     assert.equal(await page.locator("#collectionGrid .collection-skin-card .bruh-skin-stage .item-art").count(), await page.evaluate(() => catalog.length),
       "every collection card should include item artwork or its fallback");
+    const artCoverage = await page.evaluate(() => ({
+      expectedGenerated: catalog.filter(item => !item.image && !item.collectorItem && !item.seasonExclusive && !item.bruhOriginal).length,
+      generated: document.querySelectorAll("#collectionGrid .collection-skin-card .generated-skin-art").length,
+      agentPortraits: document.querySelectorAll("#collectionGrid .collection-skin-card .collector-agent-portrait").length,
+      collectorCards: catalog.filter(item => item.collectorItem).length
+    }));
+    assert.equal(artCoverage.generated, artCoverage.expectedGenerated,
+      "every skin without a market image should receive an illustrated fallback: " + JSON.stringify(artCoverage));
+    assert.equal(artCoverage.agentPortraits, 63, "all 63 agents should have individual portrait artwork");
+    assert.equal(artCoverage.collectorCards, 9, "all graffiti, pin and music cards should have collector artwork");
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
     await page.locator("#caseGrid .case-open-btn").first().click();
