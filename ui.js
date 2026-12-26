@@ -568,10 +568,19 @@ function collectorItemArt(item){
   const faction=escapeHTML(item.faction||"SPECIAL UNIT"),name=escapeHTML(item.name||"AGENT");
   return '<div class="item-art collector-art collector-agent-portrait" style="--agent-hue:'+hue+'"><svg viewBox="0 0 180 220" role="img" aria-label="'+name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ag'+seed+'" x2="0" y2="1"><stop stop-color="hsl('+hue+' 65% 38%)"/><stop offset="1" stop-color="#101722"/></linearGradient><radialGradient id="gl'+seed+'"><stop stop-color="hsl('+hue+' 90% 68%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl('+hue+' 90% 40%)" stop-opacity="0"/></radialGradient></defs><rect width="180" height="220" fill="url(#ag'+seed+')"/><circle cx="90" cy="85" r="95" fill="url(#gl'+seed+')"/><path d="M20 220 Q25 163 62 151 L90 143 L118 151 Q155 163 160 220Z" fill="'+gear+'" stroke="#8798a6" stroke-width="2"/><path d="M65 150 L90 171 L115 150 L123 220 H57Z" fill="#17232e"/><path d="M79 139 H101 V163 Q90 174 79 163Z" fill="'+skin+'"/><path d="M64 83 Q64 55 90 53 Q116 55 116 83 V113 Q116 142 90 148 Q64 142 64 113Z" fill="'+skin+'" stroke="#3a2b27" stroke-width="2"/><path d="M65 99 Q73 91 83 98 M97 98 Q107 91 115 99" stroke="#28252a" stroke-width="4" fill="none"/><path d="M86 117 L90 120 L94 117" stroke="#754b3c" stroke-width="2" fill="none"/>'+face+beardShape+headgear+glasses+'<path d="M30 183 L56 163 M150 183 L124 163" stroke="#b8c6cf" stroke-opacity=".35" stroke-width="3"/><path d="M0 193 H180" stroke="hsl('+hue+' 90% 75%)" stroke-opacity=".6" stroke-width="2"/></svg><strong>'+side+'</strong><small>'+faction+'</small><i>'+tier+'</i></div>';
  }
- const palettes={graffiti:["#ff6bd6","#3c174a"],pin:["#f6d477","#4b3515"],music:["#a88cff","#211b4b"]},p=palettes[item.category]||palettes.pin;
- const symbol={smile:"☻",skull:"☠",dragon:"♨",gold:"★",ice:"❄",crown:"♛",night:"♫",round:"◖",anthem:"♪"}[item.art]||item.emoji;
+ const seed=Array.from(item.name||"COLLECTOR").reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,11);
+ const palettes={
+  graffiti:[["#ff6bd6","#3c174a"],["#ff875c","#51251d"],["#66e0c2","#153e3d"],["#a88cff","#261c50"],["#f0ca69","#4a3215"],["#7db7ff","#172d50"]],
+  pin:[["#f6d477","#4b3515"],["#83c9ff","#17395b"],["#e89aa7","#4b1f35"],["#a8d69c","#1d422e"],["#c2a8ff","#302051"],["#f0f0f0","#3b4658"]],
+  music:[["#a88cff","#211b4b"],["#5ed8dc","#153c4a"],["#ff8b67","#4b211f"],["#e9c66c","#493515"],["#85aaff","#1b2f59"],["#f18ad4","#4a1d47"]]
+ },symbols={
+  graffiti:["🎨","💥","🐉","👑","☠️","🌀","⚡","🎯","🔥","😈","💫","🦈"],
+  pin:["📍","🏅","⭐","🛡️","⚔️","🔱","♟️","🏆","🪙","👑","💎","🦅"],
+  music:["🎵","🎧","🎼","🎹","🥁","🎸","🎺","🎤","🎶","📻","🎻","🔊"]
+ },p=(palettes[item.category]||palettes.pin)[seed%6];
+ const symbol={smile:"☻",skull:"☠",dragon:"♨",gold:"★",ice:"❄",crown:"♛",night:"♫",round:"◖",anthem:"♪"}[item.art]||(symbols[item.category]||symbols.pin)[seed%12]||item.emoji;
  const title=item.category==="graffiti"?"SPRAY":item.category==="pin"?"COLLECTOR PIN":"MUSIC KIT";
- return '<div class="item-art collector-art collector-'+item.category+'" style="--collector-a:'+p[0]+';--collector-b:'+p[1]+'"><div class="collector-art-orbit"></div><strong>'+symbol+'</strong><small>'+title+'</small><i>BRUH</i></div>';
+ return '<div class="item-art collector-art collector-'+item.category+'" style="--collector-a:'+p[0]+';--collector-b:'+p[1]+';--collector-hue:'+(seed%360)+'"><div class="collector-art-orbit"></div><strong>'+symbol+'</strong><small>'+title+'</small><i>BRUH</i></div>';
 }
 
 window.openInventoryItem=index=>{
