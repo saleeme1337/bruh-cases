@@ -25,8 +25,24 @@ try {
 
     testedCaseCount = await page.evaluate(() => cases.length);
     assert.equal(await page.locator("#caseGrid .case-card").count(), testedCaseCount, "all configured cases should render");
+    assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), 60,
+      "collection should initially render one page of cards");
+    await page.locator("#collectionCategory").selectOption("graffiti");
+    assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), 60,
+      "category filter should render the first graffiti page");
+    assert.equal(await page.locator("#collectionGrid .collection-skin-card:not([data-category='graffiti'])").count(), 0,
+      "category filter should not leak items from other categories");
+    await page.locator("#collectionSearch").fill("BRUH Anthem");
+    await page.locator("#collectionCategory").selectOption("music");
+    assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), 1,
+      "collection search should find a named music kit");
+    await page.locator("#collectionSearch").fill("");
+    await page.locator("#collectionCategory").selectOption("all");
+    await page.evaluate(() => {
+      while (!document.getElementById("collectionLoadMore").hidden) window.loadMoreCollectionItems();
+    });
     assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), await page.evaluate(() => catalog.length),
-      "every catalog item should have a collection card");
+      "collection pagination should expose every catalog card");
     const collectionArtCoverage = await page.locator("#collectionGrid .collection-skin-card .bruh-skin-stage")
       .evaluateAll(stages => stages.filter(stage => !!stage.querySelector(".item-art")).length);
     assert.equal(collectionArtCoverage, await page.evaluate(() => catalog.length),
