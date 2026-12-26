@@ -245,6 +245,39 @@ const dopplerCase=cases.find(box=>box.name==="Допплер");
 if(!dopplerCase)throw new Error("Кейс «Допплер» не найден");
 const dopplerExisting=new Set(dopplerCase.drops.map(drop=>drop.id));
 Object.values(butterflyDopplerIds).forEach(id=>{if(!dopplerExisting.has(id))dopplerCase.drops.push({id,weight:.04})});
+// Expand regular case pools with curated rewards from the existing catalog.
+// Each case keeps its identity; additions are selected by theme and price tier.
+const caseVarietyAdds={
+ "Первый шаг":[4,28,26,30,16],
+ "Арсенал":[4,29,28,26],
+ "Охотник":[17,23,4,5],
+ "Снайперский":[17,1,6,30],
+ "Рейд":[29,17],
+ "Элитный":[26,23],
+ "Ножевой":[46,38],
+ "Тайный":[49,50],
+ "Пистолетный":[18,28,4,1],
+ "Допплер":[54,46,52,48,47],
+ "Красный барон":[7,17,0,1,14],
+ "Золотая коллекция":[49,38,39,46,37],
+ "Чёрное золото":[50,54,52,48,49],
+ "Император":[45,46,47,50,54],
+ "Драконий престол":[45,54,52,47,11],
+ "Хранилище легенд":[50,51,12,55,45],
+ "BRUH: Чёрный бриллиант":[53,50,52,47,51],
+ "Подарок Санты":[30,6,15,29,22],
+ "Ледяной арсенал":[23,40,7,26,14]
+};
+Object.entries(caseVarietyAdds).forEach(([caseName,itemIds])=>{
+ const box=cases.find(entry=>entry.name===caseName);
+ if(!box)throw new Error("Не найден кейс для расширения: "+caseName);
+ const present=new Set(box.drops.map(drop=>drop.id));
+ itemIds.forEach(id=>{
+  if(!catalog[id]||present.has(id))return;
+  box.drops.push({id,weight:1});
+  present.add(id);
+ });
+});
 // Балансируем только после всех добавлений и окончательных цен каталога.
 cases.forEach(balanceCaseOdds);
 
