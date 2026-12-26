@@ -115,18 +115,39 @@ function renderJackpot(){const es=state.jackpot.entries,pool=jackpotPool(),total
 
 function rarityName(value){return rarityLabels[value]||String(value||"").toUpperCase()}
 
+function generatedSkinArt(item){
+ const name=String(item.name||"CS2 ITEM"),model=name.split("|")[0].replace(/^★\\s*/,"").trim()||"CS2 ITEM";
+ const seed=Array.from(name).reduce((n,ch)=>(n*33+ch.charCodeAt(0))>>>0,5381);
+ const hue=seed%360,id="skin"+seed.toString(36),rarity=String(item.rarity||"common").toLowerCase();
+ const type=/knife|karambit|bayonet|daggers|kukri|talon|ursus|navaja|stiletto|nomad|paracord|survival|classic|falchion|flip|gut|huntsman|bowie|skeleton/i.test(model)?"knife":
+  /gloves/i.test(name)?"gloves":
+  /^(AWP|SSG|SCAR|G3SG1|Scout)/i.test(model)?"sniper":
+  /^(Glock|USP|P250|P2000|Five-SeveN|Tec-9|Desert Eagle|Dual Berettas|CZ75|R8)/i.test(model)?"pistol":
+  /^(XM|Nova|MAG-7|Sawed-Off)/i.test(model)?"shotgun":
+  /^(MP|MAC|P90|UMP|PP-Bizon)/i.test(model)?"smg":"rifle";
+ const art=type==="knife"
+  ?'<path d="M27 126 L143 55 Q158 46 171 51 L151 78 L53 145 L35 145Z" fill="url(#'+id+'m)"/><path d="M27 126 L53 145 L45 163 L18 143Z" fill="#222b39" stroke="#d7e4f4" stroke-opacity=".65"/><path d="M47 135 L61 151 M57 128 L71 144 M67 121 L81 137" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M143 55 L171 51 L151 78 L53 145" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>'
+  :type==="gloves"
+  ?'<path d="M47 145 Q35 119 43 90 L51 55 Q57 43 64 54 L67 91 L75 39 Q82 27 89 42 L88 89 L99 34 Q108 24 113 40 L106 91 L122 53 Q132 45 136 59 L122 119 Q114 153 85 164Z" fill="url(#'+id+'m)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M48 113 Q85 128 124 108 M61 143 L111 139" stroke="#fff" stroke-opacity=".55" stroke-width="4" fill="none"/>'
+  :type==="pistol"
+  ?'<path d="M31 83 L48 69 L121 69 L147 82 L161 83 L161 103 L116 103 L103 119 L86 119 L81 103 L42 103 L31 96Z" fill="url(#'+id+'m)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M85 103 L108 103 L103 146 L82 146Z" fill="#202b3b" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><path d="M49 73 L115 73 M126 84 L151 84" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>'
+  :'<path d="M18 82 L39 68 L116 68 L137 58 L167 66 L183 78 L165 91 L134 91 L117 105 L99 102 L102 90 L48 96 L34 107 L20 100Z" fill="url(#'+id+'m)" stroke="#fff" stroke-opacity=".62" stroke-width="2"/><path d="M90 96 L113 98 L119 147 L96 148Z" fill="#202b3b" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M46 72 L113 72 M54 84 L92 83 M123 70 L153 68" stroke="#fff" stroke-opacity=".65" stroke-width="3"/><path d="M68 68 L80 53 L110 53 L119 68" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>';
+ return '<div class="item-art generated-skin-art" style="--generated-hue:'+hue+'" role="img" aria-label="'+escapeHTML(name)+'"><svg viewBox="0 0 200 190" aria-hidden="true"><defs><linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl('+hue+' 82% 78%)"/><stop offset=".48" stop-color="hsl('+hue+' 74% 48%)"/><stop offset="1" stop-color="hsl('+((hue+45)%360)+' 72% 23%)"/></linearGradient><radialGradient id="'+id+'g"><stop stop-color="hsl('+hue+' 85% 65%)" stop-opacity=".36"/><stop offset="1" stop-color="#0b1019" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="90" r="82" fill="url(#'+id+'g)"/><path d="M12 32H188 M12 158H188 M30 18V172 M170 18V172" stroke="hsl('+hue+' 65% 70%)" stroke-opacity=".12" stroke-dasharray="3 7"/><g transform="translate(0 0)">'+art+'</g><path d="M15 171H185" stroke="hsl('+hue+' 80% 75%)" stroke-opacity=".4"/><text x="100" y="181" text-anchor="middle" fill="#dbe8f8" fill-opacity=".72" font-size="7" font-weight="800" letter-spacing="2">'+escapeHTML(model.slice(0,22).toUpperCase())+'</text></svg><span class="generated-skin-rarity '+escapeHTML(rarity)+'"></span></div>';
+}
+
 function itemArt(item){
  if(item.collectorItem)return collectorItemArt(item);
  if(item.seasonExclusive)return seasonSkinArt(item);
  const fallback=escapeHTML(item.emoji||"◇");
  if(item.bruhOriginal&&!item.image){
-  const hue=Array.from(item.name||"BRUH").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7)%360;
+  const hue=Array.from(item.name||"BRUH").reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7)%360;
   return '<div class="item-art bruh-original-art" style="--skin-hue:'+hue+'" role="img" aria-label="'+escapeHTML(item.name||"Авторский предмет BRUH")+'"><span>'+fallback+'</span><i></i><b>BRUH</b></div>';
  }
+ const generated=generatedSkinArt(item);
  if(item.image){
-  return '<div class="item-art skin-image-art"><img src="'+escapeHTML(item.image)+'" alt="'+escapeHTML(item.name||"Предмет")+'" loading="lazy" decoding="async" onerror="this.parentElement.classList.add(\'is-fallback\');this.remove()" onload="this.parentElement.classList.add(\'is-loaded\')"><span class="item-art-fallback" aria-hidden="true">'+fallback+'</span></div>';
+  return '<div class="item-art skin-image-art"><img src="'+escapeHTML(item.image)+'" alt="'+escapeHTML(item.name||"Предмет")+'" loading="lazy" decoding="async" onerror="this.parentElement.classList.add(\'is-fallback\');this.remove()" onload="this.parentElement.classList.add(\'is-loaded\')"><span class="item-art-fallback" aria-hidden="true">'+fallback+'</span>'+generated+'</div>';
  }
- return '<div class="item-art skin-image-art is-fallback"><span class="item-art-fallback" aria-hidden="true">'+fallback+'</span></div>';
+ return '<div class="item-art skin-image-art is-fallback">'+generated+'</div>';
 }
 
 function skinWearLabel(item){const wear=item.marketQuote?.wear;if(wear)return (wear==="Minimal Wear"?"MW · НЕМНОГО ПОНОШЕННОЕ":wear==="Field-Tested"?"FT · ПОСЛЕ ПОЛЕВЫХ":wear.toUpperCase())+(item.marketPriceStatus==="reference"?" · ОРИЕНТИР":"");if(item.seasonExclusive)return "SEASON 01";if(item.bruhOriginal)return "BRUH ORIGINAL";if(item.collectorItem)return "COLLECTOR DROP";if(item.marketPriceStatus==="out_of_stock")return "НЕТ В НАЛИЧИИ";if(item.marketPriceStatus==="needs_verification")return "ИЗНОС НЕ УТОЧНЁН";return "ИЗНОС НЕ УКАЗАН"}
