@@ -78,6 +78,30 @@ function renderPlayerProgression(){const level=playerLevel(),within=state.progre
 
 function renderSeasonEvent(){const ev=state.seasonEvent,remaining=Math.max(0,ev.endsAt-Date.now()),days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000);document.getElementById("eventReset").textContent="Осталось "+days+" дн. "+hours+" ч.";document.getElementById("seasonEventTasks").innerHTML=eventQuestDefs.map(q=>{const progress=Math.min(q.goal,ev[q.id]||0),claimed=ev.claimed.includes(q.id),ready=progress>=q.goal;return '<div class="weekly-task '+(claimed?"is-claimed":ready?"is-ready":"")+'"><div><b>'+q.title+'</b><small>'+progress+'/'+q.goal+' · +'+q.reward.toLocaleString("ru-RU")+' ₽ · +'+q.xp+' XP</small><div class="weekly-progress"><i style="width:'+(progress/q.goal*100)+'%"></i></div></div><button data-claim-event="'+q.id+'" '+(!ready||claimed?'disabled':'')+'>'+(claimed?'✓ Получено':ready?'ЗАБРАТЬ':'В ПРОЦЕССЕ')+'</button></div>'}).join("");const done=eventQuestDefs.filter(q=>(ev[q.id]||0)>=q.goal).length;document.getElementById("eventGrandInfo").textContent=done+"/3 испытания завершено. Финальная награда: 300 ₽ + 300 XP.";const b=document.getElementById("eventGrandClaim");b.disabled=done!==3||ev.grandClaimed;b.textContent=ev.grandClaimed?"✓ ПОЛУЧЕНО":done===3?"ЗАБРАТЬ 300 ₽ + 300 XP":"ВЫПОЛНИ ВСЕ ИСПЫТАНИЯ"}
 
+let collectionVisibleCount=60;
+function renderCollectionGrid(reset=false){
+ if(reset)collectionVisibleCount=60;
+ const query=(document.getElementById("collectionSearch")?.value||"").trim().toLowerCase();
+ const category=document.getElementById("collectionCategory")?.value||"all";
+ const rarity=document.getElementById("collectionRarity")?.value||"all";
+ const rows=catalog.map((item,id)=>({item,id})).filter(({item})=>
+  (!query||String(item.name||"").toLowerCase().includes(query))
+  &&(category==="all"||(item.category||"skin")===category)
+  &&(rarity==="all"||item.rarity===rarity));
+ const visible=rows.slice(0,collectionVisibleCount);
+ const ownedCounts=new Array(catalog.length).fill(0);
+ state.inventory.forEach(id=>{if(ownedCounts[id]!==undefined)ownedCounts[id]++});
+ const grid=document.getElementById("collectionGrid");
+ grid.innerHTML=visible.map(({item,id})=>{
+  const seen=state.collectionSeen.includes(id),kind=item.category||"skin";
+  return '<article data-category="'+escapeHTML(kind)+'" class="bruh-skin-card collection-skin-card rarity-'+item.rarity+' '+(seen?"collection-owned":"collection-locked")+'">'+skinCardBody(item,{status:seen?"НАЙДЕН":"ЕЩЁ НЕ ОТКРЫТ",extra:"В ИНВЕНТАРЕ: "+ownedCounts[id]})+'</article>';
+ }).join("")||'<div class="inventory-empty">По этому запросу предметы не найдены.</div>';
+ const count=document.getElementById("collectionResultCount");
+ if(count)count.textContent="Показано "+visible.length+" из "+rows.length+" предметов";
+ const more=document.getElementById("collectionLoadMore");
+ if(more){more.hidden=visible.length>=rows.length;more.textContent="ПОКАЗАТЬ ЕЩЁ · "+Math.min(60,rows.length-visible.length)}
+}
+window.loadMoreCollectionItems=()=>{collectionVisibleCount+=60;renderCollectionGrid()};
 function renderCollectionRewards(owned,total){const pct=total?Math.floor(owned/total*100):0;document.getElementById("collectionPercent").textContent=pct+"%";document.getElementById("collectionCount").textContent=owned+" / "+total+" предметов";const rewards=[{n:25,bc:250,xp:100},{n:50,bc:500,xp:200},{n:75,bc:1000,xp:300},{n:100,bc:2000,xp:500}];document.getElementById("collectionRewardList").innerHTML=rewards.map(r=>{const done=state.collectionRewards.includes(r.n),ready=pct>=r.n;return '<div class="weekly-task"><div><b>'+r.n+'% коллекции</b><small>Награда: +'+r.bc.toLocaleString("ru-RU")+' ₽ · +'+r.xp+' XP</small></div><button data-claim-collection="'+r.n+'" '+(!ready||done?'disabled':'')+'>'+(done?'✓ Получено':ready?'ЗАБРАТЬ':'ЗАКРЫТО')+'</button></div>'}).join("")}
 
 function renderWeeklyTasks(){ensureWeeklyTasksCurrent();const w=state.weeklyTasks,done=weeklyQuestDefs.filter(t=>(w[t.id]||0)>=t.goal).length;document.getElementById("weeklyTasksList").innerHTML=weeklyQuestDefs.map(t=>{const progress=Math.min(t.goal,w[t.id]||0),claimed=!!w.claimed[t.id],ready=progress>=t.goal;return '<div class="weekly-task '+(claimed?"is-claimed":ready?"is-ready":"")+'"><div><b>'+t.title+'</b><small>'+t.desc+' · '+progress+'/'+t.goal+'</small><div class="weekly-progress"><i style="width:'+(progress/t.goal*100)+'%"></i></div><small>Награда: +'+t.reward.toLocaleString("ru-RU")+' ₽ · +'+t.xp+' XP</small></div><button data-claim-weekly="'+t.id+'" '+(!ready||claimed?'disabled':'')+' class="'+(ready&&!claimed?'primary':'')+'">'+(claimed?'✓ Получено':ready?'ЗАБРАТЬ':'В ПРОЦЕССЕ')+'</button></div>'}).join("");const grand=done===weeklyQuestDefs.length,btn=document.getElementById("weeklyGrandClaim");document.getElementById("weeklyGrandInfo").textContent=done+'/4 заданий завершено. Бонус: 500 ₽ + 400 XP.';document.getElementById("weeklyGrandBar").style.width=(done/4*100)+'%';btn.disabled=!grand||w.grandClaimed;btn.textContent=w.grandClaimed?"✓ СУПЕРПРИЗ ПОЛУЧЕН":grand?"ЗАБРАТЬ СУПЕРПРИЗ":"ВЫПОЛНИ ВСЕ ЗАДАНИЯ";const now=new Date(),days=(7-(now.getDay()||7))%7,next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+days);next.setHours(23,59,59,999);const remaining=next.getTime()-now.getTime(),hours=Math.floor(remaining/3600000),mins=Math.floor(remaining%3600000/60000);document.getElementById("weeklyReset").textContent="Сброс через "+(days?days+" дн. ":"")+hours+" ч "+mins+" мин";}
@@ -321,8 +345,7 @@ function render(){
  const heroArt=document.getElementById("heroSkinArt");if(heroArt&&catalog[35])heroArt.innerHTML=itemArt(catalog[35]);
  const inventoryValue=state.inventory.reduce((sum,id)=>sum+catalog[id].value,0);document.getElementById("inventorySummary").textContent=state.inventory.length+" шт. • оценка "+inventoryValue.toLocaleString("ru-RU")+" ₽";document.getElementById("statItems").textContent=state.inventory.length;document.getElementById("statValue").textContent=inventoryValue.toLocaleString("ru-RU")+" ₽";document.getElementById("statBalance").textContent=state.balance.toLocaleString("ru-RU")+" ₽";
  renderInventory();renderProfile();renderPass();renderJackpot();renderMarket();
- const ownedCounts=new Array(catalog.length).fill(0);state.inventory.forEach(id=>{if(ownedCounts[id]!==undefined)ownedCounts[id]++});
- const uniqueOwned=state.collectionSeen.length;renderCollectionRewards(uniqueOwned,catalog.length);document.getElementById("collectionGrid").innerHTML=catalog.map((x,i)=>{const seen=state.collectionSeen.includes(i);return '<article class="bruh-skin-card collection-skin-card rarity-'+x.rarity+' '+(seen?"collection-owned":"collection-locked")+'">'+skinCardBody(x,{status:seen?"НАЙДЕН":"ЕЩЁ НЕ ОТКРЫТ",extra:"В ИНВЕНТАРЕ: "+ownedCounts[i]})+'</article>'}).join("");
+ const uniqueOwned=state.collectionSeen.length;renderCollectionRewards(uniqueOwned,catalog.length);renderCollectionGrid();
  const opts=state.inventory.map((x,i)=>`<option value="${i}">${catalog[x].name} — ${catalog[x].value} ₽</option>`).join("");
  const oldSource=document.getElementById("upgradeItem").value,oldTarget=document.getElementById("targetItem").value;
  document.getElementById("upgradeItem").innerHTML=opts||"<option value=''>Нет предметов</option>";
@@ -827,6 +850,10 @@ document.getElementById("profileTitleSelect").onchange=e=>setProfileTitle(e.targ
 document.getElementById("dailyBtn").onclick=claimDailyBonus;
 document.getElementById("weeklyTasksList").addEventListener("click",e=>{const btn=e.target.closest("[data-claim-weekly]");if(btn)claimWeeklyTask(btn.dataset.claimWeekly)});
 document.getElementById("weeklyGrandClaim").onclick=claimWeeklyGrandReward;document.getElementById("seasonEventTasks").addEventListener("click",e=>{const b=e.target.closest("[data-claim-event]");if(b)claimSeasonEventTask(b.dataset.claimEvent)});document.getElementById("eventGrandClaim").onclick=claimSeasonEventGrandReward;document.getElementById("collectionRewardList").addEventListener("click",e=>{const b=e.target.closest("[data-claim-collection]");if(b)claimCollectionReward(Number(b.dataset.claimCollection))});
+document.getElementById("collectionSearch").addEventListener("input",()=>renderCollectionGrid(true));
+document.getElementById("collectionCategory").addEventListener("change",()=>renderCollectionGrid(true));
+document.getElementById("collectionRarity").addEventListener("change",()=>renderCollectionGrid(true));
+document.getElementById("collectionLoadMore").addEventListener("click",()=>window.loadMoreCollectionItems());
 document.getElementById("dailyTasksList").addEventListener("click",e=>{const btn=e.target.closest("[data-claim-task]");if(btn)claimDailyTask(btn.dataset.claimTask)});
 document.getElementById("copyRef").onclick=async()=>{const btn=document.getElementById("copyRef"),code=document.getElementById("refCode").textContent,link="https://t.me/BruhCasesBot?start="+encodeURIComponent(code);try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(link);else{const field=document.createElement("textarea");field.value=link;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const ok=document.execCommand("copy");field.remove();if(!ok)throw new Error("copy unavailable")}btn.textContent="Ссылка скопирована";}catch(e){btn.textContent="Не удалось скопировать";console.warn("Clipboard unavailable",e)}setTimeout(()=>{btn.textContent="Скопировать ссылку"},2200)};
 
