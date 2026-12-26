@@ -25,7 +25,7 @@ for (const [id, item] of catalog.entries()) {
   if (item?.name && seenNames.has(item.name)) catalogIssues.push(`item #${id}: duplicate name ${item.name}`);
   if (item?.name) seenNames.add(item.name);
   if (item?.image && typeof item.image !== "string") catalogIssues.push(`item #${id}: invalid image field`);
-  if (typeof item?.image === "string" && item.image && !/^https:\\/\\//.test(item.image)
+  if (typeof item?.image === "string" && item.image && !item.image.startsWith("https://")
     && !existsSync(resolve(root, item.image))) catalogIssues.push(`item #${id}: missing local art ${item.image}`);
   if (!item?.image && !item?.collectorItem && !item?.seasonExclusive && !item?.bruhOriginal) {
     catalogIssues.push(`item #${id}: no image and no dedicated art fallback`);
