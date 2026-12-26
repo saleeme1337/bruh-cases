@@ -1991,6 +1991,138 @@ body.case-open-view .mobile-dock{display:none!important}
  }
 }
 </style>
+
+<style id="bruh-black-premium-theme">
+/* BRUH CASES — Black Premium visual layer */
+:root{
+ --bg:#070809;--panel:#101214;--panel2:#171a1d;--red:#c94b55;--muted:#858b93;--gold:#c7a66a;
+ --app-bg:#070809;--app-panel:#101214;--app-panel2:#171a1d;--app-line:#292d31;
+ --app-muted:#858b93;--app-text:#f0f1f2;--app-mint:#c7a66a;--app-gold:#d4b77d;--app-red:#c94b55;
+ --skin-card-line:rgba(255,255,255,.10);--skin-card-text:#f0f1f2;
+ color-scheme:dark;
+}
+html{background:#070809}
+body{
+ background:#070809!important;color:#f0f1f2!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+body:before,body:after{display:none!important}
+.wrap{background:transparent!important}
+.app-topbar{
+ background:rgba(14,15,17,.96)!important;border:1px solid #292c30!important;
+ border-radius:12px!important;box-shadow:0 12px 34px #0009!important;
+ backdrop-filter:blur(18px);
+}
+.topbar-page small,.app-sidebar:after{color:#c7a66a!important}
+.topbar-tools .sound-toggle{background:#17191c!important;border-color:#303338!important;color:#c5c8cc!important}
+.topbar-tools .balance{
+ background:#171512!important;border:1px solid #51432b!important;color:#e0c58e!important;
+ border-radius:10px!important;box-shadow:none!important;
+}
+.topbar-tools .balance small{color:#9e8a65!important}
+.app-sidebar{
+ background:#0d0e10f7!important;border:1px solid #292c30!important;
+ border-radius:14px!important;box-shadow:0 18px 48px #000b!important;
+}
+.app-sidebar button{color:#a1a5aa!important;border-radius:9px!important}
+.app-sidebar button>span{background:#191b1e!important;color:#aeb3b9!important;border-radius:7px!important}
+.app-sidebar button:hover{background:#1b1d20!important;color:#fff!important}
+.app-sidebar button.active{
+ background:linear-gradient(90deg,#28221a,#191817)!important;
+ border-color:#594a31!important;color:#f0d7a4!important;box-shadow:inset 2px 0 #c7a66a!important;
+}
+.app-sidebar button.active>span{background:#3a3020!important;color:#e0c58e!important}
+.sidebar-label{color:#666d75!important}
+.sidebar-foot{border-color:#292c30!important;color:#72777e!important}
+.hero-banner,.winter-hero{
+ background:linear-gradient(110deg,#141517,#0d0e10 58%,#171411)!important;
+ border:1px solid #2c2d2e!important;border-radius:14px!important;box-shadow:0 20px 55px #0008!important;
+}
+.hero-banner:before{background:linear-gradient(90deg,transparent 55%,#c7a66a08)!important}
+.hero-banner h1 em{color:#d0ad70!important;text-shadow:none!important}
+.hero-kicker,.eyebrow{color:#aaa39a!important}
+.hero-banner .sub{color:#969ba1!important}
+.hero-cta,.primary,.tabs button.active{
+ background:linear-gradient(135deg,#a83b45,#792b33)!important;color:#fff!important;
+ box-shadow:0 7px 20px #0008!important;border:1px solid #c75a62!important;
+}
+button{border-radius:9px!important;transition:background .18s,border-color .18s,transform .18s,filter .18s}
+button:not(.primary):not(.hero-cta){background:#1b1d20;color:#e6e7e9}
+button:not(:disabled):hover{filter:brightness(1.12)}
+.card,.case-card,.skin-card,.drop-preview-card,.daily-task,.weekly-task,.item,.market-card,
+.pass-level,.profile-panel,.contract-panel,.upgrade-panel,.jackpot-panel{
+ background:linear-gradient(155deg,#17191c,#101113 72%)!important;
+ border-color:#2b2e32!important;box-shadow:0 10px 26px #0007!important;
+}
+.case-card{border-radius:12px!important;padding:14px!important}
+.case-card:before{background:linear-gradient(180deg,#c7a66a0b,transparent)!important}
+.case-card:hover{border-color:#746044!important;box-shadow:0 16px 32px #000b!important;transform:translateY(-3px)}
+.case-card .caseart,.skin-art,.drop-preview-card .skin-art{
+ background:radial-gradient(ellipse at 50% 45%,#292b2e,#101113 72%)!important;
+ border:1px solid #2a2d30!important;border-radius:9px!important;
+}
+.case-index,.case-mark{color:#92979d!important}
+.case-mark,.price,.bruh-skin-value>strong{color:#d4b77d!important}
+.bruh-skin-card{
+ background:linear-gradient(155deg,#181a1d,#0e0f11 68%,#090a0b)!important;
+ border-color:#303337!important;border-radius:12px!important;box-shadow:0 10px 24px #0008!important;
+}
+.bruh-skin-card:before{opacity:.42!important}
+.bruh-skin-card:after{opacity:.035!important}
+.bruh-skin-stage{
+ background:radial-gradient(ellipse at 50% 43%,#282b2f,#111214 70%)!important;
+ border-color:#34373b!important;border-radius:9px!important;
+}
+.bruh-skin-stage:before{border-color:#ffffff12!important}
+.bruh-skin-rarity{background:#101113!important}
+.bruh-skin-value{background:#111214!important;border-color:#303236!important}
+.bruh-skin-topline>span,.bruh-skin-name-wrap>small,.bruh-skin-value>small{color:#8f959c!important}
+.drop-preview-chance{background:#0b0c0d!important;border-color:#303236!important}
+.case-details-box,.case-modal-box{
+ background:linear-gradient(155deg,#181a1d,#0b0c0e)!important;
+ border:1px solid #3a3c40!important;border-radius:14px!important;box-shadow:0 24px 80px #000e!important;
+}
+.case-details-hero,.case-prize-reveal{
+ background:radial-gradient(ellipse at 50% 35%,#292b2e,#101113 72%)!important;border-color:#393c40!important;
+}
+.case-modal-kicker{color:#d4b77d!important}
+.reel-window{background:#0a0b0c!important;border-color:#34373b!important}
+.reel-window:before{background:#c7a66a!important;box-shadow:0 0 12px #c7a66a66!important}
+.reel-item{background:linear-gradient(145deg,#242629,#111214)!important;border-color:#383b3f!important}
+.upgrade-machine{background:linear-gradient(180deg,#111214,#191b1e)!important;border-color:#35383c!important}
+.upgrade-wheel{border-color:#383b40!important}
+.wheel-hub{background:radial-gradient(circle,#292c30,#101113 72%)!important;border-color:#77736a!important}
+input,select,textarea{background:#0e0f11!important;border-color:#34373b!important;color:#f0f1f2!important}
+input:focus,select:focus,textarea:focus{outline:1px solid #8e744d!important;border-color:#8e744d!important}
+.notice{background:#241719!important;color:#e8b8bb!important;border:1px solid #603238}
+.daily-task-progress span,.weekly-progress i{background:linear-gradient(90deg,#8e3b43,#c7a66a)!important}
+.weekly-panel{background:#151618!important;border-color:#554832!important}
+.weekly-kicker,.weekly-grand b{color:#d4b77d!important}
+.weekly-grand{background:#c7a66a0b!important;border-color:#796344!important}
+.common{color:#aeb3ba!important}.rare{color:#b6a0d4!important}.epic{color:#86a9d2!important}
+.legend{color:#d5b16d!important}.mythic{color:#d88b9d!important}
+.winter-snow,.snow-overlay,.season-reveal-sparks{display:none!important}
+.hero-glow,.hero-orbit,.hero-float{opacity:.18!important;filter:grayscale(1)!important}
+.tabs.app-sidebar button.active{background:linear-gradient(90deg,#28221a,#191817)!important}
+footer{color:#62676d!important}
+@media(max-width:900px){
+ .app-topbar{border-radius:11px!important}
+}
+@media(max-width:650px){
+ .app-topbar{background:#0e0f11f5!important;border-color:#292c30!important}
+ nav.tabs.app-sidebar{
+  background:#0d0e10f5!important;border:1px solid #303236!important;
+  border-radius:13px!important;box-shadow:0 12px 34px #000d!important;
+ }
+ nav.tabs.app-sidebar button{border-radius:9px!important}
+ nav.tabs.app-sidebar button.active{background:#28221a!important;border-color:#594a31!important;box-shadow:inset 0 2px #c7a66a!important}
+ .hero-banner{border-radius:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .case-card,.bruh-skin-card,button{transition:none!important}
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
