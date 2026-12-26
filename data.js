@@ -240,6 +240,41 @@ graffitiUsdQuotes.forEach(([design,usd])=>{
    note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
  });
 });
+// Дополнительные рыночные позиции из видимой части каталога CS:GO Collection.
+// Добавляем только карточки с опубликованной ценой; совпадения пропускаются.
+const extraGraffitiUsdQuotes=[
+ ["Easy Peasy",6.91],["Banana",6.32],["Cheongsam",4.06],["Guardian",3.93],
+ ["Wings",3.73],["EZ",3.66],["Tamara",3.44],["Crown",3.01],
+ ["Longevity",2.77],["Fnatic | Krakow 2017",2.75],["Space Soldiers | London 2018",2.71],
+ ["Non-Veg",2.63]
+];
+extraGraffitiUsdQuotes.forEach(([design,usd])=>{
+ const name="Sealed Graffiti | "+design;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<1?"common":usd<3?"uncommon":usd<6?"rare":usd<10?"epic":"legend",
+  emoji:"🎨",category:"graffiti",collectorItem:true,marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/graffiti",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
+const extraMusicUsdQuotes=[
+ ["Blitz Kids","The Good Youth",10.23]
+];
+extraMusicUsdQuotes.forEach(([artist,title,usd])=>{
+ const name="Music Kit | "+artist+", "+title;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<2?"uncommon":usd<4?"rare":usd<8?"epic":"legend",
+  emoji:"🎵",category:"music",collectorItem:true,marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/music-kits",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
 collectorItems.push(...marketCollectorItems);
 const cs2AgentCatalog=[
  ["'Medium Rare' Crasswater","T","Guerrilla Warfare","Master"],
