@@ -447,6 +447,36 @@ Object.entries(collectorCaseNames).forEach(([category,caseName])=>{
   }
  });
 });
+// Разводим стартовые кейсы по разным пулам: максимум одно повторение на соседний кейс.
+// Один недорогой предмет оставляем как якорь ожидаемой доходности, остальные награды уникальны.
+const starterCaseDiversity=[
+ {name:"Первый шаг",fallbackLowId:5},
+ {name:"Арсенал",fallbackLowId:21},
+ {name:"Охотник",fallbackLowId:28},
+ {name:"Снайперский",fallbackLowId:27}
+];
+const starterCaseUsed=new Set();
+starterCaseDiversity.forEach(plan=>{
+ const box=cases.find(entry=>entry.name===plan.name);
+ if(!box)throw new Error("Не найден стартовый кейс для диверсификации: "+plan.name);
+ const cap=Math.max(box.price*80,box.price+5000),target=box.price*.90;
+ const eligible=catalog.map((item,id)=>({item,id})).filter(({item,id})=>
+  !starterCaseUsed.has(id)&&item&&!item.collectorItem&&!item.seasonExclusive
+  &&!["agent","graffiti","pin","music"].includes(item.category)
+  &&Number.isSafeInteger(item.value)&&item.value>0&&item.value<=cap);
+ let lower=eligible.filter(entry=>entry.item.value<=target).sort((a,b)=>b.item.value-a.item.value);
+ if(!lower.length){
+  const fallback=catalog[plan.fallbackLowId];
+  if(!fallback||fallback.value>target)throw new Error("Нет доступной низкой награды для кейса "+plan.name);
+  lower=[{item:fallback,id:plan.fallbackLowId}];
+ }
+ const upper=eligible.filter(entry=>entry.item.value>target)
+  .sort((a,b)=>Math.abs(Math.log(a.item.value/target))-Math.abs(Math.log(b.item.value/target))||a.id-b.id);
+ const chosen=[lower[0],...upper.slice(0,9)];
+ if(chosen.length!==10)throw new Error("Недостаточно разнообразных наград для кейса "+plan.name);
+ box.drops=chosen.map(({id})=>({id,weight:1}));
+ chosen.forEach(({id})=>starterCaseUsed.add(id));
+});
 // Балансируем только после всех добавлений и окончательных цен каталога.
 cases.forEach(balanceCaseOdds);
 
