@@ -41,7 +41,7 @@ try {
     assert.equal(artCoverage.generated, artCoverage.expectedGenerated,
       "every skin without a market image should receive an illustrated fallback: " + JSON.stringify(artCoverage));
     assert.equal(artCoverage.agentPortraits, 63, "all 63 agents should have individual portrait artwork");
-    assert.deepEqual(artCoverage.collectorCounts, { graffiti: 48, pin: 48, music: 80 },
+    assert.deepEqual(artCoverage.collectorCounts, { graffiti: 101, pin: 48, music: 80 },
       "every imported collector item should render with category artwork");
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
