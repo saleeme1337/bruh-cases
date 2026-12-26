@@ -210,6 +210,36 @@ musicUsdQuotes.forEach(([artist,title,usd])=>{
    note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
  });
 });
+const graffitiUsdQuotes=[
+ ["Fancy Koi",14.87],["Recoil AWP",10.76],["Toy Tiger",10.23],["100 Thieves | Boston 2018",10.22],
+ ["Team Spirit | London 2018",9.86],["HellRaisers | London 2018",9.37],["Noodles",9.26],["Rage",8.32],
+ ["Recoil UMP-45",7.57],["Recoil AK-47",7.35],["FaZe Clan | London 2018",7.21],["Tyloo | Boston 2018",6.27],
+ ["HellRaisers | Atlanta 2017",6.20],["Drug War Veteran",5.84],["Virtus.Pro | London 2018",5.41],
+ ["Kawaii Killer CT",5.30],["Tyloo | London 2018",5.14],["Fire Serpent",5.09],
+ ["Team EnVyUs | Atlanta 2017",5.06],["Natus Vincere | Atlanta 2017",4.99],["Phoenix",4.61],
+ ["Skull n' Crosshairs",4.38],["mousesports | Krakow 2017",4.33],["Rekt",4.33],["Recoil M4A4",4.32],
+ ["Rice Bomb",3.97],["Clutch King",3.93],["FaZe Clan | Boston 2018",3.91],
+ ["Natus Vincere | Krakow 2017",3.79],["Recoil XM1014",3.78],["EZ",3.66],["Howling Dawn",3.55],
+ ["FACEIT | London 2018",3.40],["Recoil PP-Bizon",3.24],["Recoil SG 553",3.24],["Zombie Hop",3.22],
+ ["Natus Vincere | London 2018",3.18],["Rising Skull",3.12],["Flash Gaming | Boston 2018",3.03],
+ ["Recoil MP7",3.02],["Recoil MP9",3.02],["SK Gaming | Boston 2018",3.01],
+ ["Natus Vincere | Boston 2018",2.98],["Rogue | London 2018",2.92],["G2 Esports | Atlanta 2017",2.90],
+ ["Cloud9 | Boston 2018",2.88],["mousesports | London 2018",2.84],
+ ["Flipsid3 Tactics | Atlanta 2017",2.81],["Longevity",2.77],["Fnatic | Krakow 2017",2.75],
+ ["Space Soldiers | London 2018",2.71],["Twin Koi",2.69],["Non-Veg",2.63]
+];
+graffitiUsdQuotes.forEach(([design,usd])=>{
+ const name="Sealed Graffiti | "+design;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<1?"common":usd<3?"uncommon":usd<6?"rare":usd<10?"epic":"legend",
+  emoji:"🎨",category:"graffiti",collectorItem:true,marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/graffiti",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
 collectorItems.push(...marketCollectorItems);
 const cs2AgentCatalog=[
  ["'Medium Rare' Crasswater","T","Guerrilla Warfare","Master"],
