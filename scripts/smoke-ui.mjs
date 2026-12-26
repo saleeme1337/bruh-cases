@@ -51,6 +51,22 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
 
+    for (let caseIndex = 0; caseIndex < testedCaseCount; caseIndex++) {
+      const expectedDrops = await page.evaluate(index => cases[index].drops.length, caseIndex);
+      await page.evaluate(index => window.showCaseDetails(index), caseIndex);
+      await page.waitForSelector("#caseModal.show");
+      assert.equal(await page.locator("#caseDetailsGrid .bruh-skin-card").count(), expectedDrops,
+        "case details should render every reward for case #" + caseIndex);
+      assert.equal(await page.locator("#caseDetailsGrid .drop-preview-chance").count(), 0,
+        "case details must keep drop odds hidden for case #" + caseIndex);
+      const cardsWithArt = await page.locator("#caseDetailsGrid .bruh-skin-stage")
+        .evaluateAll(stages => stages.filter(stage => !!stage.querySelector(".item-art")).length);
+      assert.equal(cardsWithArt, expectedDrops,
+        "every reward card should show artwork or fallback in case #" + caseIndex);
+      await page.evaluate(() => window.closeCaseDetails());
+      await page.waitForFunction(() => !document.getElementById("caseModal").classList.contains("show"));
+    }
+
     for (const tab of ["cases", "inventory", "upgrade", "market", "jackpot", "pass", "daily", "profile", "modes", "collection", "ref", "admin"]) {
       await page.evaluate((name) => window.switchTab(name, false), tab);
       await page.waitForTimeout(80);
