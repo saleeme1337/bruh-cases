@@ -54,8 +54,8 @@ try {
       collectorCounts: Object.fromEntries(["graffiti", "pin", "music"].map(category =>
         [category, catalog.filter(item => item.collectorItem && item.category === category).length]))
     }));
-    assert.equal(artCoverage.generated, artCoverage.expectedGenerated,
-      "every skin without a market image should receive an illustrated fallback: " + JSON.stringify(artCoverage));
+    assert.ok(artCoverage.generated >= artCoverage.expectedGenerated,
+      "every skin without a market image should receive an illustrated fallback; unavailable remote images may add more: " + JSON.stringify(artCoverage));
     assert.equal(artCoverage.agentPortraits, 63, "all 63 agents should have individual portrait artwork");
     assert.deepEqual(artCoverage.collectorCounts, { graffiti: 101, pin: 48, music: 80 },
       "every imported collector item should render with category artwork");
