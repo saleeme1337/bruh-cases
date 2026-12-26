@@ -134,6 +134,8 @@ try {
       await page.evaluate(({ sourceId, targetId }) => {
         window.selectUpgradeSource(0);
         window.selectUpgradeTarget(targetId);
+        window.__bruhOriginalSleep = window.sleep;
+        window.__bruhOriginalRandom = Math.random;
         window.sleep = async () => {};
         Math.random = () => 0;
       }, upgradeSetup);
@@ -154,6 +156,68 @@ try {
       assert.equal(upgradeResult.wins, 1, "winning upgrade should increment wins");
       assert.equal(upgradeResult.losses, 0, "winning upgrade should not increment losses");
       assert.equal(upgradeResult.balance, 10000, "uninsured upgrade should not charge the wallet");
+      await page.evaluate(() => {
+        if (window.__bruhOriginalSleep) window.sleep = window.__bruhOriginalSleep;
+        if (window.__bruhOriginalRandom) Math.random = window.__bruhOriginalRandom;
+      });
+
+      const marketSetup = await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+        saved.balance = 10000;
+        saved.inventory = [16];
+        saved.market = { listings: [], nextId: 1 };
+        saved.pendingDrop = null;
+        localStorage.setItem("bruhDemo", JSON.stringify(saved));
+        return { itemId: 16, price: catalog[16].value };
+      });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
+      await page.evaluate(() => window.switchTab("market", false));
+      await page.locator("#marketItem").selectOption("0");
+      await page.locator("#marketPrice").fill(String(marketSetup.price));
+      await page.locator("#marketListBtn").click();
+      await page.evaluate(() => renderMarket());
+      assert.equal(await page.evaluate(() => state.market.listings.length), 1,
+        "market should create a player listing from an inventory item");
+      assert.equal(await page.evaluate(() => state.inventory.length), 0,
+        "market listing should move the item out of inventory");
+      page.once("dialog", async dialog => {
+        assert.match(dialog.message(), /без комиссии/);
+        await dialog.accept();
+      });
+      await page.locator("#marketOwnListings button").first().click();
+      await page.evaluate(() => renderMarket());
+      const marketSale = await page.evaluate(() => ({
+        balance: state.balance,
+        inventory: state.inventory.slice(),
+        listings: state.market.listings.length,
+        sales: state.stats.sales
+      }));
+      assert.equal(marketSale.balance, 10000 + marketSetup.price,
+        "bot buyout should pay 100% of the listed item's base value");
+      assert.deepEqual(marketSale.inventory, [], "bot buyout should not return the sold item to inventory");
+      assert.equal(marketSale.listings, 0, "bot buyout should remove the listing");
+      assert.equal(marketSale.sales, 1, "bot buyout should increment sales");
+
+      await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem("bruhDemo") || "{}");
+        saved.jackpot = { entries: [], lastResult: "", botRatios: null, difficulty: "normal", history: [] };
+        localStorage.setItem("bruhDemo", JSON.stringify(saved));
+      });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
+      await page.evaluate(() => window.switchTab("jackpot", false));
+      await page.locator("#jackpotBet").fill("500");
+      await page.locator("#jackpotJoin").click();
+      const jackpotJoin = await page.evaluate(() => ({
+        balance: state.balance,
+        mine: state.jackpot.entries.filter(entry => entry.name === "Ты").reduce((sum, entry) => sum + entry.amount, 0),
+        entries: state.jackpot.entries.length
+      }));
+      assert.equal(jackpotJoin.balance, 9500, "joining jackpot should debit the selected stake");
+      assert.equal(jackpotJoin.mine, 500, "jackpot should retain the player's exact stake");
+      assert.ok(jackpotJoin.entries >= 1, "jackpot should contain the player's entry");
+
     }
 
     const tradeUpSetup = await page.evaluate(() => {
