@@ -177,6 +177,39 @@ const musicQuotes=[
  ["TWERL and Ekko & Sidetrack","Under Bright Lights",6.69],["Various Artists","Hotline Miami",1.93]
 ];
 musicQuotes.forEach(([artist,title,eur])=>addMarketCollector("music","Music Kit | "+artist+", "+title,eur,"🎵"));
+const musicUsdQuotes=[
+ ["Neck Deep","Life's Not Out for You",16.36],["Blitz Kids","The Good Youth",13.67],
+ ["ALLEYCVT & LEVEL UP","BELIEVE",10.20],["Pegboard Nerds","Disconnected",8.88],
+ ["F.O.O.L","Criminals",7.09],["Sarah Schachner","KOLIBRI",6.06],
+ ["Arcando & Pirapus","Ultrasound",6.02],["Tristam & Braken","Flight",5.49],
+ ["Dren","Death's Head Demolition",4.46],["Noisestorm","Crab Rave",4.41],
+ ["Matt Levine","Agency",4.11],["DJ DIESEL & Hairitage","BANG YOUR HEAD",4.07],
+ ["Vicetone & Cozi Zuehlsdorff","Nevada",3.80],["Kelly Bailey","Hazardous Environments",3.77],
+ ["Altare","Change My Mind",3.26],["ShockOne","Voices",2.96],
+ ["Lennie Moore","Java Havana Funkaloo",2.89],["Damjan Mravunac","The Talos Principle",2.83],
+ ["Jesse Harlin","Astro Bellum",2.71],["Sam Marshall","Clutch",2.47],
+ ["Starjunk 95","Industrial Sunset Memories",2.41],["Skog","Metal",2.37],
+ ["Laura Shigihara","Work Hard, Play Hard",2.30],["Troels Folmann","Uber Blasto Phone",2.28],
+ ["Daniel Sadowski","Total Domination",2.26],["HEALTH","RAT WARS",2.11],
+ ["Austin Wintory","Desert Fire",2.05],["Robert Allaire","Insurgency",2.05],
+ ["Ian Hultquist","Lion's Mouth",1.85],["Michael Bross","Invasion!",1.83],
+ ["Darude","Moments CS:GO",1.82],["Jonathan Young","Starship Velociraptor",1.78],
+ ["Repiet & Julia Kleijn","On And On",1.78],["New Beat Fund","Sponge Fingerz",1.75],
+ ["Amon Tobin","All for Dust",1.74],["Sasha","LNOE",1.66],["Austin Wintory","Bachram",1.58]
+];
+const usdRubRate=81.9040;
+musicUsdQuotes.forEach(([artist,title,usd])=>{
+ const name="Music Kit | "+artist+", "+title;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<2?"uncommon":usd<4?"rare":usd<8?"epic":"legend",emoji:"🎵",category:"music",collectorItem:true,
+  marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/music-kits",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
 collectorItems.push(...marketCollectorItems);
 const cs2AgentCatalog=[
  ["'Medium Rare' Crasswater","T","Guerrilla Warfare","Master"],
