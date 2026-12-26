@@ -174,12 +174,15 @@ try {
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => window.switchTab && document.querySelectorAll("#caseGrid .case-card").length === cases.length);
       await page.evaluate(() => window.switchTab("market", false));
+      const initialMarketListings = await page.evaluate(() => state.market.listings.length);
       await page.locator("#marketItem").selectOption("0");
       await page.locator("#marketPrice").fill(String(marketSetup.price));
       await page.locator("#marketListBtn").click();
       await page.evaluate(() => renderMarket());
-      assert.equal(await page.evaluate(() => state.market.listings.length), 1,
-        "market should create a player listing from an inventory item");
+      assert.equal(await page.evaluate(() => state.market.listings.filter(listing => listing.owner === "player").length), 1,
+        "market should create one player listing from an inventory item");
+      assert.equal(await page.evaluate(() => state.market.listings.length), initialMarketListings + 1,
+        "creating a player listing should add exactly one market entry");
       assert.equal(await page.evaluate(() => state.inventory.length), 0,
         "market listing should move the item out of inventory");
       page.once("dialog", async dialog => {
@@ -197,7 +200,7 @@ try {
       assert.equal(marketSale.balance, 10000 + marketSetup.price,
         "bot buyout should pay 100% of the listed item's base value");
       assert.deepEqual(marketSale.inventory, [], "bot buyout should not return the sold item to inventory");
-      assert.equal(marketSale.listings, 0, "bot buyout should remove the listing");
+      assert.equal(marketSale.listings, initialMarketListings, "bot buyout should remove only the player listing");
       assert.equal(marketSale.sales, 1, "bot buyout should increment sales");
 
       await page.evaluate(() => {
