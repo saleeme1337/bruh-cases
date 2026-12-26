@@ -214,7 +214,7 @@ const collectorCaseGroups=[
 collectorCaseGroups.forEach(group=>{
  const drops=collectorItemIds.filter(id=>catalog[id].category===group.category).map(id=>({id,weight:group.weight(catalog[id])}));
  if(!drops.length)throw new Error("Пустой коллекционный кейс: "+group.name);
- const box={name:group.name,price:group.price,emoji:group.emoji,collectorCase:true,categoryTag:"COLLECTOR",drops};
+ const box={name:group.name,price:group.price,emoji:group.emoji,categoryTag:"COLLECTOR",drops};
  cases.push(box);balanceCaseOdds(box);
 });
 
