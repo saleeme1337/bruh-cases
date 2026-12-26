@@ -260,6 +260,9 @@ if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight
 console.log(JSON.stringify({
   syntax: "PASS",
   catalogItems: catalog.length,
+  itemCards: "PASS",
+  agentPortraits: agentItems.length,
+  collectorCounts,
   cases: caseRows.length,
   caseReturnChecks: caseRows,
   contractGuard: "PASS",
