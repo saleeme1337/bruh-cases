@@ -27,7 +27,9 @@ try {
     assert.equal(await page.locator("#caseGrid .case-card").count(), testedCaseCount, "all configured cases should render");
     assert.equal(await page.locator("#collectionGrid .collection-skin-card").count(), await page.evaluate(() => catalog.length),
       "every catalog item should have a collection card");
-    assert.equal(await page.locator("#collectionGrid .collection-skin-card .bruh-skin-stage .item-art").count(), await page.evaluate(() => catalog.length),
+    const collectionArtCoverage = await page.locator("#collectionGrid .collection-skin-card .bruh-skin-stage")
+      .evaluateAll(stages => stages.filter(stage => !!stage.querySelector(".item-art")).length);
+    assert.equal(collectionArtCoverage, await page.evaluate(() => catalog.length),
       "every collection card should include item artwork or its fallback");
     const artCoverage = await page.evaluate(() => ({
       expectedGenerated: catalog.filter(item => !item.image && !item.collectorItem && !item.seasonExclusive).length,
