@@ -55,23 +55,8 @@ catalog.push(
 {"name":"★ Stiletto Knife | Солнечный осколок","image":"","value":32000,"rarity":"exclusive","emoji":"☀️"}
 );
 catalog.slice(63,91).forEach(item=>item.bruhOriginal=true);
-// BRUH CASES — expanded case-specific pools.
-// Keep six signature drops from each original case and add eight rotating catalog items.
-// All pool weights are normalized to exactly 100.
-cases.forEach((box,caseIndex)=>{
- const signature=box.drops.slice().sort((a,b)=>b.weight-a.weight).slice(0,8);
- const signatureTotal=signature.reduce((sum,drop)=>sum+drop.weight,0)||1;
- const additions=Array.from({length:14-signature.length},(_,slot)=>({
-  id:63+((caseIndex*9+slot*5)%28),
-  weight:1
- }));
- box.drops=[
-  ...signature.map(drop=>({id:drop.id,weight:+(drop.weight/signatureTotal*94).toFixed(4)})),
-  ...additions
- ];
- const correction=100-box.drops.reduce((sum,drop)=>sum+drop.weight,0);
- box.drops[0].weight=+(box.drops[0].weight+correction).toFixed(4);
-});
+// Preserve the hand-curated, case-specific drop pools.
+// Do not inject a shared rotating item set: it made unrelated cases feel identical.
 cases.sort((a,b)=>a.price-b.price);
 // Target a sustainable expected return while keeping every listed item obtainable.
 function balanceCaseOdds(box){
@@ -133,7 +118,164 @@ const collectorItems=[
  {name:"Музыкальный набор | Night Drive",value:2400,rarity:"epic",emoji:"🎵",category:"music",art:"night"},
  {name:"Музыкальный набор | Last Round",value:5200,rarity:"legend",emoji:"🎧",category:"music",art:"round"},
  {name:"Музыкальный набор | BRUH Anthem",value:12500,rarity:"mythic",emoji:"🎼",category:"music",art:"anthem"}
+]; 
+const marketCollectorItems=[];
+const collectorFX={eurRub:87.5963,date:"2026-12-26"};
+const collectorRarity=eur=>eur<.1?"common":eur<.75?"uncommon":eur<2.5?"rare":eur<8?"epic":"legend";
+const addMarketCollector=(category,name,eur,emoji)=>{
+ const value=Math.max(1,Math.round(eur*collectorFX.eurRub));
+ marketCollectorItems.push({
+  name,value,rarity:collectorRarity(eur),emoji,category,collectorItem:true,
+  marketPriceStatus:"reference",
+  marketQuote:{source:"CS.MONEY",currency:"EUR",eur,rate:collectorFX.eurRub,checked:collectorFX.date,
+   url:category==="graffiti"?"https://cs.money/csgo/graffiti/":category==="pin"?"https://cs.money/csgo/pins/":"https://cs.money/csgo/music-kits/",
+   note:"Starting price shown on the CS.MONEY category page; converted at the Bank of Russia EUR/RUB reference rate."}
+ });
+};
+const graffitiQuotes=[
+ ["8-Ball (Monarch Blue)",.02],["Backstab (Battle Green)",.02],["Banana",.30],["Bling (Tracer Yellow)",.02],
+ ["Cheongsam",2.51],["Cocky (Blood Red)",.02],["Crown",2.39],["Death Sentence (Shark White)",.02],
+ ["Eat It (Tracer Yellow)",.02],["Eco (Violent Violet)",.02],["Eye Spy (Desert Amber)",.02],["GGEZ (Blood Red)",.03],
+ ["GGWP (Shark White)",.05],["GTG (Violent Violet)",.02],["Guardian",.32],["Heart (Tiger Orange)",.05],
+ ["Ivette",.58],["Jump Shot (Violent Violet)",.02],["Karambit (Desert Amber)",.02],["Keep the Change (Jungle Green)",.02],
+ ["King Me (Tracer Yellow)",.05],["Lambda (Tiger Orange)",.02],["Lightbulb (Tracer Yellow)",.13],["Loser (Shark White)",.07],
+ ["Mr. Teeth (Princess Pink)",.02],["NaCl (Shark White)",.03],["Ninja (Jungle Green)",.02],["Noscope (Shark White)",.04],
+ ["Piggles (Desert Amber)",.03],["Popdog (Jungle Green)",.02],["QQ (Shark White)",.05],["Quickdraw (Blood Red)",.02],
+ ["Rage Mode (Blood Red)",.02],["Sheriff (Battle Green)",.05],["Sorry (Blood Red)",.02],["Speechless (Shark White)",.07],
+ ["Still Happy (Bazooka Pink)",.04],["Take Flight (Tiger Orange)",.02],["Tamara",2.67],["Toasted (Dust Brown)",.02],
+ ["Tombstone (Shark White)",.09],["Welcome to the Clutch",.54],["Wings",.95],["Worry (Blood Red)",.03],["X-Knives (SWAT Blue)",.02]
 ];
+graffitiQuotes.forEach(([name,eur])=>addMarketCollector("graffiti","Sealed Graffiti | "+name,eur,"🎨"));
+const pinQuotes=[
+ ["Aces High",5.81],["Alyx",23.27],["Baggage",2.23],["Black Mesa",4.35],["Bloodhound",5.25],
+ ["Bravo",2.69],["Brigadier General",12.07],["Cache",8.46],["Canals",2.22],["Chroma",10.13],
+ ["City 17",2.76],["Civil Protection",13.80],["CMB",3.48],["Cobblestone",5.01],["Combine Helmet",3.59],
+ ["Copper Lambda",4.86],["Death Sentence",2.60],["Dust II",23.04],["Easy Peasy",2.46],["Guardian 2",2.46],
+ ["Guardian 3",1.80],["Guardian Elite",27.83],["Guardian",2.88],["Headcrab Glyph",3.28],["Health",20.91],
+ ["Howl",36.20],["Hydra",4.20],["Inferno 2",2.40],["Inferno",3.98],["Italy",2.68],["Lambda",4.23],
+ ["Militia",2.40],["Mirage",7.07],["Nuke",4.08],["Office",6.06],["Overpass",2.92],["Phoenix",3.04],
+ ["Sustenance!",4.49],["Tactics",2.43],["Train",2.41],["Valeria Phoenix",44.25],["Victory",3.74],
+ ["Vortigaunt",4.66],["Welcome to the Clutch",2.34],["Wildfire",3.10]
+];
+pinQuotes.forEach(([name,eur])=>addMarketCollector("pin",name+" Pin",eur,"📍"));
+const musicQuotes=[
+ ["3kliksphilip","Heading for the Source",.58],["Adam Beyer","Red Room",2.44],["ALRT","DOPAMINE HIT",3.38],
+ ["AWOLNATION","I Am",1.77],["bbno$","u mad!",1.62],["borne","Give It To Me",2.94],
+ ["Daniel Sadowski","Eye of the Dragon",.79],["Denzel Curry","ULTIMATE",2.62],["Dren","Gunman Taco Truck",10.15],
+ ["DRYDEN","Feel The Power",.92],["Feed Me","High Noon",2.03],["Ghost","Skeletá",1.18],
+ ["Humanity's Last Breath","Void",.46],["ISOxo","inhuman",3.03],["James and the Cold Gun","Chewing Glass",.62],
+ ["Juelz","Floorspace",.92],["Juelz","Shooters",.53],["KILL SCRIPT","All Night",1.24],
+ ["Killer Mike","MICHAEL",11.80],["Knock2","dashstar*",8.02],["Knock2","Make U SWEAT!",.77],
+ ["Meechy Darko","Gothic Luxury",1.13],["Midnight Riders","All I Want for Christmas",2.59],
+ ["Mord Fustang","Diamonds",1.37],["Neck Deep","The Lowlife Pack",1.93],
+ ["Perfect World","Ay Hey",1.68],["Perfect World","花脸 Hua Lian (Painted Face)",2.13],
+ ["PVRIS","Evergreen",1.68],["Rad Cat","Reason",.96],["Scarlxrd","CHAIN$AW.LXADXUT.",1.41],
+ ["Scarlxrd","King, Scar",1.92],["Selective Response","No Love Only Pleasure",1.62],
+ ["Sullivan King","Lock Me Up",.56],["The Verkkars & n0thing","Flashbang Dance",1.77],
+ ["The Verkkars","EZ4ENCE",2.07],["Tigercub","The Perfume of Decay",.49],
+ ["Tim Huling","Neo Noir",.50],["Tree Adams and Ben Bromfield","M.U.D.D. FORCE",.50],
+ ["TWERL and Ekko & Sidetrack","Under Bright Lights",6.69],["Various Artists","Hotline Miami",1.93]
+];
+musicQuotes.forEach(([artist,title,eur])=>addMarketCollector("music","Music Kit | "+artist+", "+title,eur,"🎵"));
+const musicUsdQuotes=[
+ ["Neck Deep","Life's Not Out for You",16.36],["Blitz Kids","The Good Youth",13.67],
+ ["ALLEYCVT & LEVEL UP","BELIEVE",10.20],["Pegboard Nerds","Disconnected",8.88],
+ ["F.O.O.L","Criminals",7.09],["Sarah Schachner","KOLIBRI",6.06],
+ ["Arcando & Pirapus","Ultrasound",6.02],["Tristam & Braken","Flight",5.49],
+ ["Dren","Death's Head Demolition",4.46],["Noisestorm","Crab Rave",4.41],
+ ["Matt Levine","Agency",4.11],["DJ DIESEL & Hairitage","BANG YOUR HEAD",4.07],
+ ["Vicetone & Cozi Zuehlsdorff","Nevada",3.80],["Kelly Bailey","Hazardous Environments",3.77],
+ ["Altare","Change My Mind",3.26],["ShockOne","Voices",2.96],
+ ["Lennie Moore","Java Havana Funkaloo",2.89],["Damjan Mravunac","The Talos Principle",2.83],
+ ["Jesse Harlin","Astro Bellum",2.71],["Sam Marshall","Clutch",2.47],
+ ["Starjunk 95","Industrial Sunset Memories",2.41],["Skog","Metal",2.37],
+ ["Laura Shigihara","Work Hard, Play Hard",2.30],["Troels Folmann","Uber Blasto Phone",2.28],
+ ["Daniel Sadowski","Total Domination",2.26],["HEALTH","RAT WARS",2.11],
+ ["Austin Wintory","Desert Fire",2.05],["Robert Allaire","Insurgency",2.05],
+ ["Ian Hultquist","Lion's Mouth",1.85],["Michael Bross","Invasion!",1.83],
+ ["Darude","Moments CS:GO",1.82],["Jonathan Young","Starship Velociraptor",1.78],
+ ["Repiet & Julia Kleijn","On And On",1.78],["New Beat Fund","Sponge Fingerz",1.75],
+ ["Amon Tobin","All for Dust",1.74],["Sasha","LNOE",1.66],["Austin Wintory","Bachram",1.58]
+];
+const usdRubRate=81.9040;
+musicUsdQuotes.forEach(([artist,title,usd])=>{
+ const name="Music Kit | "+artist+", "+title;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<2?"uncommon":usd<4?"rare":usd<8?"epic":"legend",emoji:"🎵",category:"music",collectorItem:true,
+  marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/music-kits",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
+const graffitiUsdQuotes=[
+ ["Fancy Koi",14.87],["Recoil AWP",10.76],["Toy Tiger",10.23],["100 Thieves | Boston 2018",10.22],
+ ["Team Spirit | London 2018",9.86],["HellRaisers | London 2018",9.37],["Noodles",9.26],["Rage",8.32],
+ ["Recoil UMP-45",7.57],["Recoil AK-47",7.35],["FaZe Clan | London 2018",7.21],["Tyloo | Boston 2018",6.27],
+ ["HellRaisers | Atlanta 2017",6.20],["Drug War Veteran",5.84],["Virtus.Pro | London 2018",5.41],
+ ["Kawaii Killer CT",5.30],["Tyloo | London 2018",5.14],["Fire Serpent",5.09],
+ ["Team EnVyUs | Atlanta 2017",5.06],["Natus Vincere | Atlanta 2017",4.99],["Phoenix",4.61],
+ ["Skull n' Crosshairs",4.38],["mousesports | Krakow 2017",4.33],["Rekt",4.33],["Recoil M4A4",4.32],
+ ["Rice Bomb",3.97],["Clutch King",3.93],["FaZe Clan | Boston 2018",3.91],
+ ["Natus Vincere | Krakow 2017",3.79],["Recoil XM1014",3.78],["EZ",3.66],["Howling Dawn",3.55],
+ ["FACEIT | London 2018",3.40],["Recoil PP-Bizon",3.24],["Recoil SG 553",3.24],["Zombie Hop",3.22],
+ ["Natus Vincere | London 2018",3.18],["Rising Skull",3.12],["Flash Gaming | Boston 2018",3.03],
+ ["Recoil MP7",3.02],["Recoil MP9",3.02],["SK Gaming | Boston 2018",3.01],
+ ["Natus Vincere | Boston 2018",2.98],["Rogue | London 2018",2.92],["G2 Esports | Atlanta 2017",2.90],
+ ["Cloud9 | Boston 2018",2.88],["mousesports | London 2018",2.84],
+ ["Flipsid3 Tactics | Atlanta 2017",2.81],["Longevity",2.77],["Fnatic | Krakow 2017",2.75],
+ ["Space Soldiers | London 2018",2.71],["Twin Koi",2.69],["Non-Veg",2.63]
+];
+graffitiUsdQuotes.forEach(([design,usd])=>{
+ const name="Sealed Graffiti | "+design;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<1?"common":usd<3?"uncommon":usd<6?"rare":usd<10?"epic":"legend",
+  emoji:"🎨",category:"graffiti",collectorItem:true,marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/graffiti",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
+// Дополнительные рыночные позиции из видимой части каталога CS:GO Collection.
+// Добавляем только карточки с опубликованной ценой; совпадения пропускаются.
+const extraGraffitiUsdQuotes=[
+ ["Easy Peasy",6.91],["Banana",6.32],["Cheongsam",4.06],["Guardian",3.93],
+ ["Wings",3.73],["EZ",3.66],["Tamara",3.44],["Crown",3.01],
+ ["Longevity",2.77],["Fnatic | Krakow 2017",2.75],["Space Soldiers | London 2018",2.71],
+ ["Non-Veg",2.63]
+];
+extraGraffitiUsdQuotes.forEach(([design,usd])=>{
+ const name="Sealed Graffiti | "+design;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<1?"common":usd<3?"uncommon":usd<6?"rare":usd<10?"epic":"legend",
+  emoji:"🎨",category:"graffiti",collectorItem:true,marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/graffiti",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
+const extraMusicUsdQuotes=[
+ ["Blitz Kids","The Good Youth",10.23]
+];
+extraMusicUsdQuotes.forEach(([artist,title,usd])=>{
+ const name="Music Kit | "+artist+", "+title;
+ if(marketCollectorItems.some(item=>item.name===name)||collectorItems.some(item=>item.name===name))return;
+ marketCollectorItems.push({
+  name,value:Math.max(1,Math.round(usd*usdRubRate)),
+  rarity:usd<2?"uncommon":usd<4?"rare":usd<8?"epic":"legend",
+  emoji:"🎵",category:"music",collectorItem:true,marketPriceStatus:"reference",
+  marketQuote:{source:"CS:GO Collection",currency:"USD",usd,rate:usdRubRate,checked:"2026-12-26",
+   url:"https://csgocollection.com/skins/music-kits",
+   note:"Listed item price; converted at the Bank of Russia USD/RUB reference rate."}
+ });
+});
+collectorItems.push(...marketCollectorItems);
 const cs2AgentCatalog=[
  ["'Medium Rare' Crasswater","T","Guerrilla Warfare","Master"],
  ["'The Doctor' Romanov","T","Sabre","Master"],
@@ -203,8 +345,21 @@ const agentTierData={Master:{value:5200,rarity:"legend"},Superior:{value:2400,ra
 collectorItems.slice(0,3).forEach((item,i)=>{const [name,side,faction,tier]=cs2AgentCatalog[i];const data=agentTierData[tier];Object.assign(item,{name:name+" | "+faction,value:data.value,rarity:data.rarity,category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:i,image:"assets/agents/agent-roster.svg"});});
 const collectorItemIds=collectorItems.map(item=>{const id=catalog.length;catalog.push({...item,image:"",collectorItem:true});return id;});
 cs2AgentCatalog.slice(3).forEach(([name,side,faction,tier],index)=>{const data=agentTierData[tier];const id=catalog.length;catalog.push({name:name+" | "+faction,value:data.value,rarity:data.rarity,emoji:"🪖",category:"agent",art:"agent",agentSide:side,faction,agentTier:tier,agentArtIndex:index+3,image:"assets/agents/agent-roster.svg",collectorItem:true});collectorItemIds.push(id);});
-cases.push({name:"Коллекционер BRUH",price:1320,emoji:"🎒",collectorCase:true,drops:collectorItemIds.map(id=>{const item=catalog[id];return {id,weight:item.category==="agent"?({Master:.6,Superior:1.5,Exceptional:4,Distinguished:9}[item.agentTier]||1):({graffiti:8,pin:5,music:1.5}[item.category]||1)}})});
-balanceCaseOdds(cases[cases.length-1]);
+// Four dedicated collector cases: agents, graffiti, pins and music kits.
+cases.find(box=>box.name==="Подарок Санты").seasonal=true;
+cases.find(box=>box.name==="Ледяной арсенал").seasonal=true;
+const collectorCaseGroups=[
+ {name:"Агенты CS2",price:2400,emoji:"♟",category:"agent",weight:item=>({Master:.7,Superior:1.8,Exceptional:4,Distinguished:8}[item.agentTier]||1)},
+ {name:"Граффити",price:900,emoji:"▧",category:"graffiti",weight:item=>({common:7,uncommon:3,epic:1}[item.rarity]||1)},
+ {name:"Значки",price:1200,emoji:"✦",category:"pin",weight:item=>({uncommon:5,rare:3,legend:1}[item.rarity]||1)},
+ {name:"Музыкальные наборы",price:4500,emoji:"♫",category:"music",weight:item=>({epic:6,legend:2,mythic:1}[item.rarity]||1)}
+];
+collectorCaseGroups.forEach(group=>{
+ const drops=collectorItemIds.filter(id=>catalog[id].category===group.category).map(id=>({id,weight:group.weight(catalog[id])}));
+ if(!drops.length)throw new Error("Пустой коллекционный кейс: "+group.name);
+ const box={name:group.name,price:group.price,emoji:group.emoji,categoryTag:"COLLECTOR",drops};
+ cases.push(box);balanceCaseOdds(box);
+});
 
 
 
@@ -247,6 +402,51 @@ const dopplerCase=cases.find(box=>box.name==="Допплер");
 if(!dopplerCase)throw new Error("Кейс «Допплер» не найден");
 const dopplerExisting=new Set(dopplerCase.drops.map(drop=>drop.id));
 Object.values(butterflyDopplerIds).forEach(id=>{if(!dopplerExisting.has(id))dopplerCase.drops.push({id,weight:.04})});
+// Expand regular case pools with curated rewards from the existing catalog.
+// Each case keeps its identity; additions are selected by theme and price tier.
+const caseVarietyAdds={
+ "Первый шаг":[4,28,26,30,16],
+ "Арсенал":[4,29,28,26],
+ "Охотник":[17,23,4,5],
+ "Снайперский":[17,1,6,30],
+ "Рейд":[29,17],
+ "Элитный":[26,23],
+ "Ножевой":[46,38],
+ "Тайный":[49,50],
+ "Пистолетный":[18,28,4,1],
+ "Допплер":[54,46,52,48,47],
+ "Красный барон":[7,17,0,1,14],
+ "Золотая коллекция":[49,38,39,46,37],
+ "Чёрное золото":[50,54,52,48,49],
+ "Император":[45,46,47,50,54],
+ "Драконий престол":[45,54,52,47,11],
+ "Хранилище легенд":[50,51,12,55,45],
+ "BRUH: Чёрный бриллиант":[53,50,52,47,51],
+ "Подарок Санты":[30,6,15,29,22],
+ "Ледяной арсенал":[23,40,7,26,14]
+};
+Object.entries(caseVarietyAdds).forEach(([caseName,itemIds])=>{
+ const box=cases.find(entry=>entry.name===caseName);
+ if(!box)throw new Error("Не найден кейс для расширения: "+caseName);
+ const present=new Set(box.drops.map(drop=>drop.id));
+ itemIds.forEach(id=>{
+  if(!catalog[id]||present.has(id))return;
+  box.drops.push({id,weight:1});
+  present.add(id);
+ });
+});
+const collectorCaseNames={graffiti:"Граффити",pin:"Значки",music:"Музыкальные наборы"};
+Object.entries(collectorCaseNames).forEach(([category,caseName])=>{
+ const box=cases.find(entry=>entry.name===caseName);
+ if(!box)throw new Error("Не найден коллекционный кейс: "+caseName);
+ const present=new Set(box.drops.map(drop=>drop.id));
+ catalog.forEach((item,id)=>{
+  if(item.collectorItem&&item.category===category&&!present.has(id)){
+   box.drops.push({id,weight:1});
+   present.add(id);
+  }
+ });
+});
 // Балансируем только после всех добавлений и окончательных цен каталога.
 cases.forEach(balanceCaseOdds);
 

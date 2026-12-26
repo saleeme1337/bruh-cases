@@ -1991,6 +1991,148 @@ body.case-open-view .mobile-dock{display:none!important}
  }
 }
 </style>
+
+<style id="bruh-black-premium-theme">
+/* BRUH CASES — Black Premium visual layer */
+:root{
+ --bg:#070809;--panel:#101214;--panel2:#171a1d;--red:#c94b55;--muted:#858b93;--gold:#c7a66a;
+ --app-bg:#070809;--app-panel:#101214;--app-panel2:#171a1d;--app-line:#292d31;
+ --app-muted:#858b93;--app-text:#f0f1f2;--app-mint:#c7a66a;--app-gold:#d4b77d;--app-red:#c94b55;
+ --skin-card-line:rgba(255,255,255,.10);--skin-card-text:#f0f1f2;
+ color-scheme:dark;
+}
+html{background:#070809}
+body{
+ background:#070809!important;color:#f0f1f2!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+body:before,body:after{display:none!important}
+.wrap{background:transparent!important}
+.app-topbar{
+ background:rgba(14,15,17,.96)!important;border:1px solid #292c30!important;
+ border-radius:12px!important;box-shadow:0 12px 34px #0009!important;
+ backdrop-filter:blur(18px);
+}
+.topbar-page small,.app-sidebar:after{color:#c7a66a!important}
+.topbar-tools .sound-toggle{background:#17191c!important;border-color:#303338!important;color:#c5c8cc!important}
+.topbar-tools .balance{
+ background:#171512!important;border:1px solid #51432b!important;color:#e0c58e!important;
+ border-radius:10px!important;box-shadow:none!important;
+}
+.topbar-tools .balance small{color:#9e8a65!important}
+.app-sidebar{
+ background:#0d0e10f7!important;border:1px solid #292c30!important;
+ border-radius:14px!important;box-shadow:0 18px 48px #000b!important;
+}
+.app-sidebar button{color:#a1a5aa!important;border-radius:9px!important}
+.app-sidebar button>span{background:#191b1e!important;color:#aeb3b9!important;border-radius:7px!important}
+.app-sidebar button:hover{background:#1b1d20!important;color:#fff!important}
+.app-sidebar button.active{
+ background:linear-gradient(90deg,#28221a,#191817)!important;
+ border-color:#594a31!important;color:#f0d7a4!important;box-shadow:inset 2px 0 #c7a66a!important;
+}
+.app-sidebar button.active>span{background:#3a3020!important;color:#e0c58e!important}
+.sidebar-label{color:#666d75!important}
+.sidebar-foot{border-color:#292c30!important;color:#72777e!important}
+.hero-banner,.winter-hero{
+ background:linear-gradient(110deg,#141517,#0d0e10 58%,#171411)!important;
+ border:1px solid #2c2d2e!important;border-radius:14px!important;box-shadow:0 20px 55px #0008!important;
+}
+.hero-banner:before{background:linear-gradient(90deg,transparent 55%,#c7a66a08)!important}
+.hero-banner h1 em{color:#d0ad70!important;text-shadow:none!important}
+.hero-kicker,.eyebrow{color:#aaa39a!important}
+.hero-banner .sub{color:#969ba1!important}
+.hero-cta,.primary,.tabs button.active{
+ background:linear-gradient(135deg,#a83b45,#792b33)!important;color:#fff!important;
+ box-shadow:0 7px 20px #0008!important;border:1px solid #c75a62!important;
+}
+button{border-radius:9px!important;transition:background .18s,border-color .18s,transform .18s,filter .18s}
+button:not(.primary):not(.hero-cta){background:#1b1d20;color:#e6e7e9}
+button:not(:disabled):hover{filter:brightness(1.12)}
+.card,.case-card,.skin-card,.drop-preview-card,.daily-task,.weekly-task,.item,.market-card,
+.pass-level,.profile-panel,.contract-panel,.upgrade-panel,.jackpot-panel{
+ background:linear-gradient(155deg,#17191c,#101113 72%)!important;
+ border-color:#2b2e32!important;box-shadow:0 10px 26px #0007!important;
+}
+.case-card{border-radius:12px!important;padding:14px!important}
+.case-card .caseart{position:relative;min-height:132px;overflow:hidden}
+.case-card .caseart svg{filter:saturate(.72) contrast(1.08) drop-shadow(0 12px 18px #000b);transform:scale(.94);transition:transform .28s,filter .28s}
+.case-card:hover .caseart svg{transform:scale(1.02);filter:saturate(.9) contrast(1.1) drop-shadow(0 15px 20px #000c)}
+.case-card-info h3{font-size:15px!important;letter-spacing:.1px;color:#f0f1f2!important}
+.case-drop-count{color:#777e86!important;font-size:10px!important;letter-spacing:.35px}
+.collector-case-card{border-color:#544832!important;background:linear-gradient(155deg,#1c1a16,#101113 72%)!important}
+.collector-case-card .case-mark{color:#d4b77d!important}
+.collector-case-card .caseart{background:radial-gradient(ellipse at 50% 45%,#3a3020,#101113 72%)!important}
+.winter-case-card{border-color:#35414a!important}
+.winter-case-card .case-mark{color:#aab8c3!important}
+.case-card:before{background:linear-gradient(180deg,#c7a66a0b,transparent)!important}
+.case-card:hover{border-color:#746044!important;box-shadow:0 16px 32px #000b!important;transform:translateY(-3px)}
+.case-card .caseart,.skin-art,.drop-preview-card .skin-art{
+ background:radial-gradient(ellipse at 50% 45%,#292b2e,#101113 72%)!important;
+ border:1px solid #2a2d30!important;border-radius:9px!important;
+}
+.case-index,.case-mark{color:#92979d!important}
+.case-mark,.price,.bruh-skin-value>strong{color:#d4b77d!important}
+.bruh-skin-card{
+ background:linear-gradient(155deg,#181a1d,#0e0f11 68%,#090a0b)!important;
+ border-color:#303337!important;border-radius:12px!important;box-shadow:0 10px 24px #0008!important;
+}
+.bruh-skin-card:before{opacity:.42!important}
+.bruh-skin-card:after{opacity:.035!important}
+.bruh-skin-stage{
+ background:radial-gradient(ellipse at 50% 43%,#282b2f,#111214 70%)!important;
+ border-color:#34373b!important;border-radius:9px!important;
+}
+.bruh-skin-stage:before{border-color:#ffffff12!important}
+.bruh-skin-rarity{background:#101113!important}
+.bruh-skin-value{background:#111214!important;border-color:#303236!important}
+.bruh-skin-topline>span,.bruh-skin-name-wrap>small,.bruh-skin-value>small{color:#8f959c!important}
+.drop-preview-chance{background:#0b0c0d!important;border-color:#303236!important}
+.case-details-box,.case-modal-box{
+ background:linear-gradient(155deg,#181a1d,#0b0c0e)!important;
+ border:1px solid #3a3c40!important;border-radius:14px!important;box-shadow:0 24px 80px #000e!important;
+}
+.case-details-hero,.case-prize-reveal{
+ background:radial-gradient(ellipse at 50% 35%,#292b2e,#101113 72%)!important;border-color:#393c40!important;
+}
+.case-modal-kicker{color:#d4b77d!important}
+.reel-window{background:#0a0b0c!important;border-color:#34373b!important}
+.reel-window:before{background:#c7a66a!important;box-shadow:0 0 12px #c7a66a66!important}
+.reel-item{background:linear-gradient(145deg,#242629,#111214)!important;border-color:#383b3f!important}
+.upgrade-machine{background:linear-gradient(180deg,#111214,#191b1e)!important;border-color:#35383c!important}
+.upgrade-wheel{border-color:#383b40!important}
+.wheel-hub{background:radial-gradient(circle,#292c30,#101113 72%)!important;border-color:#77736a!important}
+input,select,textarea{background:#0e0f11!important;border-color:#34373b!important;color:#f0f1f2!important}
+input:focus,select:focus,textarea:focus{outline:1px solid #8e744d!important;border-color:#8e744d!important}
+.notice{background:#241719!important;color:#e8b8bb!important;border:1px solid #603238}
+.daily-task-progress span,.weekly-progress i{background:linear-gradient(90deg,#8e3b43,#c7a66a)!important}
+.weekly-panel{background:#151618!important;border-color:#554832!important}
+.weekly-kicker,.weekly-grand b{color:#d4b77d!important}
+.weekly-grand{background:#c7a66a0b!important;border-color:#796344!important}
+.common{color:#aeb3ba!important}.rare{color:#b6a0d4!important}.epic{color:#86a9d2!important}
+.legend{color:#d5b16d!important}.mythic{color:#d88b9d!important}
+.winter-snow,.snow-overlay,.season-reveal-sparks{display:none!important}
+.hero-glow,.hero-orbit,.hero-float{opacity:.18!important;filter:grayscale(1)!important}
+.tabs.app-sidebar button.active{background:linear-gradient(90deg,#28221a,#191817)!important}
+footer{color:#62676d!important}
+@media(max-width:900px){
+ .app-topbar{border-radius:11px!important}
+}
+@media(max-width:650px){
+ .app-topbar{background:#0e0f11f5!important;border-color:#292c30!important}
+ nav.tabs.app-sidebar{
+  background:#0d0e10f5!important;border:1px solid #303236!important;
+  border-radius:13px!important;box-shadow:0 12px 34px #000d!important;
+ }
+ nav.tabs.app-sidebar button{border-radius:9px!important}
+ nav.tabs.app-sidebar button.active{background:#28221a!important;border-color:#594a31!important;box-shadow:inset 0 2px #c7a66a!important}
+ .hero-banner{border-radius:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .case-card,.bruh-skin-card,button{transition:none!important}
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <header class="top app-topbar"><div class="topbar-brand"><span class="brand-mark">B</span><div><b>BRUH<span>CASES</span></b><small>CASE OPENING PLATFORM</small></div></div><div class="topbar-page"><small id="currentPageLabel">ГЛАВНАЯ / КЕЙСЫ</small><b id="currentPageTitle">Выбери свой дроп</b></div><div class="topbar-tools"><button class="sound-toggle" id="soundToggle" title="Звук включён" aria-pressed="true">🔊</button><button class="sound-toggle" id="vibrationToggle" title="Вибрация включена" aria-pressed="true">📳</button><button class="sound-toggle motion-toggle" id="motionToggle" title="Полные эффекты включены" aria-label="Переключить декоративные эффекты" aria-pressed="true">✨</button><div class="balance"><small>ТВОЙ БАЛАНС</small><b><span id="balance">2500</span> ₽</b></div></div></header>
@@ -2043,7 +2185,7 @@ body.case-open-view .mobile-dock{display:none!important}
  <div class="modes-foot"><span class="modes-live-dot"></span><b>4 РЕЖИМА</b><span>BRUH CASES GAME CENTER</span></div>
 </section>
 <section id="upgrade" class="hidden"><div class="upgrade-header"><div><h2>⚡ UPGRADE MACHINE</h2><p class="muted">Выбери предмет, цель и испытай удачу.</p></div><div class="upgrade-live-tag">● SYSTEM ONLINE</div></div><div class="upgrade-layout"><div class="upgrade-panel"><div class="upgrade-panel-head"><b>01 / ТВОЙ ИНВЕНТАРЬ</b><span id="upgradeSourceCount">0 предметов</span></div><div id="upgradeSourceGrid" class="upgrade-choice-grid"></div><div class="upgrade-batch-controls"><label>Количество попыток<select id="upgradeBatchSize"><option value="1">Одна попытка</option><option value="2">Мультиапгрейд ×2</option><option value="5">Мультиапгрейд ×5</option></select></label><small id="upgradeBatchHint">Выбери 1 предмет</small></div></div><div class="upgrade-center"><div class="upgrade-center-title">Шанс апгрейда</div><div id="upgradeMachine" class="upgrade-machine"><div class="upgrade-wheel-wrap"><div class="upgrade-pointer"></div><div id="upgradeWheel" class="upgrade-wheel"><div id="wheelItems"></div><div class="wheel-hub"><b>BRUH<span>•</span></b><small>ШАНС ПОБЕДЫ</small><strong id="wheelChanceLabel">—%</strong></div></div></div><div id="upgradeStatus" class="upgrade-status">Выбери предметы для запуска</div></div><div class="upgrade-chance-big" id="upgradeChanceBig">—%</div><p class="muted" id="chance">Сначала выбери исходный предмет и цель.</p><label class="upgrade-insurance"><input type="checkbox" id="upgradeInsurance"> <span><b>🛡 Страховка</b><small id="upgradeInsuranceHint">15% шанс спасти каждый проигравший предмет. Цена рассчитывается по шансу каждой попытки.</small></span></label><button class="primary upgrade-launch" id="upgradeBtn" disabled>ПРОВЕСТИ АПГРЕЙД</button><div id="upgradeResult" class="result"></div><div id="upgradeSessionStats" class="upgrade-session-stats"></div><div id="upgradeHistory" class="upgrade-history"></div></div><div class="upgrade-panel"><div class="upgrade-panel-head"><b>02 / ВЫБЕРИ ЦЕЛЬ</b><span id="upgradeTargetCount">0 доступно</span></div><div class="upgrade-multiplier"><span>🎯 КОЭФФИЦИЕНТ ЦЕЛИ</span><div class="upgrade-multiplier-buttons"><button type="button" data-upgrade-multiplier="2" class="active">×2</button><button type="button" data-upgrade-multiplier="5">×5</button><button type="button" data-upgrade-multiplier="10">×10</button></div><label>Свой коэффициент <span>×</span><input id="upgradeCustomMultiplier" type="number" min="1" max="100" step="1" value="2" inputmode="numeric"></label><small id="upgradeMultiplierHint">Цель будет стоить минимум в 2 раза дороже ставки.</small></div><select id="upgradeTargetRarity" class="upgrade-search"><option value="all">Все редкости</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legend">Legend</option><option value="mythic">Mythic</option></select><input id="upgradeTargetSearch" class="upgrade-search" placeholder="🔎 Найти предмет..."><div id="upgradeTargetGrid" class="upgrade-choice-grid target-grid"></div></div></div><select id="upgradeItem" class="upgrade-hidden-select"></select><select id="targetItem" class="upgrade-hidden-select"></select></section>
-<section id="inventory" class="hidden"><div class="inventory-head"><h2>Твой инвентарь</h2><p class="muted" id="inventorySummary"></p></div><div class="row inventory-tools"><input id="inventorySearch" placeholder="🔎 Найти предмет..." aria-label="Поиск предметов"><select id="inventorySort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option><option value="name">По названию</option></select></div><div class="tabs inventory-filters"><button class="active" data-rarity="all">Все</button><button data-rarity="common">Обычные</button><button data-rarity="uncommon">Необычные</button><button data-rarity="rare">Редкие</button><button data-rarity="epic">Эпические</button><button data-rarity="legend">Легендарные</button><button data-rarity="mythic">Мифические</button><button data-rarity="exclusive">Эксклюзивные</button></div><div class="inventory-bulkbar"><span id="inventorySelectedInfo">Выбрано: 0</span><div class="inventory-bulk-actions"><button id="inventorySelectAll">ВЫБРАТЬ ВСЁ</button><button id="inventorySellSelected" class="sell-btn" disabled>ПРОДАТЬ ВЫБРАННОЕ</button><button id="inventoryClearSelected" disabled>СБРОСИТЬ</button></div></div><div id="inventoryList"></div><div class="contract-panel" id="contractPanel"><div class="contract-heading"><div><span class="contract-kicker">BRUH TRADE-UP</span><h3>🛠 Контракт обмена</h3><p class="muted">Объедини 5 предметов одной редкости и получи один предмет следующего уровня.</p></div><div class="contract-count" id="contractCount">0 / 5</div></div><div class="contract-progress"><div id="contractProgressFill"></div></div><div class="contract-preview" aria-live="polite"><div><small>Ставка</small><b id="contractPoolStake">—</b></div><div><small>Предметов в пуле</small><b id="contractPoolCount">—</b></div><div><small>Ожидаемый возврат</small><b id="contractPoolReturn">—</b></div><div><small>Диапазон дропа</small><b id="contractPoolRange">—</b></div><div><small>Шанс ≥ ставки</small><b id="contractPoolBreakEven">—</b></div></div><div class="contract-info" id="contractInfo">Выбери 5 предметов одной редкости в инвентаре.</div><div class="contract-suggestion" id="contractSuggestion" aria-live="polite" hidden></div><details class="contract-pool-details" id="contractPoolDetails" hidden><summary>ВОЗМОЖНЫЕ НАГРАДЫ И ШАНСЫ</summary><div class="contract-pool-items" id="contractPoolItems"></div></details><button id="contractBtn" class="primary" disabled>ОБМЕНЯТЬ • 5 → 1</button><p class="contract-note">Контракт необратим. В пул входят все доступные предметы следующей редкости; шанс зависит от стоимости награды. Ожидаемый возврат — 80–95% ставки.</p></div></section><section id="market" class="hidden"><div class="market-hero"><div><span class="eyebrow">BRUH COMMUNITY MARKET</span><h2>🛒 ТОРГОВАЯ ПЛОЩАДКА</h2><p class="muted">Покупай и выставляй скины за ₽.</p></div><div class="market-balance"><small>ТВОЙ БАЛАНС</small><b id="marketBalance">0 ₽</b></div></div><details id="bruhPriceRegister" class="card" style="margin:12px 0;padding:12px"><summary style="cursor:pointer;font-weight:900">📊 ПОЛНЫЙ РЕЕСТР ЦЕН CS2 · 60 ОРИГИНАЛЬНЫХ СКИНОВ</summary><p class="muted" style="margin:8px 0">Реестр включает все оригинальные предметы CS2, а не авторские BRUH-дизайны. Износ указан отдельно; AWP Asiimov — Field-Tested, поскольку MW у него не существует. Цены в USD переведены по курсу ЦБ 83,4458 ₽ за $1 на 19.12.2026. Источник и статус каждой котировки указаны в таблице.</p><div id="bruhPriceRegisterBody" style="overflow-x:auto"></div></details><div class="market-create card"><h3>📦 Выставить предмет</h3><p class="muted">Выбери скин и цену. Лимит продажи — не выше 120% от базовой стоимости предмета.</p><div class="row"><label>Предмет<select id="marketItem"></select></label><label>Цена в ₽<input id="marketPrice" type="number" min="1" step="1" placeholder="Например, 500"></label></div><button id="marketListBtn" class="primary">ВЫСТАВИТЬ НА ПРОДАЖУ</button><p class="market-note">Предмет убирается из инвентаря. Бот выкупает лот по указанной цене, но не выше 100% базовой стоимости. Скрытых комиссий нет.</p></div><div class="market-toolbar"><div><h3>🔥 Лоты площадки</h3><small id="marketCount" class="muted">0 предложений</small></div><div class="market-filters"><select id="marketRarity" aria-label="Фильтр по редкости"><option value="all">Все редкости</option><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legend">Legend</option><option value="mythic">Mythic</option></select><select id="marketSort" aria-label="Сортировка лотов"><option value="new">Сначала новые</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option></select></div></div><div id="marketListings" class="grid market-grid"></div><div class="market-own card"><h3>📋 Мои объявления</h3><div id="marketOwnListings"></div></div><p class="notice">Демо-режим: объявления и сделки хранятся только в этом браузере. Другие игроки их не увидят. Для настоящего общего рынка нужна серверная база и проверка Telegram.</p></section><section id="collection" class="hidden"><div class="collection-hero card"><div><span class="eyebrow">BRUH ARMORY</span><h2>📚 КОЛЛЕКЦИЯ</h2><p class="muted">Собирай все предметы и забирай награды за заполнение коллекции.</p></div><div class="collection-progress"><b id="collectionPercent">0%</b><small id="collectionCount">0 / 0 предметов</small></div></div><div class="collection-rewards card"><div class="profile-section-title"><h3>🎖 Награды коллекционера</h3><span class="muted">Однократно</span></div><div id="collectionRewardList"></div></div><div class="grid" id="collectionGrid"></div></section>
+<section id="inventory" class="hidden"><div class="inventory-head"><h2>Твой инвентарь</h2><p class="muted" id="inventorySummary"></p></div><div class="row inventory-tools"><input id="inventorySearch" placeholder="🔎 Найти предмет..." aria-label="Поиск предметов"><select id="inventorySort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="price-desc">Сначала дорогие</option><option value="price-asc">Сначала дешёвые</option><option value="name">По названию</option></select></div><div class="tabs inventory-filters"><button class="active" data-rarity="all">Все</button><button data-rarity="common">Обычные</button><button data-rarity="uncommon">Необычные</button><button data-rarity="rare">Редкие</button><button data-rarity="epic">Эпические</button><button data-rarity="legend">Легендарные</button><button data-rarity="mythic">Мифические</button><button data-rarity="exclusive">Эксклюзивные</button></div><div class="inventory-bulkbar"><span id="inventorySelectedInfo">Выбрано: 0</span><div class="inventory-bulk-actions"><button id="inventorySelectAll">ВЫБРАТЬ ВСЁ</button><button id="inventorySellSelected" class="sell-btn" disabled>ПРОДАТЬ ВЫБРАННОЕ</button><button id="inventoryClearSelected" disabled>СБРОСИТЬ</button></div></div><div id="inventoryList"></div><div class="contract-panel" id="contractPanel"><div class="contract-heading"><div><span class="contract-kicker">BRUH TRADE-UP</span><h3>🛠 Контракт обмена</h3><p class="muted">Объедини 5 предметов одной редкости и получи один предмет следующего уровня.</p></div><div class="contract-count" id="contractCount">0 / 5</div></div><div class="contract-progress"><div id="contractProgressFill"></div></div><div class="contract-preview" aria-live="polite"><div><small>Ставка</small><b id="contractPoolStake">—</b></div><div><small>Предметов в пуле</small><b id="contractPoolCount">—</b></div><div><small>Ожидаемый возврат</small><b id="contractPoolReturn">—</b></div><div><small>Диапазон дропа</small><b id="contractPoolRange">—</b></div><div><small>Шанс ≥ ставки</small><b id="contractPoolBreakEven">—</b></div></div><div class="contract-info" id="contractInfo">Выбери 5 предметов одной редкости в инвентаре.</div><div class="contract-suggestion" id="contractSuggestion" aria-live="polite" hidden></div><details class="contract-pool-details" id="contractPoolDetails" hidden><summary>ВОЗМОЖНЫЕ НАГРАДЫ И ШАНСЫ</summary><div class="contract-pool-items" id="contractPoolItems"></div></details><button id="contractBtn" class="primary" disabled>ОБМЕНЯТЬ • 5 → 1</button><p class="contract-note">Контракт необратим. В пул входят все доступные предметы следующей редкости; шанс зависит от стоимости награды. Ожидаемый возврат — 80–95% ставки.</p></div></section><section id="market" class="hidden"><div class="market-hero"><div><span class="eyebrow">BRUH COMMUNITY MARKET</span><h2>🛒 ТОРГОВАЯ ПЛОЩАДКА</h2><p class="muted">Покупай и выставляй скины за ₽.</p></div><div class="market-balance"><small>ТВОЙ БАЛАНС</small><b id="marketBalance">0 ₽</b></div></div><details id="bruhPriceRegister" class="card" style="margin:12px 0;padding:12px"><summary style="cursor:pointer;font-weight:900">📊 ПОЛНЫЙ РЕЕСТР ЦЕН CS2 · 60 ОРИГИНАЛЬНЫХ СКИНОВ</summary><p class="muted" style="margin:8px 0">Реестр включает все оригинальные предметы CS2, а не авторские BRUH-дизайны. Износ указан отдельно; AWP Asiimov — Field-Tested, поскольку MW у него не существует. Цены в USD переведены по курсу ЦБ 83,4458 ₽ за $1 на 19.12.2026. Источник и статус каждой котировки указаны в таблице.</p><div id="bruhPriceRegisterBody" style="overflow-x:auto"></div></details><div class="market-create card"><h3>📦 Выставить предмет</h3><p class="muted">Выбери скин и цену. Лимит продажи — не выше 120% от базовой стоимости предмета.</p><div class="row"><label>Предмет<select id="marketItem"></select></label><label>Цена в ₽<input id="marketPrice" type="number" min="1" step="1" placeholder="Например, 500"></label></div><button id="marketListBtn" class="primary">ВЫСТАВИТЬ НА ПРОДАЖУ</button><p class="market-note">Предмет убирается из инвентаря. Бот выкупает лот по указанной цене, но не выше 100% базовой стоимости. Скрытых комиссий нет.</p></div><div class="market-toolbar"><div><h3>🔥 Лоты площадки</h3><small id="marketCount" class="muted">0 предложений</small></div><div class="market-filters"><select id="marketRarity" aria-label="Фильтр по редкости"><option value="all">Все редкости</option><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legend">Legend</option><option value="mythic">Mythic</option></select><select id="marketSort" aria-label="Сортировка лотов"><option value="new">Сначала новые</option><option value="cheap">Сначала дешёвые</option><option value="expensive">Сначала дорогие</option></select></div></div><div id="marketListings" class="grid market-grid"></div><div class="market-own card"><h3>📋 Мои объявления</h3><div id="marketOwnListings"></div></div><p class="notice">Демо-режим: объявления и сделки хранятся только в этом браузере. Другие игроки их не увидят. Для настоящего общего рынка нужна серверная база и проверка Telegram.</p></section><section id="collection" class="hidden"><div class="collection-hero card"><div><span class="eyebrow">BRUH ARMORY</span><h2>📚 КОЛЛЕКЦИЯ</h2><p class="muted">Собирай все предметы и забирай награды за заполнение коллекции.</p></div><div class="collection-progress"><b id="collectionPercent">0%</b><small id="collectionCount">0 / 0 предметов</small></div></div><div class="collection-rewards card"><div class="profile-section-title"><h3>🎖 Награды коллекционера</h3><span class="muted">Однократно</span></div><div id="collectionRewardList"></div></div><div class="market-toolbar collection-toolbar"><input id="collectionSearch" type="search" placeholder="Найти предмет..." aria-label="Поиск по коллекции"><div class="market-filters"><select id="collectionCategory" aria-label="Категория коллекции"><option value="all">Все категории</option><option value="skin">Оружие и ножи</option><option value="agent">Агенты</option><option value="graffiti">Граффити</option><option value="pin">Значки</option><option value="music">Музыкальные наборы</option></select><select id="collectionRarity" aria-label="Редкость коллекции"><option value="all">Все редкости</option><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legend">Legend</option><option value="mythic">Mythic</option></select></div><small id="collectionResultCount" class="muted">Показано 60 предметов</small></div><div class="grid" id="collectionGrid"></div><button id="collectionLoadMore" class="collection-load-more" type="button">ПОКАЗАТЬ ЕЩЁ</button></section>
 <section id="ref" class="hidden"><div class="card"><h2>👥 Реферальная система</h2><p>Пригласивший получает <b>100 ₽</b>, новый игрок — <b>50 ₽</b>.</p><p class="muted">Демо-код: <b id="refCode"></b></p><button id="copyRef">Скопировать ссылку</button><p class="muted">В этой демоверсии начисления не подтверждаются сервером.</p></div></section>
 <section id="pass" class="hidden"><div class="card pass-hero"><div class="pass-season-head"><div><div class="eyebrow">BRUH ORIGINAL • SEASON 01</div><h2>🏆 BATTLE PASS</h2><p class="muted">50 уровней наград. Зарабатывай XP в игре и открывай обе ветки.</p></div><div class="pass-season-mark">S01<span>5000 XP</span></div></div><div class="pass-progress"><div><b id="passLevel">УРОВЕНЬ 1</b><span id="passXp">0 / 100 XP</span></div><div class="pass-track"><i id="passBar"></i></div><div class="pass-progress-foot"><span>ПРОГРЕСС СЕЗОНА</span><b id="passTotalXp">0 / 5 000 XP</b></div></div><div class="pass-actions"><button id="passPremiumBtn" class="primary">ОТКРЫТЬ PREMIUM • 50 000 ₽</button><span id="passPremiumStatus" class="muted">Бесплатная ветка доступна всем</span><button id="passClaimAllBtn" class="pass-claim-all">ЗАБРАТЬ ДОСТУПНЫЕ НАГРАДЫ</button></div><div class="pass-track-legend"><span><i class="free-dot"></i> FREE — доступно всем</span><span><i class="premium-dot"></i> PREMIUM — 50 000 ₽</span></div><div id="passRewards" class="pass-rewards"></div><div class="pass-xp-info"><b>КАК ПОЛУЧАТЬ ОПЫТ</b><span>📦 Открытие кейса <strong>+35 XP</strong></span><span>⚡ Апгрейд <strong>+25 XP</strong></span><span>💰 Продажа предмета <strong>+10 XP</strong></span><span>📋 Ежедневные задания <strong>+25–75 XP</strong></span></div><div class="card weekly-panel" id="weeklyPassPanel"><div class="weekly-head"><div><div class="weekly-kicker">BRUH CHALLENGES • WEEKLY</div><h3>📅 Еженедельные задания</h3><p class="muted">Выполняй испытания, забирай ₽ и ускоряй прогресс Battle Pass.</p></div><span class="weekly-reset" id="weeklyReset">Обновление в понедельник</span></div><div class="event-panel card"><div class="weekly-head"><div><div class="weekly-kicker">BRUH LIMITED EVENT</div><h3>⚔️ Операция «Охота за дропом»</h3><p class="muted">Временные испытания на 14 дней.</p></div><span class="weekly-reset" id="eventReset">14 дней</span></div><div id="seasonEventTasks"></div><div class="weekly-grand"><b>🏆 ФИНАЛЬНАЯ НАГРАДА СОБЫТИЯ</b><p class="muted" id="eventGrandInfo">Выполни все испытания.</p><button id="eventGrandClaim" class="primary" disabled>ЗАБРАТЬ НАГРАДУ</button></div></div><div id="weeklyTasksList"></div><div class="weekly-grand"><b>🏆 НЕДЕЛЬНЫЙ СУПЕРПРИЗ</b><p class="muted" id="weeklyGrandInfo">Выполни все 4 задания и забери бонус: 500 ₽ + 400 XP.</p><div class="weekly-progress"><i id="weeklyGrandBar" style="width:0%"></i></div><button id="weeklyGrandClaim" class="primary" disabled>ВЫПОЛНИ ВСЕ ЗАДАНИЯ</button></div></div><p class="notice pass-demo-note">Сезон и награды сохраняются в локальном профиле этого браузера. Для общего прогресса между устройствами потребуется сервер.</p></div></section>
 <section id="jackpot" class="hidden"><div class="card jackpot-hero"><div class="eyebrow">BRUH COMMUNITY POT • DEMO</div><h2>🎰 ДЖЕКПОТ</h2><p class="muted">Внеси ₽ в банк и испытай удачу. Чем больше вклад — тем выше шанс.</p><div class="jackpot-pot"><small>ОБЩИЙ БАНК</small><strong id="jackpotPot">0 ₽</strong><span id="jackpotChance">Твой шанс: 0%</span></div><div class="jackpot-wheel-wrap"><div class="jackpot-pointer"></div><div id="jackpotWheel" class="jackpot-wheel"><div class="jackpot-wheel-center">BRUH<br>JACKPOT</div></div></div><div class="jackpot-wheel-caption">КАЖДЫЙ СЕКТОР — ДОЛЯ УЧАСТНИКА В БАНКЕ</div><div class="jackpot-controls"><label class="jackpot-custom-bet"><span>АКТИВНОСТЬ БОТОВ</span><select id="jackpotDifficulty"><option value="calm">Спокойные</option><option value="normal" selected>Обычные</option><option value="aggressive">Агрессивные</option></select></label><label class="jackpot-custom-bet"><span>ТВОЯ СТАВКА • ₽</span><input id="jackpotBet" type="number" inputmode="numeric" min="1" step="1" value="50" placeholder="Введи сумму"></label><button id="jackpotJoin" class="primary">ВНЕСТИ В БАНК</button><button id="jackpotSpin">🎰 КРУТИТЬ РУЛЕТКУ</button></div><div id="jackpotEntries" class="jackpot-entries"></div><div id="jackpotResult" class="jackpot-result">Банк ждёт участников</div><div class="jackpot-history card"><div class="profile-section-title"><h3>🕘 Последние раунды</h3><span class="muted">До 10 результатов</span></div><div id="jackpotHistory"></div></div><p class="notice">Демо-режим: боты подстраивают ставки под твой общий вклад в раунде. Соперники и их взносы смоделированы, ₽ не имеют денежной ценности. Для общего онлайн-джекпота нужен сервер.</p></div></section>
@@ -2395,4 +2537,24 @@ button.bruh-skin-card.upgrade-choice{padding:8px}
 </style>\n
 
 
+<style>
+/* Generated catalog illustrations: deterministic fallbacks for missing or unavailable item art. */
+.generated-skin-art{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,hsl(var(--generated-hue) 58% 24% / .78),#0b111c 75%);isolation:isolate}
+.generated-skin-art:before{content:"";position:absolute;inset:10%;border:1px solid hsl(var(--generated-hue) 75% 72% / .22);transform:rotate(45deg);border-radius:20%;box-shadow:0 0 30px hsl(var(--generated-hue) 80% 60% / .12),inset 0 0 20px #0008}
+.generated-skin-art svg{position:relative;z-index:1;width:100%;height:100%;padding:5px;filter:drop-shadow(0 8px 9px #000b)}
+.generated-skin-rarity{position:absolute;left:8px;top:8px;width:5px;height:5px;border-radius:50%;background:hsl(var(--generated-hue) 88% 75%);box-shadow:0 0 10px hsl(var(--generated-hue) 90% 65% / .8)}
+.bruh-original-generated:after{content:"BRUH ORIGINAL";position:absolute;right:9px;bottom:8px;color:hsl(var(--generated-hue) 85% 82%);font-size:7px;font-weight:1000;letter-spacing:1.6px;text-shadow:0 2px 6px #000}
+.skin-image-art .generated-skin-art{display:none}
+.skin-image-art.is-fallback .generated-skin-art{display:grid}
+.skin-image-art.is-fallback .item-art-fallback{display:none}
+</style>
+<style>
+.collection-toolbar{align-items:center;gap:12px;flex-wrap:wrap}
+.collection-toolbar>input{flex:1 1 220px;min-width:0}
+.collection-toolbar .market-filters{flex:0 1 auto}
+.collection-result-count{color:var(--muted)}
+.collection-load-more{display:block;min-width:220px;margin:18px auto 4px;padding:13px 22px;border:1px solid #46546b;background:linear-gradient(135deg,#242d3c,#151b26);color:#eaf0fb}
+.collection-load-more[hidden]{display:none}
+@media(max-width:650px){.collection-toolbar{align-items:stretch}.collection-toolbar .market-filters{display:grid;grid-template-columns:1fr 1fr;width:100%}.collection-toolbar .market-filters select{min-width:0}.collection-load-more{width:100%}}
+</style>
 </body></html>\n<style>.collector-agent-portrait{position:relative;display:block;min-height:110px;isolation:isolate;overflow:hidden}.collector-agent-portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.collector-agent-portrait strong{position:absolute;top:7px;left:8px;font-size:10px;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px #000}.collector-agent-portrait small{position:absolute;left:7px;bottom:13px;max-width:75%;font-size:7px;letter-spacing:1px;text-align:left;text-shadow:0 2px 5px #000}.collector-agent-portrait i{position:absolute;right:7px;bottom:5px;font-size:7px;font-style:normal;font-weight:900;letter-spacing:1px;text-shadow:0 2px 5px #000}.collector-agent-portrait:before{display:none}</style>\n

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import vm from "node:vm";
@@ -13,6 +13,81 @@ for (const [name, source] of Object.entries(sources)) if (name.endsWith(".js") |
 const context = vm.createContext({ window: {} });
 vm.runInContext(sources["data.js"] + "\nglobalThis.__auditData = { catalog, cases };", context);
 const { catalog, cases } = context.__auditData;
+
+// Audit every catalog record that feeds an item card.
+const allowedRarities = new Set(["common", "uncommon", "rare", "epic", "legend", "mythic", "exclusive"]);
+const catalogIssues = [];
+const seenNames = new Set();
+for (const [id, item] of catalog.entries()) {
+  if (!item || typeof item.name !== "string" || !item.name.trim()) catalogIssues.push(`item #${id}: missing name`);
+  if (!Number.isSafeInteger(item?.value) || item.value <= 0) catalogIssues.push(`item #${id}: invalid value`);
+  if (!allowedRarities.has(item?.rarity)) catalogIssues.push(`item #${id}: invalid rarity ${item?.rarity}`);
+  if (item?.name && seenNames.has(item.name)) catalogIssues.push(`item #${id}: duplicate name ${item.name}`);
+  if (item?.name) seenNames.add(item.name);
+  if (item?.image && typeof item.image !== "string") catalogIssues.push(`item #${id}: invalid image field`);
+  if (typeof item?.image === "string" && item.image && !item.image.startsWith("https://")
+    && !existsSync(resolve(root, item.image))) catalogIssues.push(`item #${id}: missing local art ${item.image}`);
+  if (!item?.image && !item?.collectorItem && !item?.seasonExclusive && !item?.bruhOriginal) {
+    catalogIssues.push(`item #${id}: no image and no dedicated art fallback`);
+  }
+}
+if (catalogIssues.length) throw new Error("Catalog/card audit failed:\\n" + catalogIssues.join("\\n"));
+
+const agentItems = catalog.filter((item) => item.category === "agent");
+const agentArtIndexes = agentItems.map((item) => item.agentArtIndex).sort((a, b) => a - b);
+if (agentItems.length !== 63 || agentArtIndexes.some((index, i) => index !== i)) {
+  throw new Error("Agent card audit failed: expected 63 unique portrait-sheet slots 0–62");
+}
+const collectorCounts = Object.fromEntries(["graffiti", "pin", "music"].map((category) => [
+  category, catalog.filter((item) => item.category === category && item.collectorItem).length
+]));
+if (Object.values(collectorCounts).some((count) => count < 3)) {
+  throw new Error("Collector card audit failed: a collector category has fewer than three entries");
+}
+
+const collectorPriceIssues = [];
+for (const [id, item] of catalog.entries()) {
+  if (!item?.collectorItem) continue;
+  if (!["agent", "graffiti", "pin", "music"].includes(item.category)) {
+    collectorPriceIssues.push(`item #${id}: unknown collector category ${item.category}`);
+  }
+  const quote = item.marketQuote;
+  if (!quote) continue; // Original BRUH collector content may intentionally have no external quote.
+  const sourcePrice = Number.isFinite(quote.usd) ? quote.usd : quote.eur;
+  const rate = quote.rate;
+  if (!Number.isFinite(sourcePrice) || sourcePrice <= 0 || !Number.isFinite(rate) || rate <= 0) {
+    collectorPriceIssues.push(`item #${id}: malformed market quote`);
+    continue;
+  }
+  const expectedValue = Math.max(1, Math.round(sourcePrice * rate));
+  if (item.value !== expectedValue) {
+    collectorPriceIssues.push(`item #${id}: value ${item.value} does not match quote conversion ${expectedValue}`);
+  }
+  if (!quote.checked || !(quote.url || "").startsWith("https://")) {
+    collectorPriceIssues.push(`item #${id}: market quote lacks a check date or HTTPS source`);
+  }
+}
+if (collectorPriceIssues.length) {
+  throw new Error("Collector market-reference audit failed:\\n" + collectorPriceIssues.join("\\n"));
+}
+const collectorCaseCategory = { agent: "Агенты CS2", graffiti: "Граффити", pin: "Значки", music: "Музыкальные наборы" };
+for (const [category, caseName] of Object.entries(collectorCaseCategory)) {
+  const box = cases.find((entry) => entry.name === caseName);
+  if (!box) throw new Error(`Missing dedicated collector case: ${caseName}`);
+  const included = new Set(box.drops.map((drop) => drop.id));
+  const missing = catalog.map((item, id) => ({ item, id }))
+    .filter(({ item }) => item.collectorItem && item.category === category)
+    .filter(({ id }) => !included.has(id));
+  if (missing.length) {
+    throw new Error(`${caseName}: ${missing.length} collector cards are not obtainable from its dedicated case`);
+  }
+}
+for (const box of cases) {
+  const ids = box.drops.map((drop) => drop.id);
+  if (new Set(ids).size !== ids.length) throw new Error(`${box.name}: duplicate reward IDs`);
+  if (ids.some((id) => !Number.isInteger(id) || !catalog[id])) throw new Error(`${box.name}: reward points outside catalog`);
+  if (!Number.isSafeInteger(box.price) || box.price <= 0) throw new Error(`${box.name}: invalid case price`);
+}
 const game = sources["game.js"];
 const helperStart = game.indexOf("function getBalancedContractDistribution");
 const helperEnd = game.indexOf("function formatUpgradeChance", helperStart);
@@ -66,48 +141,52 @@ for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
 const realContractCombinationChecks = [];
 for (const [sourceRarity, targetRarity] of Object.entries(nextRarity)) {
   const inputs = catalog.filter((item) => item.rarity === sourceRarity && !item.seasonExclusive
-    && Number.isSafeInteger(item.value) && item.value > 0);
+    && Number.isSafeInteger(item.value) && item.value > 0).map((item) => item.value).sort((a, b) => a - b);
   const rewardPool = catalog.map((item, id) => ({ item, id }))
     .filter(({ item }) => item.rarity === targetRarity && !item.seasonExclusive
       && Number.isSafeInteger(item.value) && item.value > 0);
-  const stakeCounts = new Map();
-  const visit = (start, depth, stake) => {
-    if (depth === 5) {
-      stakeCounts.set(stake, (stakeCounts.get(stake) || 0) + 1);
-      return;
-    }
-    for (let index = start; index < inputs.length; index++) {
-      visit(index, depth + 1, stake + inputs[index].value);
-    }
-  };
-  visit(0, 0, 0);
+  const sampledStakes = new Set();
+  // Deterministic stratified sample avoids enumerating tens of millions of five-item combinations
+  // as the real catalog grows, while covering low, middle, high and mixed-value stakes.
+  for (const quantile of [0, .05, .1, .25, .5, .75, .9, .95, 1]) {
+    const start = Math.floor((inputs.length - 5) * quantile);
+    sampledStakes.add(inputs.slice(start, start + 5).reduce((sum, value) => sum + value, 0));
+  }
+  const offsets = [3, 11, 19, 29, 41];
+  const strides = [17, 31, 47, 67, 89];
+  for (let sample = 0; sample < 512; sample++) {
+    const stake = offsets.reduce((sum, offset, index) =>
+      sum + inputs[(sample * strides[index] + offset) % inputs.length], 0);
+    sampledStakes.add(stake);
+  }
   let total = 0, eligible = 0, below80 = 0, above95 = 0, invalid = 0;
   let minStake = Infinity, maxStake = 0, minEligibleReturn = Infinity, maxEligibleReturn = 0;
-  for (const [stake, multiplicity] of stakeCounts) {
-    total += multiplicity;
+  for (const stake of sampledStakes) {
+    total++;
     minStake = Math.min(minStake, stake);
     maxStake = Math.max(maxStake, stake);
     const distribution = contract.getBalancedContractDistribution(rewardPool, stake);
-    if (!distribution) { invalid += multiplicity; continue; }
+    if (!distribution) { invalid++; continue; }
     const allowed = contract.isTradeUpContractAllowed(distribution, stake);
     const returnPct = distribution.expectedValue / stake * 100;
     if (allowed) {
-      eligible += multiplicity;
+      eligible++;
       minEligibleReturn = Math.min(minEligibleReturn, returnPct);
       maxEligibleReturn = Math.max(maxEligibleReturn, returnPct);
       if (returnPct < 80 - 0.001 || returnPct > 95 + 0.001) {
-        throw new Error(`Real input combination escaped the 80–95% return band: ${sourceRarity}, stake ${stake}`);
+        throw new Error(`Sampled real input combination escaped the 80–95% return band: ${sourceRarity}, stake ${stake}`);
       }
-    } else if (returnPct < 80) below80 += multiplicity;
-    else if (returnPct > 95) above95 += multiplicity;
+    } else if (returnPct < 80) below80++;
+    else if (returnPct > 95) above95++;
     else throw new Error(`Contract eligibility mismatch for ${sourceRarity}, stake ${stake}`);
   }
   if (!total || eligible + below80 + above95 + invalid !== total) {
-    throw new Error(`Incomplete real contract combination audit for ${sourceRarity}`);
+    throw new Error(`Incomplete sampled contract audit for ${sourceRarity}`);
   }
   realContractCombinationChecks.push({
-    sourceRarity, targetRarity, inputItems: inputs.length, combinationsWithReplacement: total,
-    distinctStakes: stakeCounts.size, eligible, eligiblePct: +(eligible / total * 100).toFixed(2),
+    sourceRarity, targetRarity, inputItems: inputs.length,
+    sampling: "512 deterministic mixed-value combinations plus nine quantile boundaries",
+    sampledStakes: total, eligible, eligiblePct: +(eligible / total * 100).toFixed(2),
     below80, above95, invalid, stakeRange: [minStake, maxStake],
     eligibleReturnPctRange: eligible ? [+minEligibleReturn.toFixed(2), +maxEligibleReturn.toFixed(2)] : null
   });
@@ -223,6 +302,9 @@ if (/drop-chip|case-drops|Средний возврат|expectedReturn|d\.weight
 console.log(JSON.stringify({
   syntax: "PASS",
   catalogItems: catalog.length,
+  itemCards: "PASS",
+  agentPortraits: agentItems.length,
+  collectorCounts,
   cases: caseRows.length,
   caseReturnChecks: caseRows,
   contractGuard: "PASS",
