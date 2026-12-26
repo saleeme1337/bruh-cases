@@ -43,6 +43,14 @@ try {
     assert.equal(artCoverage.agentPortraits, 63, "all 63 agents should have individual portrait artwork");
     assert.deepEqual(artCoverage.collectorCounts, { graffiti: 101, pin: 48, music: 80 },
       "every imported collector item should render with category artwork");
+    const imageFallbackWorks = await page.evaluate(() => {
+      const image = document.querySelector("#collectionGrid .collection-skin-card .skin-image-art img");
+      if (!image) return false;
+      const art = image.parentElement;
+      image.dispatchEvent(new Event("error"));
+      return art.classList.contains("is-fallback") && !!art.querySelector(".generated-skin-art") && !art.querySelector("img");
+    });
+    assert.equal(imageFallbackWorks, true, "unavailable market image should switch to the generated item illustration");
     assert.equal(await page.locator("#caseGrid .drop-chip, #caseGrid .case-drops").count(), 0, "case tiles must not show drop odds");
 
     await page.locator("#caseGrid .case-open-btn").first().click();
